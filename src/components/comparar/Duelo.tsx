@@ -1,52 +1,67 @@
 import Link from "next/link";
-import { Mufometro } from "@/components/Mufometro.tsx";
 import { Jersey } from "@/components/Jersey.tsx";
 import { MatchRow } from "@/components/MatchRow.tsx";
 import { clubIdentity, clubStyle } from "@/lib/clubTheme.ts";
 import { duelRows, duelVerdict, headline, rowTally, type FanSide } from "@/lib/domain/comparar.ts";
-import { verdict as mufoVerdict } from "@/lib/domain/stats.ts";
 import type { Duelo as DueloData } from "@/lib/comparar.ts";
 import { formatDate, scoreLine } from "@/components/format.ts";
 import { scorersLine } from "@/lib/domain/scorers.ts";
 import type { ScorersReport } from "@/lib/domain/scorers.ts";
 
-function Side({ fan, club, tag }: { fan: FanSide; club: DueloData["clubA"]; tag: "a" | "b" }) {
+function Side({ fan, club, tag, wins }: { fan: FanSide; club: DueloData["clubA"]; tag: "a" | "b"; wins: boolean }) {
   const id = clubIdentity(club);
-  const v = mufoVerdict({ played: fan.played, won: fan.won, drawn: fan.drawn, lost: fan.lost, goalsFor: fan.goalsFor, goalsAgainst: fan.goalsAgainst });
+  const eff = fan.effectiveness === null ? null : Math.round(fan.effectiveness);
   return (
-    <div className={`cmp-side cmp-side-${tag}`} style={clubStyle(id)}>
-      <Jersey club={id} size={72} />
+    <div className={`cmp-side cmp-side-${tag}${wins ? " is-win" : ""}`} style={clubStyle(id)}>
+      {wins && <span className="cmp-crown">👑 Gana</span>}
+      <Jersey club={id} size={84} />
       <Link href={`/hincha/${encodeURIComponent(fan.username)}`} className="cmp-handle">
         @{fan.username}
       </Link>
       <span className="cmp-club">{fan.clubName}</span>
+      <span className="cmp-big" aria-label={eff === null ? "Sin partidos jugados" : `${eff}% de efectividad`}>
+        {eff === null ? "—" : eff}
+        {eff !== null && <small>%</small>}
+      </span>
       <span className="cmp-meta">
+        {fan.played} {fan.played === 1 ? "partido" : "partidos"} · {fan.won}G {fan.drawn}E {fan.lost}P
+      </span>
+      <span className="cmp-verdict-pill">{fan.verdictLabel}</span>
+      <span className="cmp-meta cmp-socio">
         Socio N° {String(fan.memberId).padStart(6, "0")} · {fan.tierLabel}
       </span>
-      <Mufometro value={fan.effectiveness} verdict={v} />
-      <span className="cmp-verdict-pill">{fan.verdictLabel}</span>
     </div>
   );
 }
 
 export function DueloHeader({ d }: { d: DueloData }) {
   const v = duelVerdict(d.a, d.b);
+  const ea = d.a.effectiveness === null ? null : Math.round(d.a.effectiveness);
+  const eb = d.b.effectiveness === null ? null : Math.round(d.b.effectiveness);
+  const top = ea === null || eb === null || ea === eb ? null : ea > eb ? "a" : "b";
+  const rows = duelRows(d.a, d.b);
+  const t = rowTally(rows);
   return (
     <section className="card cmp-hero" aria-labelledby="cmp-title">
-      <p className="cmp-kicker">Cara a cara</p>
-      <h1 id="cmp-title" className="cmp-headline">
-        {headline(d.a, d.b)}
-      </h1>
-      <div className="cmp-vs">
-        <Side fan={d.a} club={d.clubA} tag="a" />
+      <p className="cmp-kicker">Cara a cara · Mufómetro vs Mufómetro</p>
+      <div className="cmp-arena">
+        <Side fan={d.a} club={d.clubA} tag="a" wins={top === "a"} />
         <span className="cmp-vs-badge" aria-hidden>
           VS
         </span>
-        <Side fan={d.b} club={d.clubB} tag="b" />
+        <Side fan={d.b} club={d.clubB} tag="b" wins={top === "b"} />
       </div>
-      <p className="cmp-verdict">
-        <strong>{v.title}.</strong> {v.text}
-      </p>
+      <div className="cmp-banner">
+        <h1 id="cmp-title" className="cmp-headline">
+          {headline(d.a, d.b)}
+        </h1>
+        <p className="cmp-verdict">
+          <strong>{v.title}.</strong> {v.text}
+        </p>
+        <p className="cmp-tally" aria-label={`Métricas ganadas: ${t.a} a ${t.b}`}>
+          <b>{t.a}</b> <span>métricas ganadas</span> <b>{t.b}</b>
+        </p>
+      </div>
     </section>
   );
 }
@@ -54,39 +69,44 @@ export function DueloHeader({ d }: { d: DueloData }) {
 export function CaraACara({ d }: { d: DueloData }) {
   const rows = duelRows(d.a, d.b);
   const t = rowTally(rows);
+  const A = clubStyle(clubIdentity(d.clubA));
+  const B = clubStyle(clubIdentity(d.clubB));
   return (
     <section className="card cmp-table-card">
       <h2 className="section-title">Cara a cara</h2>
-      <table className="cmp-table">
-        <thead>
-          <tr>
-            <th scope="col">@{d.a.username}</th>
-            <th scope="col" className="sr-only">
-              Métrica
-            </th>
-            <th scope="col">@{d.b.username}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.key}>
-              <td className={r.winner === "a" ? "cmp-win" : undefined}>
-                {r.winner === "a" && <span className="sr-only">Gana: </span>}
-                {r.a}
-              </td>
-              <th scope="row" className="cmp-label">
-                {r.label}
-              </th>
-              <td className={r.winner === "b" ? "cmp-win" : undefined}>
-                {r.winner === "b" && <span className="sr-only">Gana: </span>}
-                {r.b}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="muted small" style={{ margin: "10px 0 0" }}>
-        Métricas ganadas: @{d.a.username} {t.a} · @{d.b.username} {t.b}. En las filas sin marca no hay ganador. Solo por entretención.
+      <div className="cmp-tape-head">
+        <span style={A}>@{d.a.username}</span>
+        <span style={B}>@{d.b.username}</span>
+      </div>
+      <ul className="cmp-tape">
+        {rows.map((r) => {
+          const hasBar = r.na != null && r.nb != null && r.na + r.nb > 0;
+          const pa = hasBar ? Math.round((r.na! / (r.na! + r.nb!)) * 100) : 0;
+          return (
+            <li key={r.key} className="cmp-trow">
+              <div className="cmp-tlabel">{r.label}</div>
+              <div className="cmp-tvals">
+                <span className={`cmp-tv${r.winner === "a" ? " cmp-win" : ""}`}>
+                  {r.winner === "a" && <span className="sr-only">Gana: </span>}
+                  {r.a}
+                </span>
+                <span className={`cmp-tv${r.winner === "b" ? " cmp-win" : ""}`}>
+                  {r.winner === "b" && <span className="sr-only">Gana: </span>}
+                  {r.b}
+                </span>
+              </div>
+              {hasBar && (
+                <div className="cmp-tbar" aria-hidden="true">
+                  <i className="a" style={{ ...A, width: `${pa}%` }} />
+                  <i className="b" style={{ ...B, width: `${100 - pa}%` }} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="muted small" style={{ margin: "12px 0 0" }}>
+        Métricas ganadas: @{d.a.username} {t.a} · @{d.b.username} {t.b}. Sin barra no hay ganador. Solo por entretención.
       </p>
     </section>
   );

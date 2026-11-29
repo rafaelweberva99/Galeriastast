@@ -103,6 +103,9 @@ export interface DuelRow {
   b: string;
   /** null = fila informativa, sin ganador. */
   winner: Winner;
+  /** Valores numéricos para dibujar la barra (null = sin barra). */
+  na?: number | null;
+  nb?: number | null;
 }
 
 /** Quién gana según el criterio: "alto" = el mayor, "bajo" = el menor, null = nadie. */
@@ -123,7 +126,14 @@ export function duelRows(a: FanSide, b: FanSide): DuelRow[] {
     vb: number | null,
     better: "alto" | "bajo" | null,
     fmt: (n: number | null) => string = (n) => (n === null ? dash : String(n)),
-  ): DuelRow => ({ key, label, a: fmt(va), b: fmt(vb), winner: pickWinner(va, vb, better) });
+  ): DuelRow => ({
+    key,
+    label,
+    a: fmt(va),
+    b: fmt(vb),
+    winner: pickWinner(va, vb, better),
+    ...(better === "alto" ? { na: va, nb: vb } : {}),
+  });
   const eff = (s: FanSide) => (s.effectiveness === null ? null : Math.round(s.effectiveness));
   const best = (s: FanSide) => (s.bestSeason ? Math.round(s.bestSeason.effectiveness) : null);
   const bestFmt = (s: FanSide) => (s.bestSeason ? `${Math.round(s.bestSeason.effectiveness)}% (${s.bestSeason.season})` : dash);
@@ -135,7 +145,7 @@ export function duelRows(a: FanSide, b: FanSide): DuelRow[] {
     row("gf", "Goles vistos a favor", a.played ? a.goalsFor : null, b.played ? b.goalsFor : null, "alto"),
     row("gc", "Goles vistos en contra", a.played ? a.goalsAgainst : null, b.played ? b.goalsAgainst : null, null),
     row("unbeaten", "Racha más larga invicta", a.played ? a.longestUnbeaten : null, b.played ? b.longestUnbeaten : null, "alto"),
-    { key: "best", label: "Mejor temporada", a: bestFmt(a), b: bestFmt(b), winner: pickWinner(best(a), best(b), "alto") },
+    { key: "best", label: "Mejor temporada", a: bestFmt(a), b: bestFmt(b), winner: pickWinner(best(a), best(b), "alto"), na: best(a), nb: best(b) },
     row("finals", "Finales vistas", a.finals, b.finals, "alto"),
     row("classics", "Clásicos vistos", a.classics, b.classics, "alto"),
     row("seasons", "Temporadas distintas yendo", a.seasons, b.seasons, "alto"),

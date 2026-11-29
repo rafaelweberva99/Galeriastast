@@ -12,12 +12,19 @@ export function CompararBox({ from = "yo" }: { from?: string }) {
   const [pending, start] = useTransition();
   return (
     <section className="card cmp-box" aria-labelledby="cmp-box-title">
-      <h2 id="cmp-box-title" className="section-title" style={{ margin: 0 }}>
-        Comparar con un amigo
+      <h2 id="cmp-box-title" className="section-title" style={{ margin: "0 0 10px" }}>
+        Pícate con un amigo
       </h2>
-      <p className="muted small" style={{ margin: "6px 0 10px" }}>
-        Mi Mufómetro vs el tuyo. Funciona con hinchas de cualquier club con Galería pública. Escribe su usuario: el @ es opcional, da lo mismo si lo pones o no.
-      </p>
+      <ol className="cmp-box-steps">
+        <li>
+          <b>1</b>
+          <span>Escribe su usuario de GaluchaStats. El @ es opcional, nosotros lo ponemos.</span>
+        </li>
+        <li>
+          <b>2</b>
+          <span>Ve quién tiene más cábala. Sirve con hinchas de cualquier club, si su Galería es pública.</span>
+        </li>
+      </ol>
       <form
         className="cmp-box-form"
         onSubmit={(e) => {
@@ -33,20 +40,23 @@ export function CompararBox({ from = "yo" }: { from?: string }) {
         <label className="sr-only" htmlFor="cmp-friend">
           Usuario de tu amigo
         </label>
-        <input
-          id="cmp-friend"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="usuario de tu amigo (con o sin @)"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={41}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "cmp-friend-err" : undefined}
-        />
+        <div className="cmp-input">
+          <span aria-hidden="true">@</span>
+          <input
+            id="cmp-friend"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="usuario de tu amigo"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={41}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "cmp-friend-err" : undefined}
+          />
+        </div>
         <button className="btn" type="submit" disabled={pending}>
-          {pending ? "Buscando…" : "Comparar"}
+          {pending ? "Buscando…" : "Comparar ahora"}
         </button>
       </form>
       {error && (
