@@ -587,7 +587,9 @@ a.cm-bar-name:hover { text-decoration: underline; }
 .cv-hero-gauge svg { width: 190px; }
 .cv-hero-gauge .verdict { font-size: 1.5rem; line-height: 1.1; }
 .cv-hero-phrase { margin: 4px auto 0; max-width: 260px; color: #56655c; }
-.cv-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.cv-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.cv-kpis .cv-kpi { grid-column: span 2; }
+.cv-kpis .cv-kpi:nth-child(n+4) { grid-column: span 3; }
 .cv-kpi { background: rgb(0 0 0 / 0.22); border: 1px solid rgb(255 255 255 / 0.16); border-radius: 12px; padding: 9px 6px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 66px; }
 .cv-kpi dt { order: 2; font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.9; line-height: 1.15; }
 .cv-kpi dd { order: 1; margin: 0; font: 700 1.5rem/1 var(--font-display), sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -596,7 +598,8 @@ a.cm-bar-name:hover { text-decoration: underline; }
 @media (min-width: 860px) {
   .cv-hero { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "id gauge" "kpis gauge" "cheer gauge"; padding: 26px 26px 44px; gap: 18px 28px; align-items: center; }
   .cv-hero-id { grid-area: id; }
-  .cv-kpis { grid-area: kpis; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cv-kpis { grid-area: kpis; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cv-kpis .cv-kpi, .cv-kpis .cv-kpi:nth-child(n+4) { grid-column: auto; }
   .cv-hero-gauge { grid-area: gauge; align-self: center; }
   .cv-hero-cheer { grid-area: cheer; text-align: left; margin: 0; }
   .cv-kpi dd { font-size: 1.55rem; }

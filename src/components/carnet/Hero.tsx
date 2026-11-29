@@ -29,7 +29,6 @@ export function Hero({
 }) {
   const id = clubIdentity(club);
   const since = c.first ? c.first.season : null;
-  const impact = c.impact;
   const phrase =
     c.verdict.key === "cabala" || c.verdict.key === "cabala-absoluta"
       ? id.needsYou
@@ -40,11 +39,6 @@ export function Hero({
   const kpis: { value: string; label: string; sub?: string }[] = [
     { value: String(c.bySeason.length), label: c.bySeason.length === 1 ? "temporada" : "temporadas" },
     { value: c.effectiveness === null ? "—" : pct(c.effectiveness), label: "efectividad" },
-    {
-      value: impact === null ? "—" : `${impact >= 0 ? "▲" : "▼"} ${Math.abs(impact).toFixed(1).replace(".", ",")}`,
-      label: "pts vs. tu club",
-      sub: c.baselineEffectiveness === null ? undefined : `club ${pct(c.baselineEffectiveness)}`,
-    },
     { value: `${c.record.won}-${c.record.drawn}-${c.record.lost}`, label: "G-E-P" },
     { value: `${c.record.goalsFor}-${c.record.goalsAgainst}`, label: "goles" },
     { value: cur ? `${cur.length}${cur.outcome}` : "—", label: "racha actual" },
