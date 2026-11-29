@@ -3,8 +3,6 @@ import type { Rivalry } from "../domain/types.ts";
 import { B_CLUBS, divisionOf, type Division } from "../mvp.ts";
 import { CURRENT_CLUBS } from "../ticketing.ts";
 
-/** La Selección chilena es una sección aparte (/seleccion), no un club que se elige en el perfil. */
-export const SELECCION_ID = "seleccion-chilena";
 
 export interface Team {
   id: string;

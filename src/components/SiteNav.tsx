@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { inSeleccion } from "./ModeBar.tsx";
 
 export type NavItem = { href: string; label: string; cta?: boolean; /** Otras rutas que también marcan este enlace como activo. */ also?: string[] };
 
@@ -17,9 +16,9 @@ function isActive(path: string, href: string): boolean {
  * Menú principal: marca la ruta actual y desliza una pastilla bajo el enlace que tocas o miras.
  * También compacta la cabecera (sombra + menos alto) al hacer scroll. Los hijos (p. ej. el botón "Salir") van al final.
  */
-export function SiteNav({ items, selItems, children }: { items: NavItem[]; /** Menú de la sección de la Selección. */ selItems?: NavItem[]; children?: React.ReactNode }) {
+export function SiteNav({ items, children }: { items: NavItem[]; children?: React.ReactNode }) {
   const path = usePathname();
-  const list = selItems && inSeleccion(path) ? selItems : items;
+  const list = items;
   const navRef = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
 

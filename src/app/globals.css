@@ -1370,18 +1370,25 @@ body:has(.filters[data-busy="1"]) .filter-results { opacity: 0.45; transition: o
 .club-switch a.is-active::before { box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgb(255 255 255 / 0.6); }
 
 /* Barra de modo: Liga chilena vs Selección chilena */
-.mode-bar { background: #0c110e; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
-.mode-bar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
-.mode-opt { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; text-decoration: none; color: #fff; border: 2px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.05); transition: background 0.15s, border-color 0.15s, transform 0.15s; }
-.mode-opt:hover { background: rgb(255 255 255 / 0.12); }
-.mode-txt { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
-.mode-txt strong { font-family: var(--font-display, inherit); font-size: 1.05rem; letter-spacing: 0.03em; text-transform: uppercase; }
-.mode-txt small { opacity: 0.75; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mode-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; flex: none; }
-.mode-star { background: #d52b1e; color: #fff; font-size: 1.2rem; box-shadow: inset 0 -12px 0 #0033a0; }
-.mode-liga[aria-current="page"] { background: #1f7a45; border-color: #3fbf7f; }
-.mode-sel[aria-current="page"] { background: linear-gradient(135deg, #d52b1e 0 60%, #0033a0 60% 100%); border-color: #fff; }
-.mode-opt[aria-current="page"] { box-shadow: 0 0 0 3px rgb(255 255 255 / 0.25); }
-@media (max-width: 560px) { .mode-txt small { display: none; } .mode-opt { padding: 8px 10px; } .mode-txt strong { font-size: 0.9rem; } }
 .sel-hero { display: flex; gap: 18px; align-items: center; background: linear-gradient(135deg, #8f1a12 0%, #d52b1e 55%, #0033a0 100%); color: #fff; border: 0; }
 .sel-hero .btn-ghost { color: #fff; border-color: rgb(255 255 255 / 0.6); }
+
+/* --- Marcar partidos: filtros en botones claros --------------------------------------- */
+.filter-panel { display: grid; gap: 16px; }
+.filter-group { display: grid; gap: 8px; }
+.filter-label { font: 700 0.85rem var(--font-display), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips-scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.chip { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; text-decoration: none; scroll-snap-align: start; }
+.chip:hover { border-color: var(--accent); }
+.chip.is-on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.filter-more summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; color: var(--muted); }
+.filter-rival select { width: 100%; min-height: 46px; }
+.filter-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-weight: 700; }
+.filter-clear { font-weight: 700; }
+.mark-steps { margin: 0 0 8px; padding-left: 1.3em; display: grid; gap: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.upcoming-fold { padding: 0; }
+.upcoming-fold > summary { cursor: pointer; font-weight: 700; min-height: 52px; display: flex; align-items: center; padding: 0 18px; }
+.upcoming-fold > .card { border: 0; box-shadow: none; margin: 0; }

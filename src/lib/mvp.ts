@@ -15,7 +15,7 @@ export const divisionOf = (id: string): Division => (B_CLUBS.includes(id) ? "b" 
 
 export function isVisibleClub(id: string): boolean {
   // La Selección chilena tiene su propia sección (no se elige como club, pero su historial es público).
-  return !enabled || MVP_CLUBS.includes(id) || B_CLUBS.includes(id) || id === "seleccion-chilena";
+  return !enabled || MVP_CLUBS.includes(id) || B_CLUBS.includes(id);
 }
 
 export function visibleClubs<T extends { id: string }>(clubs: T[]): T[] {
