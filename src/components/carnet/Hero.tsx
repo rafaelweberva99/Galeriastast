@@ -7,6 +7,8 @@ import { clubIdentity } from "@/lib/clubTheme.ts";
 import { isVisibleClub } from "@/lib/mvp.ts";
 import { Jersey } from "../Jersey.tsx";
 import { Mufometro } from "../Mufometro.tsx";
+import { CENTENARIO_GOAL } from "@/lib/domain/centenario.ts";
+import type { FormPoint } from "@/lib/domain/insights/types.ts";
 import { pct } from "../format.ts";
 
 /** Cabecera del carnet: identidad del hincha, Mufómetro y las cifras clave (lo más valioso, arriba). */
@@ -18,6 +20,7 @@ export function Hero({
   achievements,
   scorers,
   clubs,
+  form = [],
 }: {
   username: string;
   memberId: number;
@@ -26,6 +29,8 @@ export function Hero({
   achievements: Achievements;
   scorers: ScorersReport;
   clubs: Team[];
+  /** Resultados en orden cronológico (para la tira de los últimos partidos). */
+  form?: FormPoint[];
 }) {
   const id = clubIdentity(club);
   const since = c.first ? c.first.season : null;
@@ -76,6 +81,14 @@ export function Hero({
           <span className="cv-trio-label">En el estadio</span>
           <strong className="cv-trio-big">{c.total}</strong>
           <span className="cv-trio-sub">{c.total === 1 ? "partido" : "partidos"}</span>
+          {c.total > 0 && (
+            <>
+              <span className="cv-trio-meter" role="img" aria-label={`${Math.min(c.total, CENTENARIO_GOAL)} de ${CENTENARIO_GOAL} para la camiseta de los 100`}>
+                <i style={{ width: `${(Math.min(c.total, CENTENARIO_GOAL) / CENTENARIO_GOAL) * 100}%` }} />
+              </span>
+              <span className="cv-trio-hint">{c.total >= CENTENARIO_GOAL ? "Camiseta de los 100 ★" : `${CENTENARIO_GOAL - c.total} para la camiseta de los 100`}</span>
+            </>
+          )}
         </div>
         <div className="cv-trio-tile">
           <span className="cv-trio-label">Tu ídolo</span>
@@ -121,6 +134,17 @@ export function Hero({
           </div>
         ))}
       </dl>
+      {form.length > 0 && (
+        <div className="cv-formstrip" aria-label="Tus últimos resultados">
+          <span className="cv-formstrip-k">Tu forma</span>
+          <span className="cv-formstrip-dots" role="img" aria-label={`Últimos ${Math.min(12, form.length)} resultados: ${form.slice(-12).map((f) => f.outcome).join(" ")}`}>
+            {form.slice(-12).map((f) => (
+              <i key={f.matchId} className={f.outcome} title={f.label} />
+            ))}
+          </span>
+          {cur && <span className="cv-formstrip-streak">{cur.outcome === "G" ? "🔥" : ""} racha {cur.length}{cur.outcome}</span>}
+        </div>
+      )}
       <div className="cheer cv-hero-cheer">{id.cheer}</div>
     </section>
   );

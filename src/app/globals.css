@@ -1493,3 +1493,144 @@ body:has(.filters[data-busy="1"]) .filter-results { opacity: 0.45; transition: o
   .wr-close-lg:hover { background: rgb(255 255 255 / 0.12); }
   .wr-hint { display: none; }
 }
+
+/* === Mi Galería, más visual ================================================================ */
+.cv-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.cv-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+.cv-pill:hover { border-color: var(--accent); }
+.cv-pill-add { border-style: dashed; color: var(--muted); }
+
+/* Cabecera: avance a la camiseta de los 100 y tira de los últimos partidos */
+.cv-trio-meter { display: block; width: 100%; height: 9px; margin-top: 8px; border-radius: 99px; background: rgb(255 255 255 / 0.22); overflow: hidden; order: 4; }
+.cv-trio-meter i { display: block; height: 100%; border-radius: 99px; background: var(--club-ink, #fff); }
+.cv-trio-hint { order: 5; width: 100%; font-size: 0.74rem; opacity: 0.85; }
+.cv-formstrip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.cv-formstrip-k { font: 700 0.72rem var(--font-display), sans-serif; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; }
+.cv-formstrip-dots { display: inline-flex; gap: 5px; }
+.cv-formstrip-dots i { display: block; width: 18px; height: 18px; border-radius: 6px; background: var(--win); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.25); }
+.cv-formstrip-dots i.E { background: var(--draw); }
+.cv-formstrip-dots i.P { background: var(--loss); }
+.cv-formstrip-streak { font-weight: 700; font-size: 0.85rem; }
+@media (min-width: 860px) {
+  .cv-hero { grid-template-areas: "id gauge" "trio gauge" "kpis gauge" "form gauge" "cheer gauge"; }
+  .cv-formstrip { grid-area: form; }
+}
+
+/* Tarjetas con más aire y profundidad */
+.cv-card { border-radius: 22px; padding: 20px 18px; box-shadow: 0 8px 26px rgb(0 0 0 / 0.07); }
+.cv-card-title { font-size: 1.45rem; }
+
+/* Mapa de partidos */
+.mm { display: grid; gap: 6px; }
+.mm-line { display: grid; grid-template-columns: 2.7rem repeat(12, minmax(0, 1fr)) 2rem; gap: 4px; align-items: center; }
+.mm-head { font: 700 0.7rem var(--font-body), sans-serif; text-align: center; color: var(--muted); letter-spacing: 0.06em; }
+.mm-year { font: 700 1rem var(--font-display), sans-serif; }
+.mm-count { text-align: right; font: 700 0.95rem var(--font-display), sans-serif; color: var(--muted); }
+.mm-cell { aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; justify-items: center; gap: 2px; padding: 3px; border-radius: 9px; background: var(--surface-2); min-width: 0; }
+.mm-cell.has { background: color-mix(in srgb, var(--accent) 9%, var(--surface-2)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent); }
+.mm-cell[data-n="1"] { grid-template-columns: 1fr; }
+.mm-cell[data-n="2"], .mm-cell[data-n="3"], .mm-cell[data-n="4"] { grid-template-columns: repeat(2, 1fr); }
+.mm-dot { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--muted); }
+.mm-cell[data-n="1"] .mm-dot { width: 64%; }
+.mm-dot.G { background: var(--win); }
+.mm-dot.E { background: var(--draw); }
+.mm-dot.P { background: var(--loss); }
+@media (min-width: 860px) { .mm-line { gap: 6px; grid-template-columns: 3.2rem repeat(12, minmax(0, 1fr)) 2.4rem; } .mm-cell { border-radius: 12px; padding: 5px; } }
+
+/* Tu Galería en números */
+.bn { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 700px) { .bn { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .bn { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.bn-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; min-height: 132px; padding: 16px 14px 14px; border-radius: 22px; color: var(--club-ink, #fff); background: linear-gradient(145deg, color-mix(in srgb, var(--club-primary, var(--accent)) 94%, #000), color-mix(in srgb, var(--club-primary, var(--accent)) 66%, #000)); box-shadow: 0 8px 22px rgb(0 0 0 / 0.14); }
+.bn-tile::after { content: ""; position: absolute; right: -22px; bottom: -22px; width: 90px; height: 90px; border-radius: 50%; border: 10px solid rgb(255 255 255 / 0.08); }
+.bn-tile.good { background: linear-gradient(145deg, #1f9d55, #0e6a39); color: #fff; }
+.bn-icon { position: absolute; right: 12px; top: 10px; font-size: 1.5rem; }
+.bn-value { margin-top: auto; font: 700 clamp(2.4rem, 8vw, 3.3rem) / 1 var(--font-display), sans-serif; font-variant-numeric: tabular-nums; }
+.bn-label { font: 700 0.78rem var(--font-body), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.92; }
+.bn-sub { font-size: 0.78rem; opacity: 0.85; line-height: 1.25; }
+
+/* Frases destacadas: fichas con color según el tono */
+.cv-hl { --tone: var(--muted); align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid color-mix(in srgb, var(--tone) 38%, transparent); border-left-width: 1.5px; background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 13%, var(--surface-2)), var(--surface-2)); border-radius: 16px; }
+.cv-hl.good { --tone: var(--win); }
+.cv-hl.bad { --tone: var(--loss); }
+.cv-hl.fun { --tone: var(--accent); }
+.cv-hl-glyph { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tone); color: #fff !important; font-size: 1rem; }
+.cv-hl h3 { font-size: 1.2rem; text-transform: uppercase; }
+@media (min-width: 700px) { .cv-hl-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Tus rivales */
+.rc { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rc-row { display: flex; align-items: center; gap: 12px; }
+.rc-badge { flex: none; display: grid; place-items: center; width: 46px; }
+.rc-ini { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); font: 700 0.8rem var(--font-display), sans-serif; text-transform: uppercase; }
+.rc-main { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.rc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rc-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-chip { flex: none; padding: 2px 10px; border-radius: 999px; font: 700 0.72rem var(--font-body), sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.rc-chip.cabala { background: color-mix(in srgb, var(--win) 18%, transparent); color: var(--win); }
+.rc-chip.yeta { background: color-mix(in srgb, var(--loss) 18%, transparent); color: var(--loss); }
+.rc-bar { display: flex; gap: 2px; height: 10px; border-radius: 99px; overflow: hidden; background: var(--surface-2); }
+.rc-bar i { display: block; min-width: 0; }
+.rc-bar i.G { background: var(--win); }
+.rc-bar i.E { background: var(--draw); }
+.rc-bar i.P { background: var(--loss); }
+.rc-sub { font-size: 0.8rem; color: var(--muted); }
+
+/* Banner del Wrapped */
+.wb { position: relative; overflow: hidden; display: grid; gap: 18px; padding: 24px 20px; border-radius: 26px; color: var(--club-ink, #fff); background: radial-gradient(circle at 88% 18%, rgb(255 255 255 / 0.2), transparent 46%), linear-gradient(135deg, var(--club-primary, #123), color-mix(in srgb, var(--club-primary, #123) 52%, #000)); box-shadow: 0 14px 40px rgb(0 0 0 / 0.24); }
+.wb-k { margin: 0; font: 700 0.8rem var(--font-body), sans-serif; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.8; }
+.wb h2 { margin: 4px 0 8px; font: 700 clamp(1.9rem, 6vw, 3rem) / 1.02 var(--font-display), sans-serif; text-transform: uppercase; }
+.wb-p { margin: 0 0 16px; max-width: 46ch; opacity: 0.92; }
+.wb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wb-btn { background: var(--club-ink, #fff); color: var(--club-primary, #111); }
+.wb-year { padding: 8px 16px; border-radius: 999px; border: 2px solid currentColor; color: inherit; text-decoration: none; font: 700 1rem var(--font-display), sans-serif; }
+.wb-deck { position: relative; height: 160px; }
+.wb-card { position: absolute; top: 4px; width: 100px; height: 144px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 16px; box-shadow: 0 10px 26px rgb(0 0 0 / 0.38); font-family: var(--font-display), sans-serif; text-transform: uppercase; line-height: 1; }
+.wb-card b { font-size: 2.6rem; font-weight: 700; }
+.wb-card span { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; }
+.wb-card.c1 { left: 4%; transform: rotate(-9deg); background: #fff; color: #111; }
+.wb-card.c1 span { font-size: 2rem; }
+.wb-card.c2 { left: 30%; top: 12px; transform: rotate(3deg); background: #ffd84a; color: #111; }
+.wb-card.c3 { left: 56%; top: 2px; transform: rotate(11deg); background: #101418; color: #fff; }
+.wb-card.c3 b { color: #3fd98b; }
+@media (min-width: 760px) {
+  .wb { grid-template-columns: 1.3fr 1fr; align-items: center; padding: 30px 30px; }
+  .wb-deck { height: 210px; }
+  .wb-card { width: 126px; height: 180px; padding: 14px; }
+  .wb-card b { font-size: 3.2rem; }
+  .wb-card.c1 span { font-size: 2.5rem; }
+}
+
+/* Ajustes de celular */
+.cv-hero .socio-name { font-size: clamp(1.45rem, 6.6vw, 2.8rem); overflow-wrap: anywhere; word-break: normal; line-height: 1; }
+@media (max-width: 759px) {
+  .wb-deck { height: 150px; }
+  .wb-card { width: 92px; height: 132px; padding: 9px; }
+  .wb-card b { font-size: 2.2rem; }
+  .wb-card.c1 { left: 1%; }
+  .wb-card.c1 span { font-size: 1.55rem; }
+  .wb-card.c2 { left: 30%; }
+  .wb-card.c3 { left: 59%; }
+}
+
+/* Podio de goleadores */
+.pd { list-style: none; margin: 8px 0 0; padding: 0; display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+.pd-col { flex: 1; min-width: 0; max-width: 150px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
+.pd-name { font: 700 clamp(0.85rem, 3.4vw, 1.05rem) / 1.1 var(--font-display), sans-serif; text-transform: uppercase; overflow-wrap: anywhere; }
+.pd-sub { font-size: 0.74rem; color: var(--muted); }
+.pd-step { --h: 64px; position: relative; width: 100%; height: var(--h); margin-top: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 14px 14px 0 0; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--win) 92%, #fff), color-mix(in srgb, var(--win) 70%, #000)); }
+.pd.foe .pd-step { background: linear-gradient(180deg, color-mix(in srgb, var(--loss) 92%, #fff), color-mix(in srgb, var(--loss) 70%, #000)); }
+.pd-col.p1 .pd-step { --h: 118px; }
+.pd-col.p2 .pd-step { --h: 88px; }
+.pd-col.p3 .pd-step { --h: 68px; }
+.pd-step b { font: 700 2.2rem / 1 var(--font-display), sans-serif; font-variant-numeric: tabular-nums; }
+.pd-col.p1 .pd-step b { font-size: 3rem; }
+.pd-step small { font: 700 0.68rem var(--font-body), sans-serif; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.9; }
+.pd-step em { position: absolute; left: 8px; top: 4px; font: 700 0.85rem var(--font-display), sans-serif; font-style: normal; opacity: 0.8; }
+
+/* Medallas de los niveles del carnet */
+.tier-ladder { gap: 10px; }
+.tier-chip { width: 58px; height: 58px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.45), inset 0 -6px 10px rgb(0 0 0 / 0.18), 0 4px 10px rgb(0 0 0 / 0.2); }
+.tier-step.got .tier-chip { box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.55), inset 0 -6px 10px rgb(0 0 0 / 0.18), 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent), 0 6px 16px rgb(0 0 0 / 0.25); }
+.tier-step strong { font: 700 1.05rem var(--font-display), sans-serif; text-transform: uppercase; }
+@media (max-width: 559px) { .tier-chip { width: 40px; height: 40px; } }

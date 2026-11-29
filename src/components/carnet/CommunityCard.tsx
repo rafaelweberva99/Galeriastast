@@ -12,6 +12,7 @@ export function CommunityCard({
   years,
   comparison,
   owner,
+  compact = false,
 }: {
   username: string;
   clubId: string;
@@ -19,12 +20,14 @@ export function CommunityCard({
   years: number[];
   comparison: CommunityComparison | null;
   owner: boolean;
+  /** Sin la parte del Wrapped (ya se muestra aparte). */
+  compact?: boolean;
 }) {
   const subject = owner ? "Tu" : "Su";
   return (
     <section className="card cv-card cv-community">
-      <h2 className="section-title cv-card-title">{subject} Wrapped</h2>
-      {years.length > 0 ? (
+      {!compact && <h2 className="section-title cv-card-title">{subject} Wrapped</h2>}
+      {compact ? null : years.length > 0 ? (
         <>
           <p className="muted small cv-card-hint">{owner ? "Tu año en la galería, en historias" : "Su año en la galería, en historias"}: mira cada año por separado y compáralos.</p>
           <div className="row cv-year-links">
@@ -42,7 +45,7 @@ export function CommunityCard({
         <p className="muted small">Cuando haya partidos marcados verás aquí tu Wrapped de cada año.</p>
       )}
 
-      <h3 className="cv-sub">Entre los hinchas de {clubName}</h3>
+      <h3 className={compact ? "section-title cv-card-title" : "cv-sub"}>Entre los hinchas de {clubName}</h3>
       {comparison ? (
         <ul className="cv-compare">
           <li>

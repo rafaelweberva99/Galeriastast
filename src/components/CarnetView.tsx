@@ -7,7 +7,7 @@ import type { ScorersReport } from "@/lib/domain/scorers.ts";
 import type { AttendedMatch, Goal } from "@/lib/domain/types.ts";
 import type { Insights } from "@/lib/domain/insights/types.ts";
 import type { CommunityComparison } from "@/lib/domain/community.ts";
-import { yearsWithMatches } from "@/lib/domain/resumen.ts";
+import { yearlySummary, yearsWithMatches } from "@/lib/domain/resumen.ts";
 import { CommunityCard } from "./carnet/CommunityCard.tsx";
 import { CompararBox } from "./comparar/CompararBox.tsx";
 import type { Team } from "@/lib/repo/teams.ts";
@@ -25,6 +25,11 @@ import { CarnetTabs } from "./carnet/CarnetTabs.tsx";
 import { Hero } from "./carnet/Hero.tsx";
 import { Highlights } from "./carnet/Highlights.tsx";
 import { LogrosStrip } from "./carnet/LogrosStrip.tsx";
+import { MatchMap } from "./carnet/MatchMap.tsx";
+import { BigNumbers, type BigNumber } from "./carnet/BigNumbers.tsx";
+import { RivalCards } from "./carnet/RivalCards.tsx";
+import { WrappedBanner } from "./carnet/WrappedBanner.tsx";
+import { ScorerPodium } from "./carnet/ScorerPodium.tsx";
 import { MatchList, type MatchItem } from "./carnet/MatchList.tsx";
 import { GoalsPanel, MissedPanel, Memorable, RecordsPanel, PHASE_LABEL, eff01, MONTHS_LETTER, MONTHS_SHORT, WEEKDAYS_FULL, WEEKDAYS_SHORT } from "./carnet/StatsPanels.tsx";
 import { ColumnChart, Donut, FormCurve, RecordRows, RivalBars, ResultStrip, SeasonBars } from "./carnet/charts/index.ts";
@@ -102,6 +107,22 @@ export function CarnetView({
     ),
   }));
 
+  // Mapa de partidos (un punto por partido jugado) y recuadros con las cifras que mejor se entienden.
+  const dots = attended
+    .filter((m) => m.homeGoals !== null && m.awayGoals !== null)
+    .map((m) => ({ date: m.date, outcome: outcomeFor(m, perspective(m)), label: `${m.homeTeamName} ${scoreLine(m)} ${m.awayTeamName}` }));
+  const yearly = yearlySummary(attended, club.id);
+  const stadiums = new Set(attended.map((m) => m.venueName).filter(Boolean)).size;
+  const recs = ins.records;
+  const numbers: BigNumber[] = [
+    { icon: "🏆", value: c.record.won, label: c.record.won === 1 ? "victoria vista" : "victorias vistas", sub: c.record.played ? `${Math.round((c.record.won / c.record.played) * 100)}% de tus partidos` : undefined, tone: "good" },
+    { icon: "⚽", value: c.record.goalsFor + c.record.goalsAgainst, label: "goles que viste", sub: `${c.record.goalsFor} a favor · ${c.record.goalsAgainst} en contra` },
+    ...(recs.longestUnbeaten ? [{ icon: "🔥", value: recs.longestUnbeaten.length, label: "partidos sin perder", sub: "tu mejor racha", tone: "good" as const }] : []),
+    ...(recs.bestSeason ? [{ icon: "⭐", value: String(recs.bestSeason.season), label: "tu mejor temporada", sub: `${Math.round(recs.bestSeason.effectiveness * 100)}% de efectividad`, tone: "good" as const }] : []),
+    { icon: "🆚", value: ins.rivals.length, label: ins.rivals.length === 1 ? "rival distinto" : "rivales distintos" },
+    ...(stadiums > 0 ? [{ icon: "🏟️", value: stadiums, label: stadiums === 1 ? "estadio pisado" : "estadios pisados" }] : []),
+  ];
+
   const upcomingCard = upcoming.length > 0 && (
     <section className="card cv-card">
       <h2 className="section-title cv-card-title">{isOwner ? "Próximos partidos a los que vas" : "Próximos partidos a los que va"}</h2>
@@ -118,6 +139,11 @@ export function CarnetView({
   const resumen = (
     <>
       {upcomingCard}
+      <WrappedBanner username={username} yearly={yearly} owner={isOwner} />
+      <Card title={isOwner ? "Tu mapa de partidos" : "Su mapa de partidos"} hint="Cada punto es un partido: cuándo fuiste y cómo te fue. Toca (o pasa el mouse) para ver cuál.">
+        <MatchMap dots={dots} />
+      </Card>
+      <BigNumbers items={numbers} />
       <Card title="Lo más destacado" hint="Lo que más se repite (o más sorprende) en los partidos que marcaste.">
         <Highlights highlights={ins.highlights} />
       </Card>
@@ -125,13 +151,8 @@ export function CarnetView({
         <Card title="Curva de forma" hint="Cómo va tu efectividad partido a partido. Toca o desliza para ver cada uno.">
           <FormCurve points={ins.form} />
         </Card>
-        <Card title="Últimos 20 resultados" hint="De izquierda a derecha, del más antiguo al más reciente.">
-          <ResultStrip points={ins.form} last={20} />
-          <div className="cv-legend cv-legend-results">
-            <span><i className="cv-dot-key win" /> Ganado</span>
-            <span><i className="cv-dot-key draw" /> Empate</span>
-            <span><i className="cv-dot-key loss" /> Perdido</span>
-          </div>
+        <Card title="Tus rivales" hint="Los que más viste y cómo te fue con cada uno.">
+          <RivalCards rivals={ins.rivals} clubs={clubs} />
         </Card>
       </div>
       <Card title="Logros" hint="Niveles del carnet, camiseta de los 100, rueda completa y temporadas perfectas.">
@@ -145,6 +166,7 @@ export function CarnetView({
         clubId={club.id}
         clubName={club.shortName}
         years={yearsWithMatches(attended, club.id)}
+        compact
         comparison={community}
         owner={isOwner}
       />
@@ -296,7 +318,7 @@ export function CarnetView({
 
   return (
     <div className="stack cv" style={clubStyle(id) as React.CSSProperties}>
-      <Hero username={username} memberId={memberId} club={club} carnet={c} achievements={achievements} scorers={scorers} clubs={clubs} />
+      <Hero username={username} memberId={memberId} club={club} carnet={c} achievements={achievements} scorers={scorers} clubs={clubs} form={ins.form} />
       {!hasData && (
         <div className="card cv-card cv-empty-hero">
           <strong>{isOwner ? "Tu Galería está en cero." : "Esta Galería todavía está en cero."}</strong>
@@ -320,7 +342,23 @@ export function CarnetView({
           tabs={[
             { id: "resumen", label: "Resumen", content: resumen },
             { id: "estadisticas", label: "Estadísticas", content: estadisticas },
-            { id: "goleadores", label: "Goleadores", content: <ScorersSection report={scorers} clubId={club.id} clubs={clubs} /> },
+            {
+              id: "goleadores",
+              label: "Goleadores",
+              content: (
+                <>
+                  <div className="grid cv-grid-2">
+                    <Card title={isOwner ? "Tus ídolos" : "Sus ídolos"} hint="Los que más goles de tu club viste.">
+                      <ScorerPodium items={scorers.idols} clubs={clubs} own={id} tone="idol" />
+                    </Card>
+                    <Card title={isOwner ? "Tus verdugos" : "Sus verdugos"} hint="Los que más goles le hicieron a tu club delante tuyo.">
+                      <ScorerPodium items={scorers.executioners} clubs={clubs} own={id} tone="foe" />
+                    </Card>
+                  </div>
+                  <ScorersSection report={scorers} clubId={club.id} clubs={clubs} />
+                </>
+              ),
+            },
             { id: "partidos", label: "Partidos", badge: attended.length, content: partidos },
             { id: "logros", label: "Logros", content: logros },
           ]}

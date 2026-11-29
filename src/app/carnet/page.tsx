@@ -16,20 +16,30 @@ export default async function MyCarnetPage({ searchParams }: { searchParams: Pro
   const secondId = await getSecondClubId(db, user.id);
   const view = parseClubView((await searchParams).club, !!secondId);
   const [mainTeam, secondTeam] = await Promise.all([getTeam(db, user.clubId), secondId ? getTeam(db, secondId) : null]);
-  const intro = user.isPublic && (
-    <p className="muted small">
-      Tu Galería es pública en <Link href={`/hincha/${user.username}`}>/hincha/{user.username}</Link>. Puedes cambiarlo en tu{" "}
-      <Link href="/perfil">perfil</Link>.
-    </p>
+  const intro = (
+    <div className="cv-toolbar">
+      {user.isPublic ? (
+        <Link href={`/hincha/${user.username}`} className="cv-pill">
+          🌐 Tu Galería es pública · /hincha/{user.username}
+        </Link>
+      ) : (
+        <Link href="/perfil" className="cv-pill">
+          🔒 Tu Galería es privada · cambiar
+        </Link>
+      )}
+      <Link href="/perfil" className="cv-pill">
+        ⚙ Perfil
+      </Link>
+    </div>
   );
   const sumaData = secondId ? await loadSuma(db, user, secondId) : null;
   const switcher = secondTeam && mainTeam && sumaData && (
     <ClubSwitch base="/carnet" view={view} main={mainTeam.shortName} second={secondTeam.shortName} suma={sumaData.suma} mainColor={mainTeam.colorPrimary} secondColor={secondTeam.colorPrimary} />
   );
   const addSecond = !secondId && (
-    <p className="muted small">
-      ¿También vas al estadio de otro club? <Link href="/perfil">Agrega tu segundo club</Link> y verás cada club por separado y la suma de ambos.
-    </p>
+    <Link href="/perfil" className="cv-pill cv-pill-add">
+      ➕ ¿Vas al estadio de otro club? Agrega tu segundo club
+    </Link>
   );
   const data =
     view === "suma" && secondId
