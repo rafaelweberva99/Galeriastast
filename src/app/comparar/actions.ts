@@ -10,7 +10,7 @@ export type ValidarResult = { ok: true; href: string } | { ok: false; message: s
 /** Valida al amigo antes de navegar. `from` = tu @usuario (o "yo"). */
 export async function validarAmigo(from: string, raw: string): Promise<ValidarResult> {
   const friend = normalizeHandle(raw ?? "");
-  if (!friend) return { ok: false, message: "Escribe el @usuario de tu amigo." };
+  if (!friend) return { ok: false, message: "Escribe el usuario de tu amigo (con o sin @)." };
   if (friend.length > 40) return { ok: false, message: "Ese usuario es demasiado largo." };
   const db = await getDb();
   const viewer = await currentUser();

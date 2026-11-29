@@ -16,7 +16,7 @@ export function CompararBox({ from = "yo" }: { from?: string }) {
         Comparar con un amigo
       </h2>
       <p className="muted small" style={{ margin: "6px 0 10px" }}>
-        Mi Mufómetro vs el tuyo. Funciona con hinchas de cualquier club con Galería pública.
+        Mi Mufómetro vs el tuyo. Funciona con hinchas de cualquier club con Galería pública. Escribe su usuario: el @ es opcional, da lo mismo si lo pones o no.
       </p>
       <form
         className="cmp-box-form"
@@ -37,7 +37,7 @@ export function CompararBox({ from = "yo" }: { from?: string }) {
           id="cmp-friend"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="@usuario de tu amigo"
+          placeholder="usuario de tu amigo (con o sin @)"
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
