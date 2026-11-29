@@ -77,6 +77,14 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at  TEXT NOT NULL
 );
 
+-- Recuperar contraseña: solo se guarda el hash del enlace (token_hash); dura 1 hora y sirve una vez.
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash  TEXT PRIMARY KEY,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets(user_id);
+
 -- Freno a la fuerza bruta en el ingreso y el registro (funciona con varias instancias serverless).
 -- key = tipo + SHA-256 del correo/usuario o de la IP: no se guardan en claro. Las filas viejas se borran solas.
 CREATE TABLE IF NOT EXISTS login_attempts (

@@ -63,3 +63,28 @@ export function verifyUnsubscribeToken(token: string): number | null {
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b) ? Number(m[1]) : null;
 }
+
+/** Correo de "olvidé mi contraseña": enlace de un solo uso, válido 1 hora. */
+export function resetMail(opts: { username: string; url: string }) {
+  const { username, url } = opts;
+  const subject = "Cambia tu contraseña de GaluchaStats";
+  const text = [
+    `Hola @${username},`,
+    "",
+    "Alguien (esperamos que tú) pidió cambiar la contraseña de tu cuenta en GaluchaStats.",
+    `Elige una nueva aquí (el enlace sirve una vez y dura 1 hora): ${url}`,
+    "",
+    "Si no fuiste tú, ignora este correo: tu contraseña actual sigue igual.",
+    "",
+    "GaluchaStats · hecho por hinchas, solo para entretención.",
+  ].join("\n");
+  const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#111;line-height:1.5">
+<p>Hola <strong>@${esc(username)}</strong>,</p>
+<p>Alguien (esperamos que tú) pidió cambiar la contraseña de tu cuenta en GaluchaStats.</p>
+<p><a href="${esc(url)}" style="display:inline-block;background:#0b3a9c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold">Elegir contraseña nueva</a></p>
+<p style="color:#555;font-size:14px">El enlace sirve una sola vez y dura 1 hora. Si no fuiste tú, ignora este correo: tu contraseña actual sigue igual.</p>
+<hr style="border:none;border-top:1px solid #ddd">
+<p style="color:#777;font-size:12px">GaluchaStats · hecho por hinchas, solo para entretención.</p>
+</div>`;
+  return { subject, text, html };
+}

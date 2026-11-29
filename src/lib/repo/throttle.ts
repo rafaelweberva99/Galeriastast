@@ -24,6 +24,9 @@ export const RULES = {
   /** Por IP: holgado, porque muchas personas pueden compartir IP (wifi del estadio, universidad, 4G). */
   ip: { limit: 30, baseLockMs: 5 * MIN, maxLockMs: 60 * MIN, windowMs: 60 * MIN },
   /** Cuentas creadas (o intentos con usuario/correo repetido) por IP. */
+  /** Pedidos de "olvidé mi contraseña" por correo y por IP: evita llenar de correos la bandeja de alguien. */
+  reset: { limit: 3, baseLockMs: 30 * MIN, maxLockMs: 6 * 60 * MIN, windowMs: 60 * MIN },
+  resetIp: { limit: 10, baseLockMs: 30 * MIN, maxLockMs: 6 * 60 * MIN, windowMs: 60 * MIN },
   register: { limit: 10, baseLockMs: 30 * MIN, maxLockMs: 24 * 60 * MIN, windowMs: 60 * MIN },
 } satisfies Record<string, ThrottleRule>;
 
