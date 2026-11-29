@@ -37,6 +37,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const latest = CURRENT_SEASON;
   const current = allClubs.filter((c) => c.current && !featured.includes(c.id));
   const historic = allClubs.filter((c) => !c.current && c.division !== "b");
+  const bClubs = allClubs.filter((c) => c.division === "b");
   const big = (await Promise.all(featured.map((id) => getTeam(db, id))))
     .filter((t) => t !== null)
     .map(clubIdentity);
@@ -192,6 +193,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                   );
                 })}
               </div>
+              {bClubs.length > 0 && (
+                <>
+                  <p className="display" style={{ margin: "26px 0 10px", fontSize: "1rem", letterSpacing: "0.12em" }}>
+                    Todos los clubes de Primera B {latest}
+                  </p>
+                  <div className="club-chips">
+                    {bClubs.map((t) => {
+                      const c = clubIdentity(t);
+                      return (
+                        <Link
+                          key={t.id}
+                          href={`/registro?club=${t.id}`}
+                          className="club-chip"
+                          style={clubStyle(c) as React.CSSProperties}
+                          title={`Soy hincha de ${t.name}`}
+                        >
+                          <Jersey club={c} size={40} />
+                          <span>
+                            <strong>{t.shortName}</strong>
+                            <small>{c.fansPlural ?? c.alias ?? ""}</small>
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
               {MVP_ACTIVE && someHidden && (
                 <p className="small" style={{ marginTop: 14, opacity: 0.9 }}>
                   Partimos con los clubes cuyo historial en Primera ya está completo y verificado. El resto de los

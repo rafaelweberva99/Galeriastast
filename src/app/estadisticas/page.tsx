@@ -103,29 +103,37 @@ export default async function CommunityPage() {
         </section>
       )}
 
-      <section className="stack">
-        <h2 style={{ margin: 0 }}>Hinchada por hinchada</h2>
-        <div className="cm-clubs">
-          {ordered
-            .filter((t) => (stats.get(t.id)?.fans ?? 0) > 0)
-            .map((t) => (
-              <ClubCard key={t.id} team={t} stats={stats.get(t.id)} />
-            ))}
-        </div>
-        {ordered.some((t) => !stats.get(t.id)?.fans) && (
-          <p className="muted small">
-            Aún sin hinchas con perfil público:{" "}
-            {ordered
-              .filter((t) => !stats.get(t.id)?.fans)
-              .map((t, i) => (
-                <span key={t.id}>
-                  {i > 0 && ", "}
-                  <Link href={`/estadisticas/${t.id}`}>{t.shortName}</Link>
-                </span>
+      {([
+        ["Primera División", ordered.filter((t) => t.division !== "b")],
+        ["Primera B", ordered.filter((t) => t.division === "b")],
+      ] as const).map(([title, list]) => (
+        <section key={title} className="stack">
+          <h2 style={{ margin: 0 }}>Hinchada por hinchada · {title}</h2>
+          <div className="cm-clubs">
+            {list
+              .filter((t) => (stats.get(t.id)?.fans ?? 0) > 0)
+              .map((t) => (
+                <ClubCard key={t.id} team={t} stats={stats.get(t.id)} />
               ))}
-            .
-          </p>
-        )}
+          </div>
+          {list.some((t) => !stats.get(t.id)?.fans) && (
+            <p className="muted small">
+              Aún sin hinchas con perfil público:{" "}
+              {list
+                .filter((t) => !stats.get(t.id)?.fans)
+                .map((t, i) => (
+                  <span key={t.id}>
+                    {i > 0 && ", "}
+                    <Link href={`/estadisticas/${t.id}`}>{t.shortName}</Link>
+                  </span>
+                ))}
+              .
+            </p>
+          )}
+        </section>
+      ))}
+
+      <section className="stack">
         <p className="muted small">
           ¿Quieres más? El ranking individual por club está en <Link href="/rankings">Rankings</Link>.
         </p>

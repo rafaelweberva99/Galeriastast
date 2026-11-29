@@ -32,8 +32,14 @@ export default async function RankingsPage() {
           </ol>
         </section>
       )}
-      <div className="grid grid-3">
-        {clubs.map((c) => (
+      {[
+        ["Primera División", clubs.filter((c) => c.division !== "b")],
+        ["Primera B", clubs.filter((c) => c.division === "b")],
+      ].map(([title, list]) => (
+        <section key={title as string} className="stack">
+          <h2 style={{ margin: 0 }}>{title as string}</h2>
+          <div className="grid grid-3">
+            {(list as typeof clubs).map((c) => (
           <Link key={c.id} href={`/rankings/${c.id}`} className="card row" style={{ textDecoration: "none", borderTop: `5px solid ${c.colorPrimary}`, opacity: (fans.get(c.id)?.fans ?? 0) === 0 ? 0.6 : 1 }}>
             <ClubBadge team={c} size={40} />
             <div>
@@ -45,7 +51,9 @@ export default async function RankingsPage() {
             </div>
           </Link>
         ))}
-      </div>
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
