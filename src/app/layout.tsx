@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ...(full
       ? [
           { href: "/carnet", label: "Mi Galería" },
-          { href: "/partidos", label: "Partidos", also: ["/importar"] },
+          { href: "/partidos", label: "Selección de partidos", also: ["/importar"] },
         ]
       : []),
     ...(full && isAdmin(user) ? [{ href: "/admin", label: "Admin" }] : []),

@@ -75,7 +75,7 @@ export async function PartidosView({ sp }: { sp: PartidosSearch }) {
         <Jersey club={clubIdentity(club)} size={72} number="12" />
         <div>
           <div className="small">{club.name}</div>
-          <h1>Marca tus partidos</h1>
+          <h1>Selección de partidos</h1>
           <p className="muted" style={{ margin: 0 }}>
             Llevas <strong>{myIds.size}</strong> {myIds.size === 1 ? "partido marcado" : "partidos marcados"} · <Link href="/carnet">ver mi Galería</Link>
             {notesEnabled() && (
