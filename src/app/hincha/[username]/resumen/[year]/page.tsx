@@ -6,7 +6,8 @@ import { getDb } from "@/lib/db/client.ts";
 import { getUserByUsername, safeDecode } from "@/lib/repo/users.ts";
 import { loadResumen, resumenShareText } from "@/lib/resumen.ts";
 import { siteUrl } from "@/lib/site.ts";
-import { CtaCrear, ResumenDeck } from "@/components/resumen/ResumenDeck.tsx";
+import { buildSlides, CtaCrear, deckStyle } from "@/components/resumen/ResumenDeck.tsx";
+import { WrappedViewer } from "@/components/resumen/WrappedViewer.tsx";
 import { ResumenShare } from "@/components/resumen/ResumenShare.tsx";
 
 type Params = Promise<{ username: string; year: string }>;
@@ -42,7 +43,7 @@ export default async function ResumenPage({ params }: { params: Params }) {
   // Misma regla que /hincha/[username]: perfil público, o su dueño.
   if (!fan || !year || (!fan.isPublic && !isOwner)) notFound();
 
-  const { club, resumen, years } = await loadResumen(db, fan, year);
+  const { club, resumen, years, yearly } = await loadResumen(db, fan, year);
   const identity = clubIdentity(club);
   const base = `/hincha/${encodeURIComponent(fan.username)}`;
   const yearNav = years.length > 0 && (
@@ -84,20 +85,27 @@ export default async function ResumenPage({ params }: { params: Params }) {
   }
 
   const url = `${siteUrl()}${base}/resumen/${year}`;
+  const deck = buildSlides({ username: fan.username, club: identity, clubName: club.name, r: resumen, cta: isOwner ? <ShareAnchor /> : <CtaCrear />, yearly, base });
   return (
     <div className="stack" style={clubStyle(identity) as React.CSSProperties}>
-      <header className="rs-head">
-        <div>
-          <p className="rs-head-k">@{fan.username} · {club.name}</p>
-          <h1 style={{ margin: 0 }}>{isOwner ? "Tu año" : "Su año"} en la galería {year}</h1>
+      <WrappedViewer key={year} slides={deck.nodes} labels={deck.labels} years={[...new Set([...years, year])].sort((a, b) => b - a)} year={year} base={base} themeStyle={deckStyle(identity)}>
+        <div className="stack">
+          <header className="rs-head">
+            <div>
+              <p className="rs-head-k">@{fan.username} · {club.name}</p>
+              <h1 style={{ margin: 0 }}>{isOwner ? "Tu Wrapped" : "Su Wrapped"} · {year}</h1>
+            </div>
+            {yearNav}
+          </header>
+          <div className="rs-deck" style={deckStyle(identity)}>
+            {deck.nodes}
+          </div>
+          <ResumenShare imageX={`${base}/resumen/${year}/imagen-x`} image={`${base}/resumen/${year}/imagen`} story={`${base}/resumen/${year}/imagen-historia`} text={resumenShareText(resumen, club.shortName)} url={url} isPublic={fan.isPublic} year={year} />
+          <p className="muted small" style={{ textAlign: "center" }}>
+            Estadísticas solo para entretención. Cuentan los partidos de {club.shortName} que marcaste con fecha de {year}.
+          </p>
         </div>
-        {yearNav}
-      </header>
-      <ResumenDeck username={fan.username} club={identity} clubName={club.name} r={resumen} cta={isOwner ? <ShareAnchor /> : <CtaCrear />} />
-      <ResumenShare imageX={`${base}/resumen/${year}/imagen-x`} image={`${base}/resumen/${year}/imagen`} story={`${base}/resumen/${year}/imagen-historia`} text={resumenShareText(resumen, club.shortName)} url={url} isPublic={fan.isPublic} year={year} />
-      <p className="muted small" style={{ textAlign: "center" }}>
-        Estadísticas solo para entretención. Cuentan los partidos de {club.shortName} que marcaste con fecha de {year}.
-      </p>
+      </WrappedViewer>
     </div>
   );
 }

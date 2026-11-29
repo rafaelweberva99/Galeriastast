@@ -60,6 +60,8 @@ export interface Resumen {
   matchOfYear: (ResumenMatch & { reason: MatchOfYearReason }) | null;
   bestWin: ResumenMatch | null;
   worstLoss: ResumenMatch | null;
+  /** Partidos por mes, de enero (0) a diciembre (11). */
+  byMonth: number[];
   /** Mes (1–12) con más partidos. */
   busiestMonth: { month: number; name: string; count: number } | null;
   /** Racha más larga del año: de victorias si hay 2 o más; si no, de partidos sin perder. */
@@ -83,6 +85,14 @@ export interface Resumen {
   title: YearTitle;
 }
 
+/** Una línea por año con partidos: para comparar un año con otro. */
+export interface YearLine {
+  year: number;
+  played: number;
+  record: TeamRecord;
+  effectiveness: number | null;
+}
+
 export const yearOf = (m: Pick<Match, "date">): number => Number(m.date.slice(0, 4));
 
 /** Años (de más reciente a más antiguo) en que el hincha fue al menos a un partido jugado de su club. */
@@ -90,6 +100,15 @@ export function yearsWithMatches(attended: Match[], clubId: string): number[] {
   const set = new Set<number>();
   for (const m of attended) if (involves(m, clubId) && isPlayed(m)) set.add(yearOf(m));
   return [...set].sort((a, b) => b - a);
+}
+
+/** Resumen corto de cada año en que el hincha fue a la cancha (del más reciente al más antiguo). */
+export function yearlySummary(attended: Match[], clubId: string): YearLine[] {
+  return yearsWithMatches(attended, clubId).map((year) => {
+    const ms = matchesOfYear(attended, clubId, year);
+    const record = recordFor(ms, clubId);
+    return { year, played: ms.length, record, effectiveness: effectiveness(record) };
+  });
 }
 
 function describe(m: Match, clubId: string): ResumenMatch | null {
@@ -244,6 +263,7 @@ export function buildResumen(opts: {
     matchOfYear,
     bestWin: wins[0] ?? null,
     worstLoss: losses[0] ?? null,
+    byMonth: Array.from({ length: 12 }, (_, i) => perMonth.get(i + 1) ?? 0),
     busiestMonth: month ? { month: month[0], name: MONTHS_ES[month[0] - 1], count: month[1] } : null,
     streak,
     longestWin,

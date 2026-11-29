@@ -1,5 +1,5 @@
 import type { Db } from "./db/client.ts";
-import { buildResumen, yearsWithMatches, type Resumen } from "./domain/resumen.ts";
+import { buildResumen, yearlySummary, yearsWithMatches, type Resumen } from "./domain/resumen.ts";
 import { goalsForAttended } from "./repo/goals.ts";
 import { listAttended, listClubMatches } from "./repo/matches.ts";
 import { getTeam, listRivalries } from "./repo/teams.ts";
@@ -26,5 +26,5 @@ export async function loadResumen(db: Db, user: User, year: number) {
   const attended = allAttended.filter((m) => m.date <= today);
   const years = yearsWithMatches(attended, club.id);
   const resumen = buildResumen({ year, clubId: club.id, attended, goals, clubMatches, rivalries });
-  return { club, resumen, years };
+  return { club, resumen, years, yearly: yearlySummary(attended, club.id) };
 }

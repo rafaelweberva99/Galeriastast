@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildResumen, pickTitle, yearsWithMatches } from "../src/lib/domain/resumen.ts";
+import { buildResumen, pickTitle, yearlySummary, yearsWithMatches } from "../src/lib/domain/resumen.ts";
 import type { Goal } from "../src/lib/domain/types.ts";
 import { match } from "./fixtures.ts";
 
@@ -160,5 +160,25 @@ describe("apodo del año", () => {
   });
   it("ganar una final manda sobre el resto", () => {
     expect(pickTitle({ ...base, wonFinal: true, effectiveness: 80 }).key).toBe("testigo-de-gloria");
+  });
+});
+
+describe("resumen anual: vista mes a mes y año por año", () => {
+  it("cuenta los partidos de cada mes (enero a diciembre)", () => {
+    const r = run([home("2024-03-10", 1, 0), home("2024-03-20", 0, 0), away("2024-11-02", 1, 2)]);
+    expect(r.byMonth).toHaveLength(12);
+    expect(r.byMonth[2]).toBe(2);
+    expect(r.byMonth[10]).toBe(1);
+    expect(r.byMonth.reduce((a, b) => a + b, 0)).toBe(3);
+    expect(r.busiestMonth?.month).toBe(3);
+  });
+
+  it("yearlySummary: una línea por año, del más reciente al más antiguo, con su efectividad", () => {
+    const ms = [home("2023-05-01", 1, 0), home("2023-06-01", 0, 1), home("2024-04-01", 2, 0), home("2024-05-01", 1, 1), away("2024-06-01", 3, 0)];
+    const y = yearlySummary(ms, U);
+    expect(y.map((l) => l.year)).toEqual([2024, 2023]);
+    expect(y[0]).toMatchObject({ played: 3, record: { won: 1, drawn: 1, lost: 1 } });
+    expect(y[1].effectiveness).toBeCloseTo((3 / 6) * 100);
+    expect(yearlySummary([], U)).toEqual([]);
   });
 });

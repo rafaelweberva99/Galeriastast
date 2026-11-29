@@ -23,12 +23,15 @@ export function CommunityCard({
   const subject = owner ? "Tu" : "Su";
   return (
     <section className="card cv-card cv-community">
-      <h2 className="section-title cv-card-title">{subject} año en la galería</h2>
+      <h2 className="section-title cv-card-title">{subject} Wrapped</h2>
       {years.length > 0 ? (
         <>
-          <p className="muted small cv-card-hint">Un resumen para mirar y compartir, año por año.</p>
+          <p className="muted small cv-card-hint">{owner ? "Tu año en la galería, en historias" : "Su año en la galería, en historias"}: mira cada año por separado y compáralos.</p>
           <div className="row cv-year-links">
-            {years.slice(0, 5).map((y) => (
+            <Link className="btn" href={`/hincha/${encodeURIComponent(username)}/resumen/${years[0]}`}>
+              ▶ Ver {owner ? "mi" : "su"} Wrapped {years[0]}
+            </Link>
+            {years.slice(1, 8).map((y) => (
               <Link key={y} className="btn btn-ghost" href={`/hincha/${encodeURIComponent(username)}/resumen/${y}`}>
                 {y}
               </Link>
@@ -36,7 +39,7 @@ export function CommunityCard({
           </div>
         </>
       ) : (
-        <p className="muted small">Cuando haya partidos marcados verás aquí el resumen de cada año.</p>
+        <p className="muted small">Cuando haya partidos marcados verás aquí tu Wrapped de cada año.</p>
       )}
 
       <h3 className="cv-sub">Entre los hinchas de {clubName}</h3>
