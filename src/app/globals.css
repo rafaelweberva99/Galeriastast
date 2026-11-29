@@ -1463,3 +1463,33 @@ body:has(.filters[data-busy="1"]) .filter-results { opacity: 0.45; transition: o
 }
 @keyframes rs-rise { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes rs-zoom { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* Pantallas anchas: fondo con los colores del club, la historia al centro, años a la izquierda e índice a la derecha. */
+.wr-rail { display: none; }
+@media (min-width: 1000px) {
+  .wr { grid-template-columns: minmax(200px, 1fr) auto minmax(200px, 1fr); gap: 28px; padding: 0 36px; background: radial-gradient(circle at 16% 14%, var(--rs-bg, #123), transparent 58%), radial-gradient(circle at 88% 88%, var(--rs-bg, #123), transparent 50%), #05070c; }
+  .wr-stage { --h: min(calc(100dvh - 48px), 960px); }
+  .wr-years { display: none; }
+  .wr-row { justify-content: flex-end; }
+  .wr-rail { display: flex; flex-direction: column; justify-content: center; gap: 14px; align-self: stretch; color: #fff; min-width: 0; padding: 28px 0; }
+  .wr-rail-l { align-items: flex-end; text-align: right; }
+  .wr-rail-r { align-items: flex-start; }
+  .wr-brand { margin: 0; font: 700 0.85rem var(--font-body), sans-serif; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.7; }
+  .wr-rail-year { margin: 0; font: 700 clamp(4rem, 7vw, 7rem) / 0.9 var(--font-display), sans-serif; }
+  .wr-ylist { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; max-height: 55dvh; overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
+  .wr-ylist a { display: inline-flex; align-items: center; justify-content: center; min-width: 120px; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 2px solid rgb(255 255 255 / 0.3); color: #fff; text-decoration: none; font: 700 1.25rem var(--font-display), sans-serif; transition: background 0.15s, border-color 0.15s; }
+  .wr-ylist a:hover { background: rgb(255 255 255 / 0.12); }
+  .wr-ylist a.on { background: #fff; color: #000; border-color: #fff; }
+  .wr-chapters { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; width: 100%; max-height: 62dvh; overflow-y: auto; scrollbar-width: thin; }
+  .wr-chapters button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 4px 14px 4px 8px; border: 0; border-radius: 12px; background: transparent; color: rgb(255 255 255 / 0.62); text-align: left; font: 600 1rem var(--font-body), sans-serif; cursor: pointer; }
+  .wr-chapters button span { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; font: 700 0.8rem var(--font-display), sans-serif; }
+  .wr-chapters button:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+  .wr-chapters button.seen { color: rgb(255 255 255 / 0.85); }
+  .wr-chapters button.on { background: rgb(255 255 255 / 0.18); color: #fff; font-weight: 700; }
+  .wr-chapters button.on span { background: #fff; color: #000; border-color: #fff; }
+  .wr-keyhint { margin: 8px 0 0; font-size: 0.85rem; opacity: 0.65; }
+  .wr-keyhint kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px solid rgb(255 255 255 / 0.4); font: 700 0.8rem var(--font-body), sans-serif; }
+  .wr-close-lg { margin-top: 4px; padding: 10px 20px; border-radius: 999px; border: 2px solid rgb(255 255 255 / 0.5); background: transparent; color: #fff; font: 700 1rem var(--font-body), sans-serif; cursor: pointer; }
+  .wr-close-lg:hover { background: rgb(255 255 255 / 0.12); }
+  .wr-hint { display: none; }
+}

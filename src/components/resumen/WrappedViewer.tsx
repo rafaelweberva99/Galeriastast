@@ -137,6 +137,18 @@ export function WrappedViewer({
   return (
     <>
       <div className="wr" style={themeStyle} role="dialog" aria-modal="true" aria-label={`Tu ${year} en la galería`}>
+        {/* Solo en pantallas anchas: los años a la izquierda y el índice de tarjetas a la derecha. */}
+        <aside className="wr-rail wr-rail-l">
+          <p className="wr-brand">Tu Wrapped</p>
+          <p className="wr-rail-year">{year}</p>
+          <nav className="wr-ylist" aria-label="Elegir año">
+            {years.map((y) => (
+              <Link key={y} href={`${base}/resumen/${y}`} scroll={false} className={y === year ? "on" : undefined} aria-current={y === year ? "page" : undefined}>
+                {y}
+              </Link>
+            ))}
+          </nav>
+        </aside>
         <div className="wr-stage" ref={stage} onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { press.current = null; setPaused(false); }} onClick={onClick}>
           <div className="wr-top" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
             <div className="wr-bars" aria-hidden="true">
@@ -176,6 +188,25 @@ export function WrappedViewer({
             </button>
           </div>
         </div>
+        <aside className="wr-rail wr-rail-r">
+          <p className="wr-brand">Tarjetas</p>
+          <ol className="wr-chapters">
+            {labels.map((l, i) => (
+              <li key={i}>
+                <button type="button" className={i === idx ? "on" : i < idx ? "seen" : undefined} onClick={() => go(i)}>
+                  <span>{i + 1}</span>
+                  {l}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p className="wr-keyhint">
+            <kbd>←</kbd> <kbd>→</kbd> para moverte · <kbd>Esc</kbd> para cerrar
+          </p>
+          <button type="button" className="wr-close-lg" onClick={() => setOpen(false)}>
+            Cerrar y ver todo
+          </button>
+        </aside>
       </div>
       {/* Sin JavaScript no hay historias: se ve la página normal. */}
       <noscript>
