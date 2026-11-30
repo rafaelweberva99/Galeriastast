@@ -36,7 +36,6 @@ export default async function AdminPage() {
         {stat(s.publicUsers, "carnets públicos")}
       </section>
       <section className="grid grid-4">
-        {stat(s.infiltrated, "marcados de infiltrado")}
         {stat(s.pendingLegal, "con condiciones por aceptar")}
         {stat(data.matches, "partidos en la base")}
         {stat(`${data.firstSeason ?? "—"}–${data.lastSeason ?? "—"}`, "temporadas")}

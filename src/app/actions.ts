@@ -154,7 +154,7 @@ export async function logout(): Promise<void> {
 
 const attendanceSchema = z.object({
   matchId: z.string().min(1).max(200),
-  mode: z.enum(["propia", "infiltrado", "ninguno"]),
+  mode: z.enum(["propia", "ninguno"]),
 });
 
 /** Marca / desmarca un partido. mode = 'ninguno' elimina la asistencia. */
@@ -365,7 +365,7 @@ export async function previewSheetImport(_: ImportPreview, form: FormData): Prom
 /** Marca de una vez los partidos confirmados por el hincha. */
 export async function confirmTicketImport(form: FormData): Promise<void> {
   const user = await requireUser();
-  const mode = form.get("mode") === "infiltrado" ? "infiltrado" : "propia";
+  const mode = "propia" as const;
   const db = await getDb();
   // Tope de partidos por envío (una importación real trae decenas, no miles).
   for (const id of [...new Set(form.getAll("matchId").map(String))].slice(0, 1000)) {

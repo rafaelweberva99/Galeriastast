@@ -9,14 +9,12 @@ type State = AttendanceMode | "ninguno";
 const OPTIONS: { value: State; label: string; title: string; className?: string }[] = [
   { value: "ninguno", label: "No fui", title: "No fui a este partido" },
   { value: "propia", label: "Fui", title: "Fui a la galería de mi club" },
-  { value: "infiltrado", label: "Infiltrado", title: "Fui escondido a la galería rival", className: "inf" },
 ];
 
 /** Para partidos que todavía no se juegan: se marca que vas a ir; cuenta en el carnet cuando se juegue. */
 const UPCOMING_OPTIONS: typeof OPTIONS = [
   { value: "ninguno", label: "No voy", title: "No voy a este partido" },
   { value: "propia", label: "Voy", title: "Voy a la galería de mi club (cuenta cuando se juegue)" },
-  { value: "infiltrado", label: "Infiltrado", title: "Voy escondido a la galería rival", className: "inf" },
 ];
 
 export function AttendanceToggle({ matchId, initial, upcoming = false }: { matchId: string; initial: State; upcoming?: boolean }) {

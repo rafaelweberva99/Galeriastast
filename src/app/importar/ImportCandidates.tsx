@@ -79,10 +79,6 @@ export function ImportCandidates({ state, note }: { state: ImportPreview; note?:
         </p>
       )}
       <div className="row">
-        <select name="mode" defaultValue="propia" aria-label="¿Dónde estuviste?">
-          <option value="propia">Fui a la galería de mi club</option>
-          <option value="infiltrado">Fui de infiltrado</option>
-        </select>
         <button className="btn">Marcar seleccionados</button>
       </div>
     </form>

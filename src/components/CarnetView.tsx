@@ -100,9 +100,8 @@ export function CarnetView({
     search: [m.homeTeamName, m.awayTeamName, m.competitionName, m.tournament, m.stage, m.season, ...(goals.get(m.id) ?? []).map((g) => g.player)].filter(Boolean).join(" "),
     node: (
       <MatchRow match={m} highlight={perspective(m)} goals={goals.get(m.id)}>
-        {m.mode === "infiltrado" && <span className="pill infiltrado">Infiltrado</span>}
         {/* En tu propio carnet puedes corregir una marca equivocada sin salir de aquí ("No fui" lo quita). */}
-        {isOwner && <AttendanceToggle matchId={m.id} initial={m.mode === "infiltrado" ? "infiltrado" : "propia"} />}
+        {isOwner && <AttendanceToggle matchId={m.id} initial="propia" />}
       </MatchRow>
     ),
   }));
@@ -129,8 +128,7 @@ export function CarnetView({
       <p className="muted small cv-card-hint">Cuentan en el carnet y en el Mufómetro cuando se jueguen.</p>
       {upcoming.map((m) => (
         <MatchRow key={m.id} match={m} highlight={club.id}>
-          {m.mode === "infiltrado" && <span className="pill infiltrado">Infiltrado</span>}
-          {isOwner && <AttendanceToggle matchId={m.id} initial={m.mode === "infiltrado" ? "infiltrado" : "propia"} upcoming />}
+            {isOwner && <AttendanceToggle matchId={m.id} initial="propia" upcoming />}
         </MatchRow>
       ))}
     </section>
@@ -193,21 +191,19 @@ export function CarnetView({
         </Card>
       </div>
       <div className="grid cv-grid-2">
-        <Card title="Local, visita e infiltrado">
+        <Card title="Local y visita">
           <div className="cv-split">
             <Donut g={c.record.won} e={c.record.drawn} p={c.record.lost} />
             <div className="cv-split-bars">
               <RecordRows
-                aria="Resultados de local, de visita e infiltrado"
+                aria="Resultados de local y de visita"
                 rows={[
                   { label: "De local", g: c.home.won, e: c.home.drawn, p: c.home.lost, eff: eff01(c.home) },
                   { label: "De visita", g: c.away.won, e: c.away.drawn, p: c.away.lost, eff: eff01(c.away) },
-                  { label: "Infiltrado", g: c.infiltrado.won, e: c.infiltrado.drawn, p: c.infiltrado.lost, eff: eff01(c.infiltrado) },
                 ]}
               />
             </div>
           </div>
-          {c.infiltrado.played === 0 && <p className="muted small cv-card-hint">¿Fuiste escondido a la galería rival? También cuenta (modo Infiltrado).</p>}
         </Card>
         <Card title="Por competición y fase">
           <RecordRows

@@ -4,7 +4,6 @@ export interface AdminSummary {
   users: number;
   publicUsers: number;
   attendances: number;
-  infiltrated: number;
   usersLast7Days: number;
   byClub: { clubId: string; name: string; users: number; attendances: number }[];
   pendingLegal: number;
@@ -58,7 +57,6 @@ export async function adminSummary(db: Db, current: { terms: string; privacy: st
     `SELECT (SELECT COUNT(*) FROM users) AS users,
             (SELECT COUNT(*) FROM users WHERE is_public = 1) AS public_users,
             (SELECT COUNT(*) FROM attendances) AS attendances,
-            (SELECT COUNT(*) FROM attendances WHERE mode = 'infiltrado') AS infiltrated,
             (SELECT COUNT(*) FROM users WHERE created_at >= ?) AS recent`,
     since,
   ))!;
@@ -80,7 +78,6 @@ export async function adminSummary(db: Db, current: { terms: string; privacy: st
     users: Number(totals.users),
     publicUsers: Number(totals.public_users),
     attendances: Number(totals.attendances),
-    infiltrated: Number(totals.infiltrated),
     usersLast7Days: Number(totals.recent),
     byClub: byClub.map((r) => ({
       clubId: r.club_id as string,

@@ -95,7 +95,7 @@ export async function PartidosView({ sp }: { sp: PartidosSearch }) {
               Elige el <strong>año</strong> abajo.
             </li>
             <li>
-              En cada partido al que fuiste toca <strong>Fui</strong> (o <strong>Infiltrado</strong> si estuviste en la galería rival).
+              En cada partido al que fuiste toca <strong>Fui</strong>.
             </li>
             <li>Se guarda solo.</li>
           </ol>

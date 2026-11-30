@@ -50,8 +50,7 @@ export default function PrivacyPage() {
           <strong>Club del que eres hincha</strong>.
         </li>
         <li>
-          <strong>Partidos marcados</strong>: los partidos a los que dices haber ido, si fuiste a la galería de tu club o
-          en “modo infiltrado”, y la fecha en que los marcaste.
+          <strong>Partidos marcados</strong>: los partidos a los que dices haber ido y la fecha en que los marcaste.
         </li>
         <li>
           <strong>Perfil público</strong>: desde la versión 1.2 tu Galería es pública: tu usuario, tu club y tus
