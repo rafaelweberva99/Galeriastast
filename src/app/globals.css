@@ -1698,3 +1698,14 @@ body:has(.filters[data-busy="1"]) .filter-results { opacity: 0.45; transition: o
 .cmp-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 1.05rem; min-height: 48px; padding: 0; color: var(--text); }
 .cmp-box-form .btn { flex: 1 1 100%; min-height: 52px; font-size: 1.1rem; }
 @media (min-width: 640px) { .cmp-input { flex: 1 1 260px; } .cmp-box-form .btn { flex: 0 0 auto; } }
+
+/* Franja de ideas y sugerencias (todas las páginas) */
+.feedback-band { margin-top: 36px; background: linear-gradient(135deg, #0b1d4d, #12286b); color: #fff; border-top: 4px solid #fcd34d; }
+.feedback-row { display: flex; align-items: center; gap: 18px; padding: 26px 16px; flex-wrap: wrap; }
+.feedback-ico { font-size: 2.6rem; line-height: 1; }
+.feedback-text { flex: 1 1 320px; min-width: 0; }
+.feedback-text h2 { margin: 0 0 4px; font: 700 clamp(1.4rem, 4.5vw, 2rem) var(--font-display), sans-serif; text-transform: uppercase; color: #fff; }
+.feedback-text p { margin: 0; color: rgb(255 255 255 / 0.85); font-size: 1rem; line-height: 1.45; max-width: 60ch; }
+.feedback-btn { background: #fcd34d; color: #1a1400; min-height: 52px; padding: 12px 22px; font-size: 1.05rem; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.feedback-btn:hover { filter: brightness(1.05); }
+@media (max-width: 560px) { .feedback-btn { width: 100%; } }

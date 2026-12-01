@@ -1,3 +1,4 @@
+import { FeedbackBand } from "@/components/FeedbackBand.tsx";
 import type { Metadata, Viewport } from "next";
 import { Barlow, Oswald } from "next/font/google";
 import Link from "next/link";
@@ -6,7 +7,6 @@ import { currentUser, mustAcceptLegal } from "@/lib/auth.ts";
 import { clubIdentity, clubStyle } from "@/lib/clubTheme.ts";
 import { getDb } from "@/lib/db/client.ts";
 import { getTeam } from "@/lib/repo/teams.ts";
-import { CONTACT_EMAIL } from "@/lib/legal.ts";
 import { isAdmin } from "@/lib/admin.ts";
 import { siteUrl } from "@/lib/site.ts";
 import { Ball } from "@/components/Ball.tsx";
@@ -82,6 +82,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {needsMatches && <OnboardingBanner />}
         <BackBar />
         <main className="container">{children}</main>
+        <FeedbackBand />
         <footer className="site-footer">
           <div className="container">
             <nav className="footer-links" aria-label="Legal">
@@ -89,10 +90,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/privacidad">Política de Privacidad</Link>
               {user && <Link href="/perfil#privacidad-datos">Privacidad y datos</Link>}
             </nav>
-            <p className="footer-contact">
-              ¿Ideas para que GaluchaStats siga creciendo? Escríbenos a{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-            </p>
             Resultados históricos: <Link href="/datos">worldfootball.net vía yorobot/cache.wfb.txt</Link>, con
             chequeos de calidad propios. GaluchaStats no está afiliado a la ANFP ni a ningún club; los colores se usan
             solo como referencia de los hinchas.
