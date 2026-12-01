@@ -36,6 +36,8 @@ export default async function AdminPage() {
         {stat(s.publicUsers, "carnets públicos")}
       </section>
       <section className="grid grid-4">
+        {stat(s.withoutMarks, "sin partidos marcados")}
+        {stat(s.remindersSent, "recordatorios enviados")}
         {stat(s.pendingLegal, "con condiciones por aceptar")}
         {stat(data.matches, "partidos en la base")}
         {stat(`${data.firstSeason ?? "—"}–${data.lastSeason ?? "—"}`, "temporadas")}
@@ -84,6 +86,7 @@ export default async function AdminPage() {
                   <th>Se registró</th>
                   <th className="num">Partidos marcados</th>
                   <th>Último partido marcado</th>
+                  <th>Recordatorio por correo</th>
                 </tr>
               </thead>
               <tbody>
@@ -97,6 +100,17 @@ export default async function AdminPage() {
                     <td>{f.createdAt.slice(0, 10)}</td>
                     <td className="num">{f.marked === 0 ? <span className="muted">0 · a medias</span> : f.marked}</td>
                     <td>{f.lastMarkedAt ? f.lastMarkedAt.slice(0, 16).replace("T", " ") : <span className="muted">nunca</span>}</td>
+                    <td>
+                      {f.reminderSentAt ? (
+                        <>Enviado {f.reminderSentAt.slice(0, 16).replace("T", " ")}</>
+                      ) : f.optedOut ? (
+                        <span className="muted">Se dio de baja</span>
+                      ) : f.marked === 0 ? (
+                        <span className="muted">Pendiente (se envía a los 3 días)</span>
+                      ) : (
+                        <span className="muted">No hace falta</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
