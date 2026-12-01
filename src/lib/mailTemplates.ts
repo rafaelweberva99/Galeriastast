@@ -12,17 +12,17 @@ export function newFanNotice(opts: { username: string; clubName: string; total: 
   };
 }
 
-/** Recordatorio a quien se registró hace una semana y no marcó ningún partido. */
+/** Recordatorio a quien se registró hace unos días y no marcó ningún partido. */
 export function reminderMail(opts: { username: string; clubName: string; url: string; unsubscribeUrl: string }) {
   const { username, clubName, url, unsubscribeUrl } = opts;
   const subject = `@${username}, tu Galería de ${clubName} quedó a medias ⚽`;
   const text = [
     `Hola @${username},`,
     "",
-    `Hace una semana creaste tu cuenta en GaluchaStats, pero todavía no marcas ningún partido de ${clubName}.`,
+    `Hace unos días creaste tu cuenta en GaluchaStats, pero todavía no marcas ningún partido de ${clubName}.`,
     "Con solo unos cuantos partidos ya puedes ver tu efectividad, el goleador que más viste y el que más te hizo sufrir.",
     "",
-    `Marca los que viste: ${url}`,
+    `Marca los que viste (aparece la lista de partidos de tu club, solo tocas "Fui" en los que estuviste): ${url}`,
     "",
     "¿Compraste las entradas en línea? Es más rápido subir una captura de tus entradas y se cargan solas.",
     "",
@@ -31,7 +31,7 @@ export function reminderMail(opts: { username: string; clubName: string; url: st
   ].join("\n");
   const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#111;line-height:1.5">
 <p>Hola <strong>@${esc(username)}</strong>,</p>
-<p>Hace una semana creaste tu cuenta en GaluchaStats, pero todavía no marcas ningún partido de <strong>${esc(clubName)}</strong>.</p>
+<p>Hace unos días creaste tu cuenta en GaluchaStats, pero todavía no marcas ningún partido de <strong>${esc(clubName)}</strong>.</p>
 <p>Con solo unos cuantos partidos ya puedes ver tu efectividad, el goleador que más viste y el que más te hizo sufrir.</p>
 <p><a href="${esc(url)}" style="display:inline-block;background:#0b3a9c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold">Marcar mis partidos</a></p>
 <p style="color:#555;font-size:14px">¿Compraste las entradas en línea? Es más rápido subir una captura de tus entradas y se cargan solas.</p>

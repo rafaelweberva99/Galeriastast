@@ -1,8 +1,8 @@
 import type { Db } from "../db/client.ts";
 
 export const REMINDER_KIND = "recordatorio-7d";
-/** Solo se recuerda a quien se registró hace entre 7 y 30 días: más viejo ya no es "a medias", es abandono. */
-export const REMINDER_AFTER_DAYS = 7;
+/** Solo se recuerda a quien se registró hace entre 3 y 30 días: más viejo ya no es "a medias", es abandono. */
+export const REMINDER_AFTER_DAYS = 3;
 export const REMINDER_UNTIL_DAYS = 30;
 
 const stamp = (d: Date) => d.toISOString().slice(0, 19).replace("T", " ");
@@ -15,7 +15,7 @@ export interface FanToRemind {
   clubName: string;
 }
 
-/** Hinchas que se registraron hace 7-30 días, no marcaron ningún partido, no recibieron ya el recordatorio y no se dieron de baja. */
+/** Hinchas que se registraron hace 3-30 días, no marcaron ningún partido, no recibieron ya el recordatorio y no se dieron de baja. */
 export async function fansToRemind(db: Db, now: Date, limit: number): Promise<FanToRemind[]> {
   const day = 86_400_000;
   const rows = await db.all<{ id: number | string; username: string; email: string; club_id: string; club_name: string }>(

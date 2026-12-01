@@ -90,6 +90,7 @@ export async function PartidosView({ sp }: { sp: PartidosSearch }) {
 
       {myIds.size === 0 && (
         <div className="card mark-help">
+          <strong>Paso 2 · Marca los partidos a los que fuiste</strong>
           <ol className="mark-steps">
             <li>
               Elige el <strong>año</strong> abajo.
@@ -100,7 +101,7 @@ export async function PartidosView({ sp }: { sp: PartidosSearch }) {
             <li>Se guarda solo.</li>
           </ol>
           <span className="muted">
-            ¿Compraste en línea? Es más rápido <Link href="/importar">subir una captura de tus entradas</Link>.
+            ¿Prefieres otra forma? <Link href="/importar">Sube una captura de tus entradas</Link> o <Link href="/importar#planilla">pega tu Excel</Link>.
           </span>
         </div>
       )}

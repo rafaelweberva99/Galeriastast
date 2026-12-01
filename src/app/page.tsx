@@ -25,7 +25,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const db = await getDb();
   // Quien ya tiene sesión entra directo a su Galería (o a cargar partidos si aún no marcó ninguno). ?portada=1 muestra la portada.
   const me = await currentUser();
-  if (me && !portada && !(await mustAcceptLegal(me.id))) redirect((await countMarked(db, me.id)) === 0 ? "/bienvenida" : "/carnet");
+  if (me && !portada && !(await mustAcceptLegal(me.id))) redirect((await countMarked(db, me.id)) === 0 ? "/partidos" : "/carnet");
   const [user, summary, clubs] = [await currentUser(), await datasetSummary(db), (await clubsByFans(db)).filter((c) => isVisibleClub(c.clubId)).slice(0, 5)];
   const everyClub = await listClubs(db);
   const allClubs = visibleClubs(everyClub);

@@ -13,7 +13,7 @@ async function seed() {
   await db.run("INSERT INTO matches (id, date, season, competition_id, home_team_id, away_team_id, home_goals, away_goals, is_final, source, verified) VALUES ('m1','2026-01-01',2026,'c','u','u',1,0,0,'t',1)");
   const add = async (id: number, name: string, ageDays: number) =>
     db.run("INSERT INTO users (id, username, email, password_hash, club_id, created_at) VALUES (?,?,?,?,?,?)", id, name, `${name}@x.cl`, "h", "u", daysAgo(ageDays));
-  await add(1, "nuevo", 2); // muy reciente
+  await add(1, "nuevo", 1); // muy reciente
   await add(2, "justo", 8); // candidato
   await add(3, "marcador", 9); // candidato pero marcó
   await add(4, "viejo", 40); // abandonó hace mucho
@@ -23,7 +23,7 @@ async function seed() {
   return db;
 }
 
-describe("recordatorio a los 7 días", () => {
+describe("recordatorio a los 3 días", () => {
   beforeEach(() => {
     process.env.MAIL_SECRET = "secreto-de-prueba";
   });
@@ -31,7 +31,7 @@ describe("recordatorio a los 7 días", () => {
     delete process.env.MAIL_SECRET;
   });
 
-  it("elige solo a quien lleva 7-30 días, sin partidos, sin baja y sin recordatorio previo", async () => {
+  it("elige solo a quien lleva 3-30 días, sin partidos, sin baja y sin recordatorio previo", async () => {
     const db = await seed();
     await db.run("INSERT INTO attendances (user_id, match_id) VALUES (3,'m1')");
     await optOutReminders(db, 5);

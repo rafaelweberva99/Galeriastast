@@ -14,7 +14,7 @@ export function OnboardingBanner() {
         <span>
           <strong>Tu Galería está vacía.</strong> Carga los partidos a los que has ido al estadio para ver tu Mufómetro.
         </span>
-        <Link className="btn onb-btn" href="/bienvenida">
+        <Link className="btn onb-btn" href="/partidos">
           Cargar partidos
         </Link>
       </div>
