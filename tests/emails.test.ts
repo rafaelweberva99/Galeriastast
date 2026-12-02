@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openSqlite } from "../src/lib/db/client.ts";
-import { fansToRemind, markReminded, optOutReminders } from "../src/lib/repo/emails.ts";
+import { countFans, fansToRemind, markReminded, optOutReminders } from "../src/lib/repo/emails.ts";
+import { adminSummary } from "../src/lib/repo/admin.ts";
 import { newFanNotice, reminderMail, unsubscribeToken, verifyUnsubscribeToken } from "../src/lib/mailTemplates.ts";
 
 const NOW = new Date("2026-11-20T12:00:00Z");
@@ -67,10 +68,22 @@ describe("recordatorio a los 3 días", () => {
   it("textos: el aviso trae usuario y club (no el correo) y el recordatorio escapa HTML", () => {
     const n = newFanNotice({ username: "pedro22", clubName: "Universidad de Chile", total: 12 });
     expect(n.subject).toBe("Nuevo hincha: @pedro22 (Universidad de Chile)");
-    expect(n.text).toContain("12 hinchas registrados");
+    expect(n.text).toContain("12 hinchas con al menos 1 partido");
     const r = reminderMail({ username: "<b>x</b>", clubName: "U", url: "https://galuchastats.com/partidos", unsubscribeUrl: "https://galuchastats.com/baja?t=1.x" });
     expect(r.html).not.toContain("<b>x</b>");
     expect(r.text).toContain("https://galuchastats.com/partidos");
     expect(r.text).toContain("/baja?t=");
+  });
+});
+
+describe("conteo de hinchas", () => {
+  it("solo cuenta a quienes tienen al menos 1 partido marcado", async () => {
+    const db = await seed();
+    await db.run("INSERT INTO attendances (user_id, match_id, mode) VALUES (3, 'm1', 'propia')");
+    expect(await countFans(db)).toBe(1);
+    const s = await adminSummary(db, { terms: "x", privacy: "x" });
+    expect(s.users).toBe(1);
+    expect(s.withoutMarks).toBe(6);
+    expect(s.byClub).toEqual([{ clubId: "u", name: "Universidad de Chile", users: 1, attendances: 1 }]);
   });
 });

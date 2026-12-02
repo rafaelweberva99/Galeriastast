@@ -70,10 +70,11 @@ export async function recentFans(db: Db, limit = 100): Promise<RecentFan[]> {
 export async function adminSummary(db: Db, current: { terms: string; privacy: string }): Promise<AdminSummary> {
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
   const totals = (await db.get(
-    `SELECT (SELECT COUNT(*) FROM users) AS users,
-            (SELECT COUNT(*) FROM users WHERE is_public = 1) AS public_users,
+    // Solo cuentan como hinchas quienes terminaron la cuenta (al menos 1 partido marcado).
+    `SELECT (SELECT COUNT(*) FROM users u WHERE EXISTS (SELECT 1 FROM attendances a WHERE a.user_id = u.id)) AS users,
+            (SELECT COUNT(*) FROM users u WHERE u.is_public = 1 AND EXISTS (SELECT 1 FROM attendances a WHERE a.user_id = u.id)) AS public_users,
             (SELECT COUNT(*) FROM attendances) AS attendances,
-            (SELECT COUNT(*) FROM users WHERE created_at >= ?) AS recent,
+            (SELECT COUNT(*) FROM users u WHERE u.created_at >= ? AND EXISTS (SELECT 1 FROM attendances a WHERE a.user_id = u.id)) AS recent,
             (SELECT COUNT(*) FROM users u WHERE NOT EXISTS (SELECT 1 FROM attendances a WHERE a.user_id = u.id)) AS without_marks,
             (SELECT COUNT(*) FROM email_events WHERE kind = ?) AS reminders_sent`,
     since,
@@ -82,7 +83,7 @@ export async function adminSummary(db: Db, current: { terms: string; privacy: st
   const byClub = await db.all(
     `SELECT t.id AS club_id, t.name, COUNT(DISTINCT u.id) AS users, COUNT(a.match_id) AS attendances
        FROM users u JOIN teams t ON t.id = u.club_id
-       LEFT JOIN attendances a ON a.user_id = u.id
+       JOIN attendances a ON a.user_id = u.id
       GROUP BY t.id, t.name ORDER BY users DESC, attendances DESC`,
   );
   // Hinchas sin la versión vigente de los Términos o de la Política de Privacidad aceptada.

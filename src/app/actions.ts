@@ -71,7 +71,7 @@ const registerSchema = z.object({
   isAdult: mustCheck(`Debes tener ${MIN_AGE} años o más para crear una cuenta.`),
 });
 
-/** Avisa al dueño por correo de cada registro (usuario y club; nunca el correo del hincha). No bloquea ni rompe el registro. */
+/** Avisa al dueño por correo de cada hincha nuevo, cuando termina la cuenta (marca su primer partido). Usuario y club; nunca el correo. No bloquea. */
 function notifyNewFan(db: Awaited<ReturnType<typeof getDb>>, username: string, clubId: string) {
   after(async () => {
     try {
@@ -110,7 +110,6 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
       isPublic: true, // la Galería es pública para todos (Términos 1.2 y Privacidad 1.2, aceptados al registrarse)
     });
     await startSession(user.id);
-    notifyNewFan(db, user.username, clubId);
   } catch (e) {
     if (e instanceof UserExistsError || e instanceof ConsentRequiredError) return { error: e.message, values };
     throw e;
@@ -163,6 +162,7 @@ export async function toggleAttendance(form: FormData): Promise<{ error?: string
   const parsed = attendanceSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: "Solicitud inválida." };
   const db = await getDb();
+  const before = await countMarked(db, user.id);
   try {
     if (parsed.data.mode === "ninguno") await removeAttendance(db, user.id, parsed.data.matchId);
     else await setAttendance(db, user, parsed.data.matchId, parsed.data.mode);
@@ -173,7 +173,9 @@ export async function toggleAttendance(form: FormData): Promise<{ error?: string
   revalidatePath("/carnet");
   revalidatePath(`/hincha/${user.username}`);
   // Al marcar el primer partido (o desmarcar el último) cambia el estado de la cuenta: se refresca el aviso y el menú.
-  if ((await countMarked(db, user.id)) <= 1) revalidatePath("/", "layout");
+  const marked = await countMarked(db, user.id);
+  if (marked <= 1) revalidatePath("/", "layout");
+  if (before === 0 && marked > 0) notifyNewFan(db, user.username, user.clubId);
   return {};
 }
 
@@ -369,6 +371,7 @@ export async function confirmTicketImport(form: FormData): Promise<void> {
   const user = await requireUser();
   const mode = "propia" as const;
   const db = await getDb();
+  const before = await countMarked(db, user.id);
   // Tope de partidos por envío (una importación real trae decenas, no miles).
   for (const id of [...new Set(form.getAll("matchId").map(String))].slice(0, 1000)) {
     if (id.length > 200) continue;
@@ -378,6 +381,7 @@ export async function confirmTicketImport(form: FormData): Promise<void> {
       if (!(e instanceof AttendanceError)) throw e;
     }
   }
-  revalidatePath("/carnet");
+  if (before === 0 && (await countMarked(db, user.id)) > 0) notifyNewFan(db, user.username, user.clubId);
+  revalidatePath("/", "layout");
   redirect("/carnet");
 }
