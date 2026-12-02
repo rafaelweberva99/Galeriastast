@@ -1,3 +1,4 @@
+import { countedFan } from "./fanCount.ts";
 import type { Db } from "../db/client.ts";
 
 export const REMINDER_KIND = "recordatorio-7d";
@@ -47,10 +48,10 @@ export async function optOutReminders(db: Db, userId: number): Promise<boolean> 
   return true;
 }
 
-/** Hinchas con la cuenta terminada (al menos 1 partido marcado). */
+/** Hinchas que cuentan (ver fanCount.ts). */
 export async function countFans(db: Db): Promise<number> {
   const r = await db.get<{ n: number | string }>(
-    "SELECT COUNT(*) AS n FROM users u WHERE EXISTS (SELECT 1 FROM attendances a WHERE a.user_id = u.id)",
+    `SELECT COUNT(*) AS n FROM users u WHERE ${countedFan()}`,
   );
   return Number(r?.n ?? 0);
 }

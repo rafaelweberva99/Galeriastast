@@ -30,13 +30,13 @@ export default async function AdminPage() {
         Cifras agregadas y la lista de hinchas con su usuario y club (los mismos datos de su Galería pública). No muestra correos.
       </p>
       <section className="grid grid-4">
-        {stat(s.users, "hinchas (con al menos 1 partido)")}
+        {stat(s.users, "hinchas")}
         {stat(s.usersLast7Days, "hinchas nuevos en 7 días")}
         {stat(s.attendances, "partidos marcados")}
         {stat(s.publicUsers, "carnets públicos")}
       </section>
       <section className="grid grid-4">
-        {stat(s.withoutMarks, "cuentas sin terminar (0 partidos)")}
+        {stat(s.withoutMarks, "sin partidos marcados")}
         {stat(s.remindersSent, "recordatorios enviados")}
         {stat(s.pendingLegal, "con condiciones por aceptar")}
         {stat(data.matches, "partidos en la base")}
@@ -45,7 +45,7 @@ export default async function AdminPage() {
 
       <section className="card">
         <h2 className="section-title">Hinchas por club</h2>
-        <p className="muted small">Solo cuentan quienes tienen al menos 1 partido marcado.</p>
+        <p className="muted small">Desde el 2 de diciembre, las cuentas nuevas cuentan recién al marcar su primer partido.</p>
         {s.byClub.length ? (
           <div className="table-wrap">
             <table>

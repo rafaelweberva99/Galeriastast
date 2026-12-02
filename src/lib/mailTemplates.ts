@@ -8,7 +8,7 @@ export function newFanNotice(opts: { username: string; clubName: string; total: 
   const { username, clubName, total } = opts;
   return {
     subject: `Nuevo hincha: @${username} (${clubName})`,
-    text: `@${username}, hincha de ${clubName}, terminó su cuenta (marcó su primer partido).\nYa son ${total} ${total === 1 ? "hincha" : "hinchas"} con al menos 1 partido en GaluchaStats.`,
+    text: `@${username}, hincha de ${clubName}, terminó su cuenta (marcó su primer partido).\nYa son ${total} ${total === 1 ? "hincha" : "hinchas"} en GaluchaStats.`,
   };
 }
 

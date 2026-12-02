@@ -1,6 +1,7 @@
 import type { Db, Row } from "../db/client.ts";
 import type { Rivalry } from "../domain/types.ts";
 import { B_CLUBS, divisionOf, type Division } from "../mvp.ts";
+import { countedFan } from "./fanCount.ts";
 import { CURRENT_CLUBS } from "../ticketing.ts";
 
 
@@ -32,7 +33,7 @@ export async function listClubs(db: Db): Promise<(Team & { matches: number; fans
   const rows = await db.all(
     `SELECT t.*,
          (SELECT COUNT(*) FROM matches m WHERE m.home_team_id = t.id OR m.away_team_id = t.id) AS matches,
-         (SELECT COUNT(*) FROM users u JOIN (SELECT id AS user_id, club_id FROM users UNION ALL SELECT user_id, club_id FROM user_second_club) fc ON fc.user_id = u.id WHERE fc.club_id = t.id AND u.is_public = 1 AND EXISTS (SELECT 1 FROM attendances a WHERE a.user_id = u.id)) AS fans,
+         (SELECT COUNT(*) FROM users u JOIN (SELECT id AS user_id, club_id FROM users UNION ALL SELECT user_id, club_id FROM user_second_club) fc ON fc.user_id = u.id WHERE fc.club_id = t.id AND u.is_public = 1 AND ${countedFan()}) AS fans,
          (SELECT MAX(m.season) FROM matches m WHERE m.competition_id = 'primera-division'
             AND (m.home_team_id = t.id OR m.away_team_id = t.id)) AS last_season
        FROM teams t

@@ -68,7 +68,7 @@ describe("recordatorio a los 3 días", () => {
   it("textos: el aviso trae usuario y club (no el correo) y el recordatorio escapa HTML", () => {
     const n = newFanNotice({ username: "pedro22", clubName: "Universidad de Chile", total: 12 });
     expect(n.subject).toBe("Nuevo hincha: @pedro22 (Universidad de Chile)");
-    expect(n.text).toContain("12 hinchas con al menos 1 partido");
+    expect(n.text).toContain("12 hinchas en GaluchaStats");
     const r = reminderMail({ username: "<b>x</b>", clubName: "U", url: "https://galuchastats.com/partidos", unsubscribeUrl: "https://galuchastats.com/baja?t=1.x" });
     expect(r.html).not.toContain("<b>x</b>");
     expect(r.text).toContain("https://galuchastats.com/partidos");
@@ -77,13 +77,16 @@ describe("recordatorio a los 3 días", () => {
 });
 
 describe("conteo de hinchas", () => {
-  it("solo cuenta a quienes tienen al menos 1 partido marcado", async () => {
-    const db = await seed();
-    await db.run("INSERT INTO attendances (user_id, match_id, mode) VALUES (3, 'm1', 'propia')");
-    expect(await countFans(db)).toBe(1);
+  it("cuentan todas las cuentas anteriores al corte; desde el corte, solo las que marcaron al menos 1 partido", async () => {
+    const db = await seed(); // 7 cuentas de noviembre, todas antes del corte
+    const late = async (id: number, name: string) =>
+      db.run("INSERT INTO users (id, username, email, password_hash, club_id, created_at) VALUES (?,?,?,?,?,?)", id, name, `${name}@x.cl`, "h", "u", "2026-12-05 10:00:00");
+    await late(8, "nueva_sin");
+    await late(9, "nueva_con");
+    await db.run("INSERT INTO attendances (user_id, match_id, mode) VALUES (9, 'm1', 'propia')");
+    expect(await countFans(db)).toBe(8);
     const s = await adminSummary(db, { terms: "x", privacy: "x" });
-    expect(s.users).toBe(1);
-    expect(s.withoutMarks).toBe(6);
-    expect(s.byClub).toEqual([{ clubId: "u", name: "Universidad de Chile", users: 1, attendances: 1 }]);
+    expect(s.users).toBe(8);
+    expect(s.byClub).toEqual([{ clubId: "u", name: "Universidad de Chile", users: 8, attendances: 1 }]);
   });
 });

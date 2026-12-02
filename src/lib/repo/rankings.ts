@@ -1,5 +1,6 @@
 import type { Db } from "../db/client.ts";
 import { effectiveness, MIN_MATCHES_FOR_VERDICT } from "../domain/stats.ts";
+import { countedFan } from "./fanCount.ts";
 import { FAN_CLUBS } from "./fanClubs.ts";
 
 export interface FanRanking {
@@ -73,7 +74,7 @@ export async function clubsByFans(db: Db): Promise<{ clubId: string; name: strin
     await db.all(
       `SELECT t.id AS club_id, t.name, COUNT(DISTINCT u.id) AS fans, COUNT(a.match_id) AS attendances
          FROM teams t JOIN ${FAN_CLUBS} fc ON fc.club_id = t.id
-         JOIN users u ON u.id = fc.user_id AND u.is_public = 1
+         JOIN users u ON u.id = fc.user_id AND u.is_public = 1 AND ${countedFan()}
          LEFT JOIN attendances a ON a.user_id = u.id
            AND a.match_id IN (SELECT id FROM matches WHERE date <= ? AND (home_team_id = t.id OR away_team_id = t.id))
          GROUP BY t.id ORDER BY fans DESC, attendances DESC`,
