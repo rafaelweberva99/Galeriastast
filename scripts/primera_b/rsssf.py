@@ -57,7 +57,7 @@ ALIAS = {
   "Dep. Linares": "Deportes Linares", "Linares": "Deportes Linares",
   "U. La Calera": "Unión La Calera", "La Calera": "Unión La Calera", "Union La Calera": "Unión La Calera", "U. la Calera": "Unión La Calera", "Unión Calera": "Unión La Calera",
   "Dep. Ovalle": "Deportes Ovalle", "Ovalle": "Deportes Ovalle",
-  "Dep. Arica": "Deportes Arica", "Arica": "Deportes Arica", "Deporte Arica": "Deportes Arica",
+  "Dep. Arica": "San Marcos de Arica", "Arica": "San Marcos de Arica", "Deporte Arica": "San Marcos de Arica", "Deportes Arica": "San Marcos de Arica",  # mismo club (se llamó Deportes Arica 2001-2006)
   "Prov. Curicó Unido": "Curicó Unido", "Provincial Curicó Unido": "Curicó Unido",
   "Prov. Osorno": "Provincial Osorno", "Osorno": "Provincial Osorno", "Provicial Osorno": "Provincial Osorno", "P. Osorno": "Provincial Osorno",
   "Dep. Temuco": "Deportes Temuco", "Temuco": "Deportes Temuco",

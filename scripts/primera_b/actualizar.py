@@ -27,6 +27,7 @@ def main():
     run(sys.executable, "scripts/primera_b/build.py")
     if y in PAGES: run(sys.executable, "scripts/primera_b/liguillas.py")
     else: print(f"  (agrega las páginas de la liguilla {y} en PAGES de liguillas.py cuando existan)")
+    run(sys.executable, "scripts/primera_b/goles_wiki.py")  # goleadores (anexo "Detalle de resultados"; agrega el del año nuevo en ANNEX)
     # 3: programación
     cat = {}
     for t in json.load(open("data/catalog/teams.json", encoding="utf-8")):
