@@ -1,0 +1,65 @@
+date,competition_id,season,tournament,stage,home,away,home_goals,away_goals,home_pens,away_pens,is_final,venue,source
+2020-01-11,primera-b,2019,Primera B 2019,Liguilla de ascenso,Ñublense,Deportes Puerto Montt,2,1,,,0,Estadio Nacional,wikipedia:es:Anexo:Liguilla de Promoción - Primera B de Chile 2019
+2020-01-11,primera-b,2019,Primera B 2019,Liguilla de ascenso,Barnechea,Deportes Copiapó,1,2,,,0,Estadio Nacional,wikipedia:es:Anexo:Liguilla de Promoción - Primera B de Chile 2019
+2020-01-12,primera-b,2019,Primera B 2019,Liguilla de ascenso,Deportes Melipilla,Unión San Felipe,2,0,,,0,Estadio Nacional,wikipedia:es:Anexo:Liguilla de Promoción - Primera B de Chile 2019
+2020-01-12,primera-b,2019,Primera B 2019,Liguilla de ascenso,Cobreloa,Deportes Temuco,0,2,,,0,Estadio Nacional,wikipedia:es:Anexo:Liguilla de Promoción - Primera B de Chile 2019
+2020-01-15,primera-b,2019,Primera B 2019,Liguilla de ascenso,Deportes Melipilla,Deportes Copiapó,1,1,3,4,0,Estadio Nacional,wikipedia:es:Anexo:Liguilla de Promoción - Primera B de Chile 2019
+2020-01-15,primera-b,2019,Primera B 2019,Liguilla de ascenso,Ñublense,Deportes Temuco,0,1,,,0,Estadio Nacional,wikipedia:es:Anexo:Liguilla de Promoción - Primera B de Chile 2019
+2020-01-19,primera-b,2019,Primera B 2019,Liguilla de ascenso,Deportes Temuco,Deportes Copiapó,3,2,,,0,Estadio Nacional,wikipedia:es:Anexo:Liguilla de Promoción - Primera B de Chile 2019
+2020-01-23,primera-b,2019,Primera B 2019,Liguilla de ascenso,Deportes La Serena,Deportes Temuco,0,0,4,3,0,Estadio Nacional,wikipedia:es:Anexo:Liguilla de Promoción - Primera B de Chile 2019
+2021-01-21,primera-b,2020,Primera B 2020,Liguilla de ascenso,Deportes Temuco,Rangers,0,1,,,0,Germán Becker,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2020
+2021-01-24,primera-b,2020,Primera B 2020,Liguilla de ascenso,Rangers,Deportes Temuco,1,0,,,0,Fiscal,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2020
+2021-01-20,primera-b,2020,Primera B 2020,Liguilla de ascenso,Deportes Melipilla,Deportes Puerto Montt,2,2,,,0,Bicentenario,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2020
+2021-01-24,primera-b,2020,Primera B 2020,Liguilla de ascenso,Deportes Puerto Montt,Deportes Melipilla,0,1,,,0,Chinquihue,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2020
+2021-01-27,primera-b,2020,Primera B 2020,Liguilla de ascenso,Deportes Melipilla,Rangers,1,1,,,0,Bicentenario,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2020
+2021-01-30,primera-b,2020,Primera B 2020,Liguilla de ascenso,Rangers,Deportes Melipilla,0,2,,,0,Fiscal,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2020
+2021-02-03,primera-b,2020,Primera B 2020,Liguilla de ascenso,Deportes Melipilla,Unión San Felipe,0,1,,,0,Municipal,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2020
+2021-02-07,primera-b,2020,Primera B 2020,Liguilla de ascenso,Unión San Felipe,Deportes Melipilla,0,1,1,3,0,Javier Muñoz,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2020
+2021-11-25,primera-b,2021,Primera B 2021,Liguilla de ascenso,Deportes Puerto Montt,Deportes Copiapó,0,1,,,0,Chinquihue,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2021
+2021-12-01,primera-b,2021,Primera B 2021,Liguilla de ascenso,Deportes Copiapó,Deportes Puerto Montt,2,2,,,0,Luis Valenzuela,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2021
+2021-11-25,primera-b,2021,Primera B 2021,Liguilla de ascenso,Santiago Morning,Deportes Temuco,1,1,,,0,Municipal,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2021
+2021-12-01,primera-b,2021,Primera B 2021,Liguilla de ascenso,Deportes Temuco,Santiago Morning,2,1,,,0,Germán Becker,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2021
+2021-12-06,primera-b,2021,Primera B 2021,Liguilla de ascenso,Deportes Temuco,Deportes Copiapó,1,0,,,0,Germán Becker,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2021
+2021-12-10,primera-b,2021,Primera B 2021,Liguilla de ascenso,Deportes Copiapó,Deportes Temuco,3,1,,,0,Luis Valenzuela,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2021
+2022-11-07,primera-b,2022,Primera B 2022,Liguilla de ascenso,Universidad de Concepción,Deportes Copiapó,0,0,,,0,Ester Roa,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2022
+2022-11-11,primera-b,2022,Primera B 2022,Liguilla de ascenso,Deportes Copiapó,Universidad de Concepción,5,1,,,0,Luis Valenzuela,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2022
+2022-11-06,primera-b,2022,Primera B 2022,Liguilla de ascenso,Deportes Puerto Montt,Unión San Felipe,2,1,,,0,Chinquihue,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2022
+2022-11-11,primera-b,2022,Primera B 2022,Liguilla de ascenso,Unión San Felipe,Deportes Puerto Montt,0,1,,,0,Javier Muñoz,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2022
+2022-11-15,primera-b,2022,Primera B 2022,Liguilla de ascenso,Deportes Puerto Montt,Deportes Copiapó,3,0,,,0,Chinquihue,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2022
+2022-11-19,primera-b,2022,Primera B 2022,Liguilla de ascenso,Deportes Copiapó,Deportes Puerto Montt,4,0,,,0,Luis Valenzuela,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2022
+2022-11-23,primera-b,2022,Primera B 2022,Liguilla de ascenso,Deportes Copiapó,Cobreloa,0,0,,,0,Luis Valenzuela,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2022
+2022-11-27,primera-b,2022,Primera B 2022,Liguilla de ascenso,Cobreloa,Deportes Copiapó,0,5,,,0,Zorros del Desierto,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2022
+2023-11-10,primera-b,2023,Primera B 2023,Liguilla de ascenso,Unión San Felipe,Santiago Wanderers,2,1,,,0,Javier Muñoz,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-11-08,primera-b,2023,Primera B 2023,Liguilla de ascenso,Deportes La Serena,Deportes Temuco,1,0,,,0,La Portada,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-11-14,primera-b,2023,Primera B 2023,Liguilla de ascenso,Deportes Temuco,Deportes La Serena,1,0,3,1,0,Germán Becker,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-11-09,primera-b,2023,Primera B 2023,Liguilla de ascenso,San Luis de Quillota,Deportes Antofagasta,1,1,,,0,Lucio Fariña,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-11-14,primera-b,2023,Primera B 2023,Liguilla de ascenso,Deportes Antofagasta,San Luis de Quillota,1,1,6,5,0,Calvo y Bascuñán,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-11-19,primera-b,2023,Primera B 2023,Liguilla de ascenso,Deportes Antofagasta,Deportes Iquique,2,2,,,0,Calvo y Bascuñán,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-11-26,primera-b,2023,Primera B 2023,Liguilla de ascenso,Deportes Iquique,Deportes Antofagasta,3,0,,,0,Tierra de Campeones,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-11-19,primera-b,2023,Primera B 2023,Liguilla de ascenso,Deportes Temuco,Santiago Wanderers,2,3,,,0,Germán Becker,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-11-26,primera-b,2023,Primera B 2023,Liguilla de ascenso,Santiago Wanderers,Deportes Temuco,1,0,,,0,Elías Figueroa,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-12-04,primera-b,2023,Primera B 2023,Liguilla de ascenso,Santiago Wanderers,Deportes Iquique,1,1,,,0,Elías Figueroa,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2023-12-10,primera-b,2023,Primera B 2023,Liguilla de ascenso,Deportes Iquique,Santiago Wanderers,3,3,3,2,0,Tierra de Campeones,wikipedia:es:Anexo:Play-Offs - Primera B de Chile 2023
+2024-11-12,primera-b,2024,Primera B 2024,Liguilla de ascenso,Santiago Morning,Deportes Recoleta,1,1,,,0,Municipal,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-11-16,primera-b,2024,Primera B 2024,Liguilla de ascenso,Deportes Recoleta,Santiago Morning,2,1,,,0,Leonel Sánchez,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-11-12,primera-b,2024,Primera B 2024,Liguilla de ascenso,Deportes Santa Cruz,Rangers,1,2,,,0,Joaquín Muñoz,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-11-17,primera-b,2024,Primera B 2024,Liguilla de ascenso,Rangers,Deportes Santa Cruz,2,2,,,0,Fiscal,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-11-13,primera-b,2024,Primera B 2024,Liguilla de ascenso,Deportes Limache,Deportes Antofagasta,2,1,,,0,Nicolás Chahuán,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-11-17,primera-b,2024,Primera B 2024,Liguilla de ascenso,Deportes Antofagasta,Deportes Limache,0,4,,,0,Calvo y Bascuñán,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-11-26,primera-b,2024,Primera B 2024,Liguilla de ascenso,Deportes Recoleta,Rangers,0,1,,,0,Municipal,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-11-30,primera-b,2024,Primera B 2024,Liguilla de ascenso,Rangers,Deportes Recoleta,0,0,,,0,Fiscal,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-11-26,primera-b,2024,Primera B 2024,Liguilla de ascenso,Deportes Limache,Magallanes,1,1,,,0,Nicolás Chahuán,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-11-30,primera-b,2024,Primera B 2024,Liguilla de ascenso,Magallanes,Deportes Limache,1,1,3,4,0,Luis Navarro,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-12-03,primera-b,2024,Primera B 2024,Liguilla de ascenso,Deportes Limache,Rangers,3,1,,,0,Nicolás Chahuán,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2024-12-07,primera-b,2024,Primera B 2024,Liguilla de ascenso,Rangers,Deportes Limache,3,1,3,4,0,Fiscal,wikipedia:es:Anexo:Play-Offs de la Primera B de Chile 2024
+2026-11-21,primera-b,2026,Primera B 2026,Liguilla de ascenso,Deportes Copiapó,Deportes Antofagasta,1,1,,,0,Luis Valenzuela,wikipedia:es:Anexo:Play-offs - Liga de Ascenso 2026
+2026-11-27,primera-b,2026,Primera B 2026,Liguilla de ascenso,Deportes Antofagasta,Deportes Copiapó,2,0,,,0,Calvo y Bascuñán,wikipedia:es:Anexo:Play-offs - Liga de Ascenso 2026
+2026-11-20,primera-b,2026,Primera B 2026,Liguilla de ascenso,Deportes Recoleta,Santiago Wanderers,3,1,,,0,Municipal,wikipedia:es:Anexo:Play-offs - Liga de Ascenso 2026
+2026-11-26,primera-b,2026,Primera B 2026,Liguilla de ascenso,Santiago Wanderers,Deportes Recoleta,2,4,,,0,Elías Figueroa,wikipedia:es:Anexo:Play-offs - Liga de Ascenso 2026
+2026-11-22,primera-b,2026,Primera B 2026,Liguilla de ascenso,San Marcos de Arica,Magallanes,2,0,,,0,Carlos Dittborn,wikipedia:es:Anexo:Play-offs - Liga de Ascenso 2026
+2026-11-28,primera-b,2026,Primera B 2026,Liguilla de ascenso,Magallanes,San Marcos de Arica,1,1,,,0,Luis Navarro,wikipedia:es:Anexo:Play-offs - Liga de Ascenso 2026
+2026-11-21,primera-b,2026,Primera B 2026,Final del torneo,Cobreloa,San Luis de Quillota,0,0,5,4,0,Santa Laura,wikipedia:es:Liga de Ascenso de Chile 2026
+2026-12-02,primera-b,2026,Primera B 2026,Liguilla de ascenso · Semifinal,Deportes Recoleta,San Luis de Quillota,,,,,0,Estadio Municipal de La Pintana,github:guigalhano/jogos-chile-scraper data/jogos_programados.csv (campeonatochileno.cl; actualizado 2-dic-2026) (programado 2-dic 19:00)
+2026-12-02,primera-b,2026,Primera B 2026,Liguilla de ascenso · Semifinal,San Marcos de Arica,Deportes Antofagasta,,,,,0,,github:guigalhano/jogos-chile-scraper data/jogos_programados.csv (campeonatochileno.cl; actualizado 2-dic-2026) (programado 2-dic 21:30; estadio por confirmar)
+2026-12-06,primera-b,2026,Primera B 2026,Liguilla de ascenso · Semifinal,Deportes Antofagasta,San Marcos de Arica,,,,,0,Estadio Regional Calvo y Bascuñán,github:guigalhano/jogos-chile-scraper data/jogos_programados.csv (campeonatochileno.cl; actualizado 2-dic-2026) (programado 6-dic 20:30)
+2026-12-06,primera-b,2026,Primera B 2026,Liguilla de ascenso · Semifinal,San Luis de Quillota,Deportes Recoleta,,,,,0,Estadio Municipal Lucio Fariña Fernández,github:guigalhano/jogos-chile-scraper data/jogos_programados.csv (campeonatochileno.cl; actualizado 2-dic-2026) (programado 6-dic 20:30)
