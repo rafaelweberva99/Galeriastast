@@ -12,10 +12,10 @@ export function OnboardingBanner() {
     <div className="onb-banner" role="status">
       <div className="container onb-row">
         <span>
-          <strong>Tu Galería está vacía.</strong> Carga los partidos a los que has ido al estadio para ver tu Mufómetro.
+          <strong>Tu cuenta está a un paso.</strong> Marca al menos 1 partido al que hayas ido para terminarla y ver tu Galería.
         </span>
-        <Link className="btn onb-btn" href="/partidos">
-          Cargar partidos
+        <Link className="btn onb-btn" href="/partidos?completar=1">
+          Marcar partidos
         </Link>
       </div>
     </div>

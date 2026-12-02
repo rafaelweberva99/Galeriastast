@@ -115,8 +115,8 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
     if (e instanceof UserExistsError || e instanceof ConsentRequiredError) return { error: e.message, values };
     throw e;
   }
-  // Paso 2: directo a cargar partidos (captura, a mano o Excel).
-  redirect("/partidos");
+  // Último paso para terminar la cuenta: marcar al menos 1 partido (a mano, captura o Excel).
+  redirect("/partidos?completar=1");
 }
 
 const LOGIN_FAILED = "Usuario o contraseña incorrectos.";
@@ -144,7 +144,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   // Si cambió la versión de los Términos o de la Privacidad, hay que aceptarla antes de seguir.
   if (await mustAcceptLegal(user.id)) redirect("/aceptar");
   // Si aún no marca ningún partido, lo llevamos a cargarlos en vez de a un carnet vacío.
-  redirect((await countMarked(db, user.id)) === 0 ? "/partidos" : "/carnet");
+  redirect((await countMarked(db, user.id)) === 0 ? "/partidos?completar=1" : "/carnet");
 }
 
 export async function logout(): Promise<void> {
@@ -172,6 +172,8 @@ export async function toggleAttendance(form: FormData): Promise<{ error?: string
   }
   revalidatePath("/carnet");
   revalidatePath(`/hincha/${user.username}`);
+  // Al marcar el primer partido (o desmarcar el último) cambia el estado de la cuenta: se refresca el aviso y el menú.
+  if ((await countMarked(db, user.id)) <= 1) revalidatePath("/", "layout");
   return {};
 }
 

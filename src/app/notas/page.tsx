@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth.ts";
+import { requireCompleteUser } from "@/lib/auth.ts";
 import { getDb } from "@/lib/db/client.ts";
 import { notesEnabled } from "@/lib/notesCrypto.ts";
 import { listNotes } from "@/lib/repo/notes.ts";
@@ -8,7 +8,7 @@ import { formatDate } from "@/components/format.ts";
 export const metadata = { title: "Mis notas · GaluchaStats", robots: { index: false } };
 
 export default async function NotasPage() {
-  const user = await requireUser();
+  const user = await requireCompleteUser();
   const db = await getDb();
   const notes = await listNotes(db, user.id);
   return (

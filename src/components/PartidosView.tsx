@@ -15,8 +15,9 @@ import { NoteButton } from "@/components/NoteButton.tsx";
 import { goalsForMatches } from "@/lib/repo/goals.ts";
 import { AttendanceToggle } from "@/components/AttendanceToggle.tsx";
 import { MatchRow } from "@/components/MatchRow.tsx";
+import { countMarked } from "@/lib/repo/onboarding.ts";
 
-export type PartidosSearch = { temporada?: string; competicion?: string; rival?: string; solo?: string; club?: string };
+export type PartidosSearch = { temporada?: string; competicion?: string; rival?: string; solo?: string; club?: string; completar?: string };
 
 const BASE = "/partidos";
 
@@ -68,6 +69,9 @@ export async function PartidosView({ sp }: { sp: PartidosSearch }) {
   const compName = competitions.find((c) => c.id === sp.competicion)?.name;
   const hasFilters = !!(sp.competicion || sp.rival || onlyMine || allYears || (sp.temporada && Number(sp.temporada) !== seasons[0]));
   const clean: PartidosSearch = showSecond ? { club: "segundo" } : {};
+  // La cuenta queda terminada con al menos 1 partido marcado (de cualquiera de sus clubes).
+  const totalMarked = await countMarked(db, user.id);
+  const justCompleted = sp.completar === "1" && totalMarked > 0;
 
   return (
     <div className="stack">
@@ -88,9 +92,19 @@ export async function PartidosView({ sp }: { sp: PartidosSearch }) {
         </div>
       </div>
 
-      {myIds.size === 0 && (
+      {justCompleted && (
+        <div className="card mark-help mark-done" role="status">
+          <strong>¡Listo, tu cuenta está terminada! 🎉</strong>
+          <span>
+            Ya apareces en el estadio de GaluchaStats. Sigue marcando partidos o <Link href="/carnet">mira tu Galería</Link>.
+          </span>
+        </div>
+      )}
+
+      {totalMarked === 0 && (
         <div className="card mark-help">
-          <strong>Paso 2 · Marca los partidos a los que fuiste</strong>
+          <strong>Último paso para terminar tu cuenta: marca al menos 1 partido</strong>
+          <span className="muted">Hasta que marques uno, tu Galería y tu Mufómetro quedan bloqueados.</span>
           <ol className="mark-steps">
             <li>
               Elige el <strong>año</strong> abajo.

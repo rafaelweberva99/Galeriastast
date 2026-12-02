@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth.ts";
+import { requireCompleteUser } from "@/lib/auth.ts";
 import { loadCarnet, loadSuma, parseClubView } from "@/lib/carnet.ts";
 import { getDb } from "@/lib/db/client.ts";
 import { communityComparison } from "@/lib/repo/community.ts";
@@ -11,7 +11,7 @@ import { ClubSwitch } from "@/components/carnet/ClubSwitch.tsx";
 export const metadata = { title: "Mi Galería · GaluchaStats" };
 
 export default async function MyCarnetPage({ searchParams }: { searchParams: Promise<{ club?: string }> }) {
-  const user = await requireUser();
+  const user = await requireCompleteUser();
   const db = await getDb();
   const secondId = await getSecondClubId(db, user.id);
   const view = parseClubView((await searchParams).club, !!secondId);

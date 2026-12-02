@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "./db/client.ts";
 import { legalStatus, needsAcceptance } from "./repo/account.ts";
+import { countMarked } from "./repo/onboarding.ts";
 import { createSession, deleteSession, deleteUserSessions, userForSession, type User } from "./repo/users.ts";
 
 const COOKIE = "galeria_session";
@@ -21,6 +22,16 @@ export async function requireUser(opts: { allowPendingLegal?: boolean } = {}): P
   const user = await currentUser();
   if (!user) redirect("/ingresar");
   if (!opts.allowPendingLegal && (await mustAcceptLegal(user.id))) redirect("/aceptar");
+  return user;
+}
+
+/**
+ * Exige sesión y una cuenta terminada: el último paso del registro es marcar al menos 1 partido.
+ * Mientras no lo haga, las páginas de su Galería lo devuelven a la lista de partidos.
+ */
+export async function requireCompleteUser(): Promise<User> {
+  const user = await requireUser();
+  if ((await countMarked(await getDb(), user.id)) === 0) redirect("/partidos?completar=1");
   return user;
 }
 
