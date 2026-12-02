@@ -20,7 +20,8 @@ export interface FanRanking {
  * El cálculo de G/E/P se hace en SQL para que el ranking escale con muchos hinchas.
  */
 export async function fansOfClub(db: Db, clubId: string, limit = 100): Promise<FanRanking[]> {
-  // LEFT JOIN: un hincha público sin partidos marcados también cuenta (así el ranking muestra a todos los que cuenta la portada).
+  // LEFT JOIN: un hincha público sin partidos marcados aparece si cuenta como hincha (cuentas anteriores al corte; ver fanCount.ts),
+  // así la lista coincide con el número de hinchas del club.
   const rows = await db.all(
     `SELECT u.username, fc.club_id, (u.club_id <> fc.club_id) AS secondary,
          COUNT(m.id) AS attended,
@@ -35,7 +36,7 @@ export async function fansOfClub(db: Db, clubId: string, limit = 100): Promise<F
        JOIN ${FAN_CLUBS} fc ON fc.user_id = u.id AND fc.club_id = ?
        LEFT JOIN attendances a ON a.user_id = u.id
        LEFT JOIN matches m ON m.id = a.match_id AND (m.home_team_id = fc.club_id OR m.away_team_id = fc.club_id) AND m.date <= ?
-       WHERE u.is_public = 1
+       WHERE u.is_public = 1 AND ${countedFan()}
        GROUP BY u.id, u.username, fc.club_id, u.club_id
        ORDER BY attended DESC, u.username
        LIMIT ?`,

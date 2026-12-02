@@ -90,10 +90,12 @@ describe.each(ENGINES)("base de datos: %s", (_name, open) => {
     expect(await clubsByFans(db)).toEqual([{ clubId: "colo-colo", name: "Colo-Colo", fans: 1, attendances: 2 }]);
   });
 
-  it("el ranking del club lista a todos los hinchas públicos, también a los sin partidos marcados", async () => {
+  it("el ranking del club lista a los hinchas públicos que cuentan: antiguos aunque no marquen, nuevos solo con partidos", async () => {
     db = await seed(open);
     const con = await createUser(db, { username: "con", email: "c@x.cl", password: "secreto123", clubId: "colo-colo", isPublic: true });
-    await createUser(db, { username: "sin", email: "s@x.cl", password: "secreto123", clubId: "colo-colo", isPublic: true });
+    const sin = await createUser(db, { username: "sin", email: "s@x.cl", password: "secreto123", clubId: "colo-colo", isPublic: true });
+    await db.run("UPDATE users SET created_at = '2026-11-01 00:00:00' WHERE id = ?", sin.id); // cuenta anterior al corte: cuenta aunque no marque
+    await createUser(db, { username: "nuevo_sin", email: "n@x.cl", password: "secreto123", clubId: "colo-colo", isPublic: true }); // nueva y sin partidos: no cuenta
     await createUser(db, { username: "privado", email: "p@x.cl", password: "secreto123", clubId: "colo-colo", isPublic: false });
     await setAttendance(db, con, "a", "propia");
     const fans = await fansOfClub(db, "colo-colo");
