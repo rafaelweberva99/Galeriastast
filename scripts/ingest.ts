@@ -47,12 +47,14 @@ if (existsSync(csvDir)) {
 const renamed = await migrateForeignAliases(db);
 if (renamed) console.log(`${renamed} partidos pasaron al nombre actual de su club (data/catalog/foreign-aliases.json)`);
 
-// Goleadores (data/goals/goals.csv, opcional): cada partido listado reemplaza sus goles; la carga avisa si no suman el marcador.
+// Goleadores (data/goals/goals.csv y goals-*.csv, opcionales): cada partido listado reemplaza sus goles; la carga avisa si no suman el marcador.
 const goalsFile = path.resolve("data/goals/goals.csv");
 if (existsSync(goalsFile)) {
   const read = (f: string) => (existsSync(f) ? readFileSync(f, "utf8") : "");
   const canonical = parsePlayersCsv(read(path.resolve("data/goals/players.csv")));
-  const rows = parseGoalsCsv(readFileSync(goalsFile, "utf8"), canonical);
+  // goals.csv (ESPN, Primera y copas) y goals-*.csv (otras fuentes, p. ej. goals-primera-b.csv desde RSSSF).
+  const extra = readdirSync(path.resolve("data/goals")).filter((f) => /^goals-.+\.csv$/.test(f)).sort();
+  const rows = [goalsFile, ...extra.map((f) => path.resolve("data/goals", f))].flatMap((f) => parseGoalsCsv(readFileSync(f, "utf8"), canonical));
   const fixes = parseGoalsCsv(read(path.resolve("data/goal-corrections.csv")), canonical);
   const g = await loadGoals(db, rows, fixes);
   console.log(`Goleadores: ${g.rows} goles en ${g.matches} partidos (${g.complete} suman el marcador)`);

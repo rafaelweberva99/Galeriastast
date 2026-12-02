@@ -87,6 +87,8 @@ DATE = re.compile(r"^[\[(]\s*([A-Z][a-z]{2})\s+(\d{1,2})\b[^\])]*[\])]")
 MATCH = re.compile(r"^(?!\s*\d+\.)\s*([A-ZÁÉÍÓÚÑa-z'][^\d\[\]()]*?)\s+(\d{1,2})\s*-\s*(\d{1,2})\s+([A-ZÁÉÍÓÚÑ][^\[\]()0-9]*?)\s*(?:[\[(].*)?$")
 STAGE = re.compile(r"^(Round|Fecha|Matchday|Jornada)\s+(\d+)", re.I)
 
+GOAL_SKIP = re.compile(r"^\[(in |at |abandoned|awarded|originally|played|match |[0-9]+-[0-9]+ pen|aet|asdet|awd|\*)", re.I)
+
 def parse(y, txt):
     import datetime as dt
     out = []; date = None; stage = ""; approx = False; last = None
@@ -116,7 +118,11 @@ def parse(y, txt):
             if not rest: continue
             l = rest
         mm = MATCH.match(l)
-        if not mm: continue
+        if not mm:
+            st = raw.strip()
+            if out and (st.startswith("[") or out[-1]["_goals"].count("[") > out[-1]["_goals"].count("]")) and raw.startswith(" ") and not GOAL_SKIP.match(st):
+                out[-1]["_goals"] += " " + st
+            continue
         h, hg, ag, a = canon(mm.group(1)), int(mm.group(2)), int(mm.group(3)), canon(mm.group(4))
         if len(h) < 3 or len(a) < 3 or re.search(r"\b(bye|free|Free|libre)\b", a): continue
         if date is None:
@@ -130,11 +136,49 @@ def parse(y, txt):
         venue = ""
         vm = re.search(r"\[in ([^\]]+)\]", raw)
         if vm: venue = vm.group(1).strip()
-        out.append({"date": date, "competition_id": "primera-b", "season": str(y), "tournament": f"Primera B {y}",
+        out.append({"_goals": "", "date": date, "competition_id": "primera-b", "season": str(y), "tournament": f"Primera B {y}",
                     "stage": stage, "home": h, "away": a, "home_goals": hg, "away_goals": ag, "home_pens": hp, "away_pens": ap_,
                     "is_final": 0, "venue": venue,
                     "source": f"rsssf:chile{y}" + (" (fecha aproximada)" if approx else "")})
     return out
+
+# ---------- goleadores ----------
+MIN = re.compile(r"^(.*?)\s*(\d{1,3})(?:\+(\d+))?\s*(pen|og|p)?\.?$", re.I)
+
+def scorers(text):
+    """'[A 11, B 42, 75, C 86pen; D 43og]' → ([(jugador, minuto, og, pen), ...] local, [...] visita) o None si no se entiende."""
+    m = re.search(r"\[([^\[\]]*)\]", text)
+    if not m: return None
+    sides = m.group(1).split(";")
+    if len(sides) > 2: return None
+    out = []
+    for side in sides + ([""] if len(sides) == 1 else []):
+        goals, last = [], None
+        for tok in [t.strip() for t in side.split(",") if t.strip()]:
+            mm = MIN.match(tok)
+            if not mm: return None
+            name = mm.group(1).strip() or last
+            if not name or re.search(r"\d", name): return None
+            last = name
+            goals.append((name, int(mm.group(2)), (mm.group(4) or "").lower() == "og", (mm.group(4) or "").lower() in ("pen", "p")))
+        out.append(goals)
+    return out[0], out[1]
+
+def goal_rows(rows, tid):
+    out = []
+    for r in rows:
+        hg, ag = int(r["home_goals"]), int(r["away_goals"])
+        if hg + ag == 0: continue
+        sc = scorers(r["_goals"]) if r["_goals"] else None
+        if sc and hg == 0 and not sc[1] and len(sc[0]) == ag: sc = ([], sc[0])  # sin ";": si el local no hizo goles, son todos de la visita
+        if not sc or len(sc[0]) != hg or len(sc[1]) != ag: continue  # solo partidos donde los goles suman el marcador
+        h, a = tid(r["home"]), tid(r["away"]); mid = f"{r['date']}_{h}_{a}"
+        for team, goals in ((h, sc[0]), (a, sc[1])):
+            for name, minute, og, pen in goals:
+                out.append({"match_id": mid, "date": r["date"], "home_team_id": h, "away_team_id": a, "scoring_team_id": team,
+                            "player": name, "minute": minute, "own_goal": int(og), "penalty": int(pen), "source": f"rsssf:chile{r['season']}"})
+    return out
+
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--cache", default="data/raw/rsssf"); ap.add_argument("--no-fetch", action="store_true"); ap.add_argument("--report", action="store_true")
@@ -161,5 +205,10 @@ if __name__ == "__main__":
         rows += r
     if not o.report:
         with open(OUT, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\r\n"); w.writeheader(); w.writerows(rows)
+            w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\r\n", extrasaction="ignore"); w.writeheader(); w.writerows(rows)
         print("→", OUT, len(rows))
+        g = goal_rows(rows, tid)
+        GF = "match_id,date,home_team_id,away_team_id,scoring_team_id,player,minute,own_goal,penalty,source".split(",")
+        with open("data/goals/goals-primera-b.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=GF, lineterminator="\r\n"); w.writeheader(); w.writerows(g)
+        print("→ data/goals/goals-primera-b.csv", len(g), "goles en", len({x["match_id"] for x in g}), "partidos")
