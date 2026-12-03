@@ -12,7 +12,9 @@ export const maxDuration = 60;
 const MAX_PER_RUN = 25;
 
 /**
- * Recordatorio diario (Vercel Cron, ver vercel.json): a quien se registró hace 7-30 días y no marcó
+ * DESACTIVADO desde el 3 dic 2026 (vercel.json sin crons). Para volver a activarlo, agregar en vercel.json:
+ * { "path": "/api/cron/recordatorios", "schedule": "0 15 * * *" }.
+ * Recordatorio diario: a quien se registró hace 7-30 días y no marcó
  * ningún partido, un solo correo. Vercel manda `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(req: Request) {
