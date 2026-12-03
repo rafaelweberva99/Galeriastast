@@ -31,3 +31,19 @@ anexos (fechas con `{{fecha|d|m|a}}`); las copas no tienen segunda fuente, así 
 `scripts/update_weekly.py` completa los partidos ya jugados que aún no tienen marcador en `data/matches/2024-2026.csv`
 y agrega sus goleadores a `data/goals/goals.csv` (ESPN; solo si la suma calza con el marcador). Ver su cabecera para el uso.
 Lo ejecuta cada domingo un agente programado.
+
+## 2014: anexos "Detalle de resultados" de Wikipedia
+
+`wiki_detalle.py` lee los anexos del Clausura y el Apertura 2014 (plantillas `{{partidos}}`, nombre completo desde el enlace) y
+completa los partidos de Primera A que no tenían goleadores en ninguna otra fuente → `data/goals/goals-primera-a-wiki.csv`.
+
+    DATABASE_PATH=/tmp/base.db npm run data:ingest && python3 scripts/goals/wiki_detalle.py --db /tmp/base.db
+
+## 2000-2001: RSSSF con apellidos
+
+`rsssf_apellidos.py` lee los goleadores de RSSSF (solo apellidos) y pasa cada apellido a nombre completo con los goleadores que
+ya están en la base (mismo club ±3/±5 temporadas, o cualquier club ±2). Solo escribe un partido si TODOS sus goleadores quedan con
+un único jugador posible y suman el marcador → `data/goals/goals-primera-a-rsssf.csv`. Probado contra 82 partidos de 2001 que ya
+tenían goleadores de otra fuente: 79 iguales y 3 con otra variante del mismo nombre.
+
+1997-1999: RSSSF no trae goleadores por partido y Wikipedia tampoco; worldfootball.net pide verificación de Cloudflare.
