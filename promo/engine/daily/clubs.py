@@ -28,6 +28,16 @@ CLUBS = {
     'san-luis': ('San Luis', 'San Luis', 'SAN LUIS', 'sanluis', '#ffd800', '#1d3d8f', '#ffd800', '#141414'),
     'union-espanola': ('U. Española', 'Unión Española', 'UNIÓN ESPAÑOLA', 'uespanola', '#d50000', '#ffd200', '#d50000', '#fff'),
     'union-san-felipe': ('San Felipe', 'San Felipe', 'SAN FELIPE', 'sanfelipe', '#f6f6f6', '#d81e2c', '#f6f6f6', '#141414'),
+    # Resto de la B: colores de la camiseta según data/catalog/identities.json del sitio (kit en línea)
+    'puerto-montt': ('Puerto Montt', 'Puerto Montt', 'PUERTO MONTT', "{ c: '#f6f6f6', c2: '#d8d8d8', trim: '#00843d', legs: '#00843d' }", '#00843d', '#ffffff', '#00843d', '#fff'),
+    'deportes-antofagasta': ('Antofagasta', 'Antofagasta', 'ANTOFAGASTA', "{ c: '#5aaee0', c2: '#4690bd', trim: '#ffffff', legs: '#f2f2f2' }", '#5aaee0', '#ffffff', '#5aaee0', '#fff'),
+    'copiapo': ('Copiapó', 'Copiapó', 'COPIAPÓ', "{ c: '#f6f6f6', c2: '#d8d8d8', trim: '#c8102e', legs: '#c8102e' }", '#f6f6f6', '#c8102e', '#c8102e', '#fff'),
+    'deportes-temuco': ('Temuco', 'Temuco', 'TEMUCO', "{ c: '#f6f6f6', c2: '#d8d8d8', trim: '#00843d', stripe: ['hstripes', '#00843d'], legs: '#f6f6f6' }", '#00843d', '#ffffff', '#00843d', '#fff'),
+    'magallanes': ('Magallanes', 'Magallanes', 'MAGALLANES', "{ c: '#f6f6f6', c2: '#d8d8d8', trim: '#5bb3e6', stripe: ['stripes', '#5bb3e6'], legs: '#f6f6f6' }", '#5bb3e6', '#ffffff', '#5bb3e6', '#fff'),
+    'san-marcos-de-arica': ('San Marcos', 'San Marcos', 'SAN MARCOS', "{ c: '#00a3e0', c2: '#0082b3', trim: '#ffffff', legs: '#00a3e0' }", '#00a3e0', '#ffffff', '#00a3e0', '#fff'),
+    'deportes-iquique': ('Iquique', 'Iquique', 'IQUIQUE', "{ c: '#00a3e0', c2: '#0082b3', trim: '#111111', legs: '#00a3e0' }", '#00a3e0', '#111111', '#00a3e0', '#fff'),
+    'deportes-recoleta': ('Recoleta', 'Recoleta', 'RECOLETA', "{ c: '#1c4fa1', c2: '#163f80', trim: '#ffffff', legs: '#1c4fa1' }", '#1c4fa1', '#ffffff', '#1c4fa1', '#fff'),
+    'deportes-santa-cruz': ('Santa Cruz', 'Santa Cruz', 'SANTA CRUZ', "{ c: '#1c4fa1', c2: '#163f80', trim: '#ffffff', legs: '#1c4fa1' }", '#1c4fa1', '#ffffff', '#1c4fa1', '#fff'),
 }
 # Nombres cortos para clubes de la B sin kit propio (se usa el color del sitio)
 NAMES = {
@@ -60,7 +70,7 @@ def info(slug, site_name, site_color):
     """Devuelve dict con todo lo necesario para dibujar y nombrar al club."""
     if slug in CLUBS:
         short, say, label, kit, c1, c2, pbg, pfg = CLUBS[slug]
-        return dict(slug=slug, short=short, say=say, label=label, kit=f'KITS.{kit}', c1=c1, c2=c2, pbg=pbg, pfg=pfg, known=True)
+        return dict(slug=slug, short=short, say=say, label=label, kit=kit if kit.startswith('{') else f'KITS.{kit}', c1=c1, c2=c2, pbg=pbg, pfg=pfg, known=True)
     short, say, label = NAMES.get(slug, (site_name, site_name, site_name.upper()))
     c = site_color or '#888888'
     light = lum(c) > 0.6

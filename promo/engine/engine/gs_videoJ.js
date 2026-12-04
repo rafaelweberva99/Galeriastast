@@ -79,9 +79,9 @@ function overlay(t) {
   else if (t < C2) { const lt = t - C1; text(DAY.titulo, 540, 250, 96, { stroke: 18, color: '#4ade80', scale: eBack(lt / 0.3) });
     const A = DAY.nuevos.filter(x => x[4] === 'A'), B = DAY.nuevos.filter(x => x[4] === 'B');
     const grid = (list, i, y0, per, dx, dy) => { const r = Math.floor(i / per), inRow = Math.min(per, list.length - r * per); return [540 + (i % per - (inRow - 1) / 2) * dx, y0 + r * dy]; };
-    const yB = 390 + Math.ceil(A.length / 4) * 70 + (A.length ? 30 : -100);
+    const yB = 390 + Math.ceil(A.length / 3) * 70 + (A.length ? 30 : -100);
     DAY.nuevos.forEach(([n, bg, fg, , div], i) => { const d = t - NEWT(i); if (d < 0) return; const k = eBack(d / 0.3);
-      const [x, y] = div === 'A' ? grid(A, i, 390, 4, 252, 70) : grid(B, i - A.length, yB + 90, 2, 420, 76); pill(n, x, y, div === 'A' ? 34 : 38, bg, fg, k); });
+      const [x, y] = div === 'A' ? grid(A, i, 390, 3, 330, 70) : grid(B, i - A.length, yB + 90, 2, 420, 76); pill(n, x, y, div === 'A' ? (A.length > 1 ? 30 : 38) : (B.length > 1 ? 34 : 38), bg, fg, k); });
     if (B.length && t > NEWT(A.length) - 0.6) text('en la B', 540, yB, 50, { stroke: 11, color: '#d1d5db', scale: eBack((t - NEWT(A.length) + 0.6) / 0.3) }); }
   else if (t < C3) { const lt = t - C2; dark(lt, 0.82);
     text('así van', 540, 160, 66, { stroke: 14, scale: eBack(lt / 0.3) }); text('las hinchadas', 540, 245, 76, { stroke: 16, color: '#fcd34d', scale: eBack((lt - 0.1) / 0.3) });
