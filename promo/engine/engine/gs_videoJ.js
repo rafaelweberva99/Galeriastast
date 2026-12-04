@@ -97,7 +97,8 @@ function overlay(t) {
   else if (t < C4) { const lt = t - C3;
     if (lt < 1.7) { text(fmt(Math.round(clamp(lt / 1.5) * CAP)), 540, 300, 150, { stroke: 22 }); text('asientos', 540, 420, 56, { stroke: 12 }); }
     else { const k = eBack((lt - 1.75) / 0.3); text(`${USERS} de ${fmt(CAP)}`, 540, 290, 120, { color: '#fcd34d', stroke: 22, scale: k }); text(`${(USERS / CAP * 100).toFixed(2).replace('.', ',')} % del estadio`, 540, 410, 54, { stroke: 12, scale: k });
-      if (lt > 2.6) pill(`${withFans} de 16 clubes con hinchas`, 540, 540, 46, '#4ade80', INK, eBack((lt - 2.6) / 0.3)); } }
+      if (lt > 2.6) pill(`${withFans} de 16 clubes con hinchas`, 540, 540, 46, '#4ade80', INK, eBack((lt - 2.6) / 0.3));
+      if (DAY.falta && lt > 3.4) pill(DAY.falta.toUpperCase(), 540, 650, 50, '#fcd34d', INK, eBack((lt - 3.4) / 0.3)); } }
   else { const lt = t - C4; pill(DAY.tag, 540, 240, 48, '#fcd34d', INK, eBack(lt / 0.3)); text('súmate', 540, 400, 128, { stroke: 22, scale: eBack((lt - 0.1) / 0.3) }); text('para llenarlo', 540, 550, 118, { stroke: 22, color: '#fcd34d', scale: eBack((lt - 0.3) / 0.3) });
     text(`faltan ${fmt(CAP - USERS)}`, 540, 690, 66, { stroke: 13, scale: eBack((lt - 0.8) / 0.3) }); text('galuchastats.com', 540, 1510, 52, { stroke: 12, scale: eBack((lt - 1.1) / 0.3) }); }
 }
@@ -106,7 +107,7 @@ TL.events = TL.cuts.map(c => ({ type: 'whoosh', t: c.t - 0.12 }));
 for (let i = 0; i < N; i += 2) { const tp = 0.1 + i * STEP; if (tp < C1 - 0.2) TL.events.push({ type: 'pop', t: tp }); }
 DAY.nuevos.forEach((_, i) => TL.events.push({ type: 'hit', t: NEWT(i) }));
 Array.from({ length: Math.min(30, DAY.primera.filter(c => c[1] > 0).length + DAY.primeraB.length + 1) }, (_, i) => TL.events.push({ type: 'pop', t: C2 + 0.3 + i * 0.08 }));
-TL.events.push({ type: 'hit', t: C3 + 1.75 }, { type: 'pop', t: C3 + 1.9 }, { type: 'pop', t: C3 + 2.6 });
+TL.events.push({ type: 'hit', t: C3 + 1.75 }, { type: 'pop', t: C3 + 1.9 }, { type: 'pop', t: C3 + 2.6 }); if (DAY.falta) TL.events.push({ type: 'hit', t: C3 + 3.4 });
 TL.events.push({ type: 'hit', t: C2 + 0.5 }, { type: 'hit', t: C3 + 0.1 }, { type: 'hit', t: C4 + 0.1 }, { type: 'hit', t: C4 + 0.3 }, { type: 'crowd', t: 0.4 }, { type: 'crowd', t: C1 + 0.4 }, { type: 'crowd', t: C4 + 0.2 });
 window.TLX = { dur: DUR, events: TL.events };
 window.frame = makeFrame(shot, overlay); window.DUR = DUR; window.ready = true;

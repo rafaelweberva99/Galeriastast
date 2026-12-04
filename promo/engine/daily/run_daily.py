@@ -106,7 +106,12 @@ def main():
         L2 = f"{cap(I[top[0][0]]['say'])} y {I[top[1][0]]['say']} empatan con {top[0][3]}. {cap(I[top[2][0]]['say'])}, {top[2][3]}."
     else:
         L2 = f"{cap(I[top[0][0]]['say'])} lidera con {top[0][3]}. {cap(I[top[1][0]]['say'])}, {top[1][3]}. {cap(I[top[2][0]]['say'])}, {top[2][3]}."
-    L3 = f'{users}, de 45.000. {withFans} de 16 clubes.'
+    faltan = [r[0] for r in prim if r[3] == 0]
+    if not faltan: falta_txt, falta_say = '¡los 16 clubes ya tienen hinchas!', 'Ya están los 16 clubes de Primera.'
+    elif len(faltan) == 1: falta_txt, falta_say = f"solo falta {I[faltan[0]]['short']}", f"Solo falta {I[faltan[0]]['say']}. ¿Quién es el primero?"
+    elif len(faltan) <= 3: falta_txt, falta_say = 'faltan ' + join_es([I[s]['short'] for s in faltan]), 'Faltan ' + join_es([I[s]['say'] for s in faltan]) + '.'
+    else: falta_txt, falta_say = '', ''
+    L3 = f'{users}, de 45.000. {withFans} de 16 clubes.' + (' ' + falta_say if falta_say else '')
     L4 = 'Súmate para llenarlo. galuchastats.com'
 
     vo = f'{BASE}/vo'; os.makedirs(vo, exist_ok=True)
@@ -126,7 +131,7 @@ def main():
     tag = f'DÍA {nday} · {D.day} {MESES[D.month - 1]}'
     def js(s): return json.dumps(s, ensure_ascii=False)
     lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
-             f'  tag: {js(tag)}, users: {users}, titulo: {js(titulo)}, modo: {js(modo)},',
+             f'  tag: {js(tag)}, users: {users}, titulo: {js(titulo)}, modo: {js(modo)}, falta: {js(falta_txt)}, faltaKit: ' + (I[faltan[0]]['kit'] if len(faltan) == 1 else 'null') + ',',
              f'  C: [{C1:.2f}, {C2:.2f}, {C3:.2f}, {C4:.2f}, {DUR:.2f}], newt: {json.dumps(newt)},',
              '  primera: [' + ', '.join(f"[{js(I[s]['short'])}, {n}, {js(I[s]['c1'])}, {js(I[s]['c2'])}, {I[s]['kit']}]" for s, _, _, n in prim) + '],',
              '  primeraB: [' + ', '.join(f"[{js(I[s]['short'])}, {n}, {I[s]['kit']}, {js(I[s]['c1'])}, {js(I[s]['c2'])}]" for s, _, _, n in primB) + '],',
@@ -148,13 +153,13 @@ def main():
         hoy = 'Hoy crecen ' + nombres(newA + newB) + '.'
     t3 = ', '.join(f"{I[s]['short']} {n}" for s, _, _, n in top)
     tags = ['#futbolchileno', '#hinchas', '#galuchastats'] + ['#' + re.sub(r'[^a-z]', '', H.unescape(I[s]['short']).lower().replace('ñ', 'n').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')) for s in (newA + newB)[:2]]
-    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\nYa somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}. Ya son {withFans} de 16 clubes de Primera."
+    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\nYa somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}. Ya son {withFans} de 16 clubes de Primera." + (f" {falta_say}" if falta_say else '')
     post = {
         'fecha': day, 'dia': nday, 'users': users, 'diff': diff, 'modo': modo, 'unknown_colors': unknown,
         'video': f'Estadio_GaluchaStats_{day}.mp4',
         'ig': cuerpo + "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n" + ' '.join(tags[:5]),
         'tiktok': cuerpo + "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n" + ' '.join(tags[:5]),
-        'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}.\n{withFans} de 16 clubes de Primera ya tienen hinchas. Faltan {f'{45000 - users:,}'.replace(',', '.')} para llenar el estadio.\n\n¿Y tu club? galuchastats.com",
+        'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}.\n{withFans} de 16 clubes de Primera ya tienen hinchas.{(' ' + falta_say) if falta_say else ''} Quedan {f'{45000 - users:,}'.replace(',', '.')} asientos por llenar.\n\n¿Y tu club? galuchastats.com",
     }
     json.dump(post, open(f'{OUT}/{day}.post.json', 'w'), ensure_ascii=False, indent=1)
     # foto del día (para comparar mañana)

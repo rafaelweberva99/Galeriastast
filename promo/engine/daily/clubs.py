@@ -29,7 +29,7 @@ CLUBS = {
     'union-espanola': ('U. Española', 'Unión Española', 'UNIÓN ESPAÑOLA', 'uespanola', '#d50000', '#ffd200', '#d50000', '#fff'),
     'union-san-felipe': ('San Felipe', 'San Felipe', 'SAN FELIPE', 'sanfelipe', '#f6f6f6', '#d81e2c', '#f6f6f6', '#141414'),
     # Resto de la B: colores de la camiseta según data/catalog/identities.json del sitio (kit en línea)
-    'puerto-montt': ('Puerto Montt', 'Puerto Montt', 'PUERTO MONTT', "{ c: '#f6f6f6', c2: '#d8d8d8', trim: '#00843d', legs: '#00843d' }", '#00843d', '#ffffff', '#00843d', '#fff'),
+    'puerto-montt': ('Puerto Montt', 'Puerto Montt', 'PUERTO MONTT', "{ c: '#00843d', c2: '#006b31', trim: '#ffffff', legs: '#f6f6f6' }", '#00843d', '#ffffff', '#00843d', '#fff'),
     'deportes-antofagasta': ('Antofagasta', 'Antofagasta', 'ANTOFAGASTA', "{ c: '#5aaee0', c2: '#4690bd', trim: '#ffffff', legs: '#f2f2f2' }", '#5aaee0', '#ffffff', '#5aaee0', '#fff'),
     'copiapo': ('Copiapó', 'Copiapó', 'COPIAPÓ', "{ c: '#f6f6f6', c2: '#d8d8d8', trim: '#c8102e', legs: '#c8102e' }", '#f6f6f6', '#c8102e', '#c8102e', '#fff'),
     'deportes-temuco': ('Temuco', 'Temuco', 'TEMUCO', "{ c: '#f6f6f6', c2: '#d8d8d8', trim: '#00843d', stripe: ['hstripes', '#00843d'], legs: '#f6f6f6' }", '#00843d', '#ffffff', '#00843d', '#fff'),
