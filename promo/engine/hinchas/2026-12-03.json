@@ -1,0 +1,84 @@
+{
+ "fecha": "2026-12-03",
+ "primera": {
+  "universidad-de-chile": 9,
+  "colo-colo": 7,
+  "universidad-catolica": 7,
+  "coquimbo-unido": 3,
+  "everton": 3,
+  "palestino": 2,
+  "union-la-calera": 2,
+  "audax-italiano": 1,
+  "la-serena": 1,
+  "ohiggins": 1
+ },
+ "primera_b": {
+  "cobreloa": 2,
+  "santiago-wanderers": 2,
+  "curico-unido": 1,
+  "rangers": 1,
+  "union-san-felipe": 1
+ },
+ "usuarios_publicos": 50,
+ "tarde": {
+  "usuarios_publicos": 49,
+  "nuevos_clubes": [
+   "nublense",
+   "san-luis",
+   "union-espanola"
+  ],
+  "u": 10,
+  "colo-colo": 9,
+  "uc": 8,
+  "everton": 4
+ },
+ "final": {
+  "usuarios_publicos": 50,
+  "primera": {
+   "U. de Chile": 11,
+   "Colo-Colo": 9,
+   "U. Católica": 8,
+   "Everton": 4,
+   "Coquimbo": 3,
+   "Palestino": 2,
+   "La Calera": 2,
+   "Audax": 1,
+   "La Serena": 1,
+   "Limache": 1,
+   "O'Higgins": 1,
+   "Ñublense": 1
+  },
+  "primeraB": {
+   "Cobreloa": 2,
+   "Wanderers": 2,
+   "Curicó": 1,
+   "Rangers": 1,
+   "San Luis": 1,
+   "U. Española": 1,
+   "San Felipe": 1
+  },
+  "nota": "Conteo usado en el video del día 1 (v7)"
+ },
+ "clubes": {
+  "universidad-de-chile": 11,
+  "colo-colo": 9,
+  "universidad-catolica": 8,
+  "everton": 4,
+  "coquimbo-unido": 3,
+  "palestino": 2,
+  "union-la-calera": 2,
+  "audax-italiano": 1,
+  "la-serena": 1,
+  "deportes-limache": 1,
+  "ohiggins": 1,
+  "nublense": 1,
+  "cobreloa": 2,
+  "santiago-wanderers": 2,
+  "curico-unido": 1,
+  "rangers": 1,
+  "san-luis": 1,
+  "union-espanola": 1,
+  "union-san-felipe": 1
+ },
+ "nota_clubes": "clubes/usuarios_publicos = conteo final usado en el video del día 1"
+}

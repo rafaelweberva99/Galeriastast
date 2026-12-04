@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Video diario "Estadio GaluchaStats".
+Uso: python3 daily/run_daily.py YYYY-MM-DD [--no-render]
+1) Baja /rankings (hinchas por club) y /estadisticas (hinchas con perfil público, sin contar doble).
+2) Compara con la foto del día anterior (hinchas/<fecha>.json) -> clubes que se suman hoy (o, si no hay, los que más crecen).
+3) Escribe engine/dayJ.js, subs/J.json, la voz (vo/J*.wav), los subtítulos y renderiza.
+4) Deja el video en out_daily/Estadio_GaluchaStats_<fecha>.mp4 y los textos para redes en out_daily/<fecha>.post.json.
+"""
+import json, os, re, subprocess, sys, glob, datetime, html as H
+sys.path.insert(0, os.path.dirname(__file__))
+from clubs import info
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # .../v3d
+ENG = f'{BASE}/engine'; HIN = f'{BASE}/hinchas'; OUT = f'{BASE}/out_daily'
+MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
+FIRST_DAY = datetime.date(2026, 12, 3)   # día 1 de la serie
+
+
+def get(url):
+    return subprocess.run(['curl', '-sfL', '--max-time', '60', url], capture_output=True, text=True, check=True).stdout
+
+
+def parse_rankings(s):
+    out = {'primera': [], 'primera_b': []}
+    i_b = s.find('>Primera B<')
+    for m in re.finditer(r'border-top:5px solid (#[0-9a-fA-F]{3,6})[^"]*" href="/rankings/([a-z0-9-]+)"(.*?)</a>', s, re.S):
+        color, slug, body = m.group(1), m.group(2), m.group(3)
+        name = re.search(r'font-weight:700">([^<]+)<', body); n = re.search(r'class="muted small">(\d+)<', body)
+        if not (name and n): continue
+        div = 'primera_b' if (i_b > 0 and m.start() > i_b) else 'primera'
+        out[div].append((slug, H.unescape(name.group(1)), color, int(n.group(1))))
+    return out
+
+
+def parse_users(s):
+    m = re.search(r'(\d+)</span><span class="stat-label">hinchas con perfil p', s)
+    return int(m.group(1))
+
+
+def prev_snapshot(day):
+    files = sorted(f for f in glob.glob(f'{HIN}/*.json') if os.path.basename(f)[:10] < day)
+    if not files: return None
+    d = json.load(open(files[-1]))
+    return d
+
+
+def join_es(xs):
+    return xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' y ' + xs[-1]
+
+
+def tts(text, path):
+    subprocess.run([sys.executable, '-c', f'''
+import soundfile as sf
+from kokoro_onnx import Kokoro
+k=Kokoro('/tmp/kk/kokoro-v1.0.onnx','/tmp/kk/voices-v1.0.bin')
+a,sr=k.create({text.replace("GaluchaStats", "Galúcha Estats")!r}, voice='em_alex', speed=1.0, lang='es')
+sf.write({path!r}, a, sr)'''], check=True)
+    import soundfile as sf
+    return sf.info(path).duration
+
+
+def main():
+    day = sys.argv[1]; render = '--no-render' not in sys.argv
+    D = datetime.date.fromisoformat(day); nday = (D - FIRST_DAY).days + 1
+    os.makedirs(OUT, exist_ok=True)
+    rk = parse_rankings(get('https://galuchastats.com/rankings'))
+    users = parse_users(get('https://galuchastats.com/estadisticas'))
+    assert len(rk['primera']) >= 16 and len(rk['primera_b']) >= 10, f"rankings raro: {len(rk['primera'])}/{len(rk['primera_b'])}"
+    counts = {slug: n for div in rk.values() for slug, _, _, n in div}
+    prev = prev_snapshot(day)
+    pc = prev.get('clubes', {}) if prev else {}
+    pusers = prev.get('usuarios_publicos') if prev else None
+
+    I = {slug: info(slug, name, color) for div in rk.values() for slug, name, color, _ in div}
+    unknown = [s for s, x in I.items() if not x['known'] and counts[s] > 0]
+    # orden: por hinchas (desc), empate por orden del sitio
+    def ordered(div):
+        return sorted(div, key=lambda r: -r[3])
+    prim = ordered(rk['primera']); primB = [r for r in ordered(rk['primera_b']) if r[3] > 0]
+    newA = [r[0] for r in prim if r[3] > 0 and pc.get(r[0], 0) == 0]
+    newB = [r[0] for r in primB if pc.get(r[0], 0) == 0]
+    modo = 'suman'
+    if not prev:
+        newA, newB = [], []
+    if not newA and not newB:   # sin clubes nuevos: los que más crecen
+        modo = 'crecen'
+        grow = sorted([s for s in counts if counts[s] > pc.get(s, 0)], key=lambda s: -(counts[s] - pc.get(s, 0)))[:6]
+        if not grow: grow = [r[0] for r in prim[:3]]; modo = 'top'
+        newA = [s for s in grow if s in dict((r[0], 1) for r in rk['primera'])]; newB = [s for s in grow if s not in newA]
+    withFans = sum(1 for r in prim if r[3] > 0)
+    diff = users - pusers if pusers is not None else None
+
+    # ---------------- textos de voz ----------------
+    L0 = f'Somos {users} en el estadio.' + (f' {diff} más que ayer.' if diff and diff > 0 else '')
+    if modo == 'suman':
+        parts = []
+        if newA: parts.append('Hoy se suman ' + join_es([I[s]['say'] for s in newA]) + '.')
+        if newB: parts.append(('Y en la B: ' if newA else 'Hoy se suman, en la B: ') + join_es([I[s]['say'] for s in newB]) + '.')
+        L1 = ' '.join(parts); titulo = 'hoy se suman'
+    else:
+        L1 = 'Hoy crecen ' + join_es([I[s]['say'] for s in newA + newB]) + '.'; titulo = 'hoy crecen' if modo == 'crecen' else 'los que mandan'
+        if modo == 'top': L1 = 'Mandan ' + join_es([I[s]['say'] for s in newA + newB]) + '.'
+    top = prim[:3]
+    def cap(s): return s[0].upper() + s[1:]
+    if top[0][3] == top[1][3]:
+        L2 = f"{cap(I[top[0][0]]['say'])} y {I[top[1][0]]['say']} empatan con {top[0][3]}. {cap(I[top[2][0]]['say'])}, {top[2][3]}."
+    else:
+        L2 = f"{cap(I[top[0][0]]['say'])} lidera con {top[0][3]}. {cap(I[top[1][0]]['say'])}, {top[1][3]}. {cap(I[top[2][0]]['say'])}, {top[2][3]}."
+    L3 = f'{users}, de 45.000. {withFans} de 16 clubes.'
+    L4 = 'Súmate para llenarlo. galuchastats.com'
+
+    vo = f'{BASE}/vo'; os.makedirs(vo, exist_ok=True)
+    texts = [L0, L1, L2, L3, L4]; durs = [tts(t, f'{vo}/J{i}.wav') for i, t in enumerate(texts)]
+    # tiempos de escena según la voz
+    C1 = max(3.0, 0.3 + durs[0] + 0.5)
+    C2 = C1 + max(5.0, 0.2 + durs[1] + 0.9)
+    C3 = C2 + max(4.0, durs[2] + 0.6)
+    C4 = C3 + max(4.4, durs[3] + 1.0)
+    DUR = C4 + max(4.6, durs[4] + 1.2)
+    # cada club entra cuando la voz lo nombra (proporcional a la posición en el texto)
+    newt = []
+    for s in newA + newB:
+        pos = L1.find(I[s]['say']); newt.append(round(C1 + 0.2 + durs[1] * max(0, pos) / len(L1) - 0.1, 2))
+    for i in range(1, len(newt)): newt[i] = max(newt[i], newt[i - 1] + 0.45)
+
+    tag = f'DÍA {nday} · {D.day} {MESES[D.month - 1]}'
+    def js(s): return json.dumps(s, ensure_ascii=False)
+    lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
+             f'  tag: {js(tag)}, users: {users}, titulo: {js(titulo)}, modo: {js(modo)},',
+             f'  C: [{C1:.2f}, {C2:.2f}, {C3:.2f}, {C4:.2f}, {DUR:.2f}], newt: {json.dumps(newt)},',
+             '  primera: [' + ', '.join(f"[{js(I[s]['short'])}, {n}, {js(I[s]['c1'])}, {js(I[s]['c2'])}, {I[s]['kit']}]" for s, _, _, n in prim) + '],',
+             '  primeraB: [' + ', '.join(f"[{js(I[s]['short'])}, {n}, {I[s]['kit']}, {js(I[s]['c1'])}, {js(I[s]['c2'])}]" for s, _, _, n in primB) + '],',
+             '  nuevos: [' + ', '.join(f"[{js(I[s]['label'] + (' +' + str(counts[s] - pc.get(s, 0)) if modo == 'crecen' else ''))}, {js(I[s]['pbg'])}, {js(I[s]['pfg'])}, {I[s]['kit']}, {js('A' if s in newA else 'B')}]" for s in newA + newB) + '],',
+             '};']
+    open(f'{ENG}/dayJ.js', 'w').write('\n'.join(lines) + '\n')
+    keys = [I[s]['say'].split()[-1] for s in newA + newB] + [I[r[0]]['say'].split()[-1] for r in top]
+    subs = {'dur': round(DUR, 2), 'keys': keys, 'lines': [
+        {'t': 0.3, 'text': L0, 'wav': f'{vo}/J0.wav'}, {'t': round(C1 + 0.2, 2), 'text': L1, 'wav': f'{vo}/J1.wav', 'mv': 110},
+        {'t': round(C2 + 0.2, 2), 'text': L2, 'wav': f'{vo}/J2.wav'}, {'t': round(C3 + 0.2, 2), 'text': L3, 'wav': f'{vo}/J3.wav'},
+        {'t': round(C4 + 0.2, 2), 'text': L4, 'wav': f'{vo}/J4.wav'}]}
+    json.dump(subs, open(f'{BASE}/subs/J.json', 'w'), ensure_ascii=False)
+
+    # ---------------- textos para redes ----------------
+    nombres = lambda ss: join_es([I[s]['short'] for s in ss])
+    if modo == 'suman':
+        hoy = ('Hoy se suman hinchas de ' + nombres(newA) + '.' if newA else '') + ((' En la B: ' if newA else 'Hoy se suman en la B: ') + nombres(newB) + '.' if newB else '')
+    else:
+        hoy = 'Hoy crecen ' + nombres(newA + newB) + '.'
+    t3 = ', '.join(f"{I[s]['short']} {n}" for s, _, _, n in top)
+    tags = ['#futbolchileno', '#hinchas', '#galuchastats'] + ['#' + re.sub(r'[^a-z]', '', H.unescape(I[s]['short']).lower().replace('ñ', 'n').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')) for s in (newA + newB)[:2]]
+    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\nYa somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}. Ya son {withFans} de 16 clubes de Primera."
+    post = {
+        'fecha': day, 'dia': nday, 'users': users, 'diff': diff, 'modo': modo, 'unknown_colors': unknown,
+        'video': f'Estadio_GaluchaStats_{day}.mp4',
+        'ig': cuerpo + "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n" + ' '.join(tags[:5]),
+        'tiktok': cuerpo + "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n" + ' '.join(tags[:5]),
+        'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}.\n{withFans} de 16 clubes de Primera ya tienen hinchas. Faltan {f'{45000 - users:,}'.replace(',', '.')} para llenar el estadio.\n\n¿Y tu club? galuchastats.com",
+    }
+    json.dump(post, open(f'{OUT}/{day}.post.json', 'w'), ensure_ascii=False, indent=1)
+    # foto del día (para comparar mañana)
+    json.dump({'fecha': day, 'usuarios_publicos': users, 'clubes': counts}, open(f'{HIN}/{day}.json', 'w'), ensure_ascii=False, indent=1)
+    print(json.dumps({k: post[k] for k in ('users', 'diff', 'modo', 'unknown_colors')}, ensure_ascii=False)); print(texts); print('C', C1, C2, C3, C4, DUR, 'newt', newt)
+
+    if not render: return
+    env = dict(os.environ, CHROME='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', PAGE='gs.html', XQ='&v=J&nocaps=1')
+    subprocess.run(['python3', f'{BASE}/subs/mksubs.py', f'{BASE}/subs/J.json', f'{BASE}/subs/J.ass'], check=True, cwd=BASE)
+    subprocess.run(['node', 'render.cjs', 'out/videoJ.mp4', '1080', '1920', '30'], check=True, cwd=ENG, env=env, stdout=subprocess.DEVNULL)
+    ts = ' '.join(str(l['t']) for l in subs['lines'])
+    subprocess.run(['bash', f'{BASE}/final.sh', 'J', f'{OUT}/{post["video"]}', ts], check=True, cwd=BASE)
+    print('VIDEO', f'{OUT}/{post["video"]}')
+
+
+if __name__ == '__main__':
+    main()
