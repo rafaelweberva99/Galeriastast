@@ -141,7 +141,7 @@ def main():
     keys = [I[s]['say'].split()[-1] for s in newA + newB] + [I[r[0]]['say'].split()[-1] for r in top]
     subs = {'dur': round(DUR, 2), 'keys': keys, 'lines': [
         {'t': 0.3, 'text': L0, 'wav': f'{vo}/J0.wav'}, {'t': round(C1 + 0.2, 2), 'text': L1, 'wav': f'{vo}/J1.wav', 'mv': 110},
-        {'t': round(C2 + 0.2, 2), 'text': L2, 'wav': f'{vo}/J2.wav'}, {'t': round(C3 + 0.2, 2), 'text': L3, 'wav': f'{vo}/J3.wav'},
+        {'t': round(C2 + 0.2, 2), 'text': L2, 'wav': f'{vo}/J2.wav', 'mv': 70}, {'t': round(C3 + 0.2, 2), 'text': L3, 'wav': f'{vo}/J3.wav'},
         {'t': round(C4 + 0.2, 2), 'text': L4, 'wav': f'{vo}/J4.wav'}]}
     json.dump(subs, open(f'{BASE}/subs/J.json', 'w'), ensure_ascii=False)
 
