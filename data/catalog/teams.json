@@ -24,7 +24,7 @@
   {"id": "lota-schwager", "name": "Lota Schwager", "short": "Lota", "city": "Coronel", "colors": ["#ff7900", "#ffffff"]},
   {"id": "deportes-temuco", "name": "Deportes Temuco", "short": "Temuco", "city": "Temuco", "colors": ["#00843d", "#ffffff"]},
   {"id": "provincial-osorno", "name": "Provincial Osorno", "short": "Osorno", "city": "Osorno", "colors": ["#00843d", "#ffffff"]},
-  {"id": "puerto-montt", "name": "Deportes Puerto Montt", "short": "Puerto Montt", "city": "Puerto Montt", "colors": ["#003da5", "#ffffff"], "aliases": ["Puerto Montt"]},
+  {"id": "puerto-montt", "name": "Deportes Puerto Montt", "short": "Puerto Montt", "city": "Puerto Montt", "colors": ["#00843d", "#ffffff"], "aliases": ["Puerto Montt"]},
   {"id": "coquimbo-unido", "name": "Coquimbo Unido", "short": "Coquimbo", "city": "Coquimbo", "colors": ["#ffd100", "#111111"]},
   {"id": "la-serena", "name": "Deportes La Serena", "short": "La Serena", "city": "La Serena", "colors": ["#c8102e", "#ffffff"], "aliases": ["La Serena"]},
   {"id": "copiapo", "name": "Deportes Copiapó", "short": "Copiapó", "city": "Copiapó", "colors": ["#ffd100", "#c8102e"], "aliases": ["Copiapó"]},
