@@ -26,6 +26,7 @@ def main(spec, out):
     S = json.load(open(spec)); ev = []
     lines = S['lines']
     for i, L in enumerate(lines):
+        if L.get('nosub'): continue
         dur = sf.info(L['wav']).duration; t0 = L['t']; nxt = lines[i + 1]['t'] if i + 1 < len(lines) else S['dur']
         cs = chunks(L['text']); tot = sum(w(x) for c in cs for x in c); acc = t0 + 0.05
         for j, c in enumerate(cs):

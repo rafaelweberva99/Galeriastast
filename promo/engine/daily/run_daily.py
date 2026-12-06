@@ -9,6 +9,7 @@ Uso: python3 daily/run_daily.py YYYY-MM-DD [--no-render]
 import json, os, re, subprocess, sys, glob, datetime, html as H
 sys.path.insert(0, os.path.dirname(__file__))
 from clubs import info
+import trivia
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # .../v3d
 ENG = f'{BASE}/engine'; HIN = f'{BASE}/hinchas'; OUT = f'{BASE}/out_daily'
@@ -113,15 +114,31 @@ def main():
     else: falta_txt, falta_say = '', ''
     L3 = f'{users}, de 45.000. {withFans} de 16 clubes.' + (' ' + falta_say if falta_say else '')
     L4 = 'Súmate para llenarlo. galuchastats.com'
+    # ---------------- trivia ----------------
+    TST = f'{HIN}/trivia.json'
+    tname = lambda slug, say=False: (I[slug]['say'] if say else I[slug]['short']) if slug in I else slug
+    primset = {r[0] for r in rk['primera']}
+    focus = [x for x in newA + newB if x in primset] + [r[0] for r in prim[:3]]
+    rivals = [r[0] for r in prim if r[3] > 0 and r[0] not in focus]
+    prevq = trivia.ayer(TST, day)
+    try:
+        tq, tst = trivia.make(day, TST, tname, list(dict.fromkeys(focus)), rivals)
+    except Exception as e:
+        print('trivia falló:', e); tq, tst = None, None
+    LETRAS = 'ABC'
+    if prevq: L0 += f" La trivia de ayer: era la {LETRAS[prevq['ok']]}."
+    LT = (tq['say'] + ' Comenta A, B o C.') if tq else ''
 
     vo = f'{BASE}/vo'; os.makedirs(vo, exist_ok=True)
-    texts = [L0, L1, L2, L3, L4]; durs = [tts(t, f'{vo}/J{i}.wav') for i, t in enumerate(texts)]
+    texts = [L0, L1, L2, L3] + ([LT] if tq else []) + [L4]; durs = [tts(t, f'{vo}/J{i}.wav') for i, t in enumerate(texts)]
+    dT = durs[4] if tq else 0; d4 = durs[-1]
     # tiempos de escena según la voz
     C1 = max(3.0, 0.3 + durs[0] + 0.5)
     C2 = C1 + max(5.0, 0.2 + durs[1] + 0.9)
     C3 = C2 + max(4.0, durs[2] + 0.6)
     C4 = C3 + max(4.4, durs[3] + 1.0)
-    DUR = C4 + max(4.6, durs[4] + 1.2)
+    C5 = C4 + (max(5.5, dT + 2.0) if tq else 0)
+    DUR = C5 + max(4.6, d4 + 1.2)
     # cada club entra cuando la voz lo nombra (proporcional a la posición en el texto)
     newt = []
     for s in newA + newB:
@@ -132,7 +149,9 @@ def main():
     def js(s): return json.dumps(s, ensure_ascii=False)
     lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
              f'  tag: {js(tag)}, users: {users}, titulo: {js(titulo)}, modo: {js(modo)}, falta: {js(falta_txt)}, faltaKit: ' + (I[faltan[0]]['kit'] if len(faltan) == 1 else 'null') + ',',
-             f'  C: [{C1:.2f}, {C2:.2f}, {C3:.2f}, {C4:.2f}, {DUR:.2f}], newt: {json.dumps(newt)},',
+             f'  C: [{C1:.2f}, {C2:.2f}, {C3:.2f}, {C4:.2f}, {C5:.2f}, {DUR:.2f}], newt: {json.dumps(newt)},',
+             '  trivia: ' + (js({'q': tq['q_lines'], 'opts': tq['opts']}) if tq else 'null') + ',',
+             '  ayer: ' + (js({'letra': LETRAS[prevq['ok']], 'answer': prevq['answer']}) if prevq else 'null') + ',',
              '  primera: [' + ', '.join(f"[{js(I[s]['short'])}, {n}, {js(I[s]['c1'])}, {js(I[s]['c2'])}, {I[s]['kit']}]" for s, _, _, n in prim) + '],',
              '  primeraB: [' + ', '.join(f"[{js(I[s]['short'])}, {n}, {I[s]['kit']}, {js(I[s]['c1'])}, {js(I[s]['c2'])}]" for s, _, _, n in primB) + '],',
              '  nuevos: [' + ', '.join(f"[{js(I[s]['label'] + (' +' + str(counts[s] - pc.get(s, 0)) if modo == 'crecen' else ''))}, {js(I[s]['pbg'])}, {js(I[s]['pfg'])}, {I[s]['kit']}, {js('A' if s in newA else 'B')}]" for s in newA + newB) + '],',
@@ -142,7 +161,8 @@ def main():
     subs = {'dur': round(DUR, 2), 'keys': keys, 'lines': [
         {'t': 0.3, 'text': L0, 'wav': f'{vo}/J0.wav'}, {'t': round(C1 + 0.2, 2), 'text': L1, 'wav': f'{vo}/J1.wav', 'mv': 110},
         {'t': round(C2 + 0.2, 2), 'text': L2, 'wav': f'{vo}/J2.wav', 'mv': 70}, {'t': round(C3 + 0.2, 2), 'text': L3, 'wav': f'{vo}/J3.wav'},
-        {'t': round(C4 + 0.2, 2), 'text': L4, 'wav': f'{vo}/J4.wav'}]}
+] + ([{'t': round(C4 + 0.3, 2), 'text': LT, 'wav': f'{vo}/J4.wav', 'nosub': True}] if tq else []) + [
+        {'t': round(C5 + 0.2, 2), 'text': L4, 'wav': f'{vo}/J{len(texts) - 1}.wav'}]}
     json.dump(subs, open(f'{BASE}/subs/J.json', 'w'), ensure_ascii=False)
 
     # ---------------- textos para redes ----------------
@@ -154,14 +174,19 @@ def main():
     t3 = ', '.join(f"{I[s]['short']} {n}" for s, _, _, n in top)
     tags = ['#futbolchileno', '#hinchas', '#galuchastats'] + ['#' + re.sub(r'[^a-z]', '', H.unescape(I[s]['short']).lower().replace('ñ', 'n').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')) for s in (newA + newB)[:2]]
     cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\nYa somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}. Ya son {withFans} de 16 clubes de Primera." + (f" {falta_say}" if falta_say else '')
+    triv = ''
+    if prevq: triv += f"\n✅ Trivia de ayer: era la {LETRAS[prevq['ok']]}, {prevq['answer']}."
+    if tq: triv += f"\n🧠 Trivia de hoy: {tq['q']}\n" + '\n'.join(f"{LETRAS[i]}) {o}" for i, o in enumerate(tq['opts'])) + "\nComenta A, B o C 👇 Mañana la respuesta."
     post = {
         'fecha': day, 'dia': nday, 'users': users, 'diff': diff, 'modo': modo, 'unknown_colors': unknown,
         'video': f'Estadio_GaluchaStats_{day}.mp4',
-        'ig': cuerpo + "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n" + ' '.join(tags[:5]),
-        'tiktok': cuerpo + "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n" + ' '.join(tags[:5]),
-        'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}.\n{withFans} de 16 clubes de Primera ya tienen hinchas.{(' ' + falta_say) if falta_say else ''} Quedan {f'{45000 - users:,}'.replace(',', '.')} asientos por llenar.\n\n¿Y tu club? galuchastats.com",
+        'trivia': tq, 'trivia_ayer': prevq,
+        'ig': cuerpo + triv + "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n" + ' '.join(tags[:5]),
+        'tiktok': cuerpo + triv + "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n" + ' '.join(tags[:5]),
+        'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}.\n{withFans} de 16 clubes de Primera ya tienen hinchas.{(' ' + falta_say) if falta_say else ''} Quedan {f'{45000 - users:,}'.replace(',', '.')} asientos por llenar." + triv.replace('\n✅', '\n\n✅').replace('\n🧠', '\n\n🧠') + "\n\n¿Y tu club? galuchastats.com",
     }
     json.dump(post, open(f'{OUT}/{day}.post.json', 'w'), ensure_ascii=False, indent=1)
+    if tst is not None and tq: trivia.save(TST, tst, day, tq)
     # foto del día (para comparar mañana)
     json.dump({'fecha': day, 'usuarios_publicos': users, 'clubes': counts}, open(f'{HIN}/{day}.json', 'w'), ensure_ascii=False, indent=1)
     print(json.dumps({k: post[k] for k in ('users', 'diff', 'modo', 'unknown_colors')}, ensure_ascii=False)); print(texts); print('C', C1, C2, C3, C4, DUR, 'newt', newt)

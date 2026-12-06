@@ -38,9 +38,9 @@ function poseFans(t, appear = 0, kindOverride) {
     const p = c.home.clone(); p.y -= (1 - k) * 2.2; place(c, p, c.ry); cheer(c, t, kindOverride || c.kind, 1); });
 }
 
-const [C1, C2, C3, C4, DUR] = DAY.C;
+const [C1, C2, C3, C4, C5, DUR] = DAY.C;
 const NEWT = i => DAY.newt[i];   // en sincronía con la voz
-TL.cuts.push({ t: C1, color: '#16a34a' }, { t: C2, color: '#1638b0' }, { t: C3, color: '#00a3e0' }, { t: C4, color: '#fcd34d' }); TL.dur = DUR;
+TL.cuts.push({ t: C1, color: '#16a34a' }, { t: C2, color: '#1638b0' }, { t: C3, color: '#00a3e0' }, { t: C4, color: DAY.trivia ? '#a855f7' : '#fcd34d' }); if (DAY.trivia) TL.cuts.push({ t: C5, color: '#fcd34d' }); TL.dur = DUR;
 
 function shot(t) {
   E.paintSeats(() => null); beams.visible = false; news.forEach(hide);
@@ -67,7 +67,7 @@ function shot(t) {
     beams.visible = dim > 0.2; beams.children.forEach((b, j) => { b.scale.y = 70 * eOut((lt - 1.9 - j * 0.015) / 0.5) + 0.01; });
     const r = lerp(150, 125, eio(lt / 4.5)); look(V(Math.cos(a) * r, lerp(240, 215, lt / 4.5), Math.sin(a) * r * 1.1).add(shake(t, 1.5)), V(12, 0, 0), 46); sunAt(V(0, 0, 0), SUN, 160);
   } else {   // 5) de vuelta con ellos, nuevos incluidos: saludan a cámara
-    const lt = t - C4, k = eio(lt / 4.5); poseFans(t, -10, lt > 0.4 ? 'wave' : 'jump');
+    const lt = t - (t >= C5 ? C5 : C4), k = eio(lt / 4.5); poseFans(t, -10, lt > 0.4 ? 'wave' : 'jump');
     const a = lerp(-0.55, 0.35, k), r = lerp(10.5, 13.5, k) * Math.max(1, WZ * 0.9); look(V(GROUP.x - Math.cos(a) * r, lerp(4.5, 6.5, k), Math.sin(a) * r).add(shake(t, 1.2)), V(GROUP.x, rowY(5) + 0.4, 0), 50); sunAt(V(R0 + 4, 3, 0), SUN, 16);
   }
   return { glow: t >= C3 && t < C4 ? 1 : 0 };
@@ -75,7 +75,8 @@ function shot(t) {
 
 const dark = (lt, a = 0.72) => { ctx.save(); ctx.globalAlpha = a * clamp(lt / 0.25); ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, 1080 * S, 1920 * S); ctx.restore(); };
 function overlay(t) {
-  if (t < C1) { pill(DAY.tag, 540, 200, 46, '#fcd34d', INK, eBack(t / 0.3)); text(String(Math.round(clamp((t - 0.1) / (N * STEP + 0.3)) * USERS)), 540, 340, 230, { color: '#fcd34d', stroke: 24, scale: eBack((t - 0.1) / 0.3) }); text('hinchas en el estadio de', 540, 500, 60, { stroke: 13, scale: eBack((t - 0.15) / 0.3) }); text('GALUCHASTATS', 540, 600, 104, { stroke: 19, color: '#fcd34d', scale: eBack((t - 0.3) / 0.3) }); }
+  if (t < C1) { pill(DAY.tag, 540, 200, 46, '#fcd34d', INK, eBack(t / 0.3)); text(String(Math.round(clamp((t - 0.1) / (N * STEP + 0.3)) * USERS)), 540, 340, 230, { color: '#fcd34d', stroke: 24, scale: eBack((t - 0.1) / 0.3) }); text('hinchas en el estadio de', 540, 500, 60, { stroke: 13, scale: eBack((t - 0.15) / 0.3) }); text('GALUCHASTATS', 540, 600, 104, { stroke: 19, color: '#fcd34d', scale: eBack((t - 0.3) / 0.3) });
+    if (DAY.ayer && t > 1.6) { const k = eBack((t - 1.6) / 0.3); pill(`TRIVIA DE AYER: ERA LA ${DAY.ayer.letra}`, 540, 740, 40, '#a855f7', '#fff', k); text(DAY.ayer.answer, 540, 820, 46, { stroke: 11, scale: k }); } }
   else if (t < C2) { const lt = t - C1; text(DAY.titulo, 540, 250, 96, { stroke: 18, color: '#4ade80', scale: eBack(lt / 0.3) });
     const A = DAY.nuevos.filter(x => x[4] === 'A'), B = DAY.nuevos.filter(x => x[4] === 'B');
     const grid = (list, i, y0, per, dx, dy) => { const r = Math.floor(i / per), inRow = Math.min(per, list.length - r * per); return [540 + (i % per - (inRow - 1) / 2) * dx, y0 + r * dy]; };
@@ -99,7 +100,13 @@ function overlay(t) {
     else { const k = eBack((lt - 1.75) / 0.3); text(`${USERS} de ${fmt(CAP)}`, 540, 290, 120, { color: '#fcd34d', stroke: 22, scale: k }); text(`${(USERS / CAP * 100).toFixed(2).replace('.', ',')} % del estadio`, 540, 410, 54, { stroke: 12, scale: k });
       if (lt > 2.6) pill(`${withFans} de 16 clubes con hinchas`, 540, 540, 46, '#4ade80', INK, eBack((lt - 2.6) / 0.3));
       if (DAY.falta && lt > 3.4) pill(DAY.falta.toUpperCase(), 540, 650, 50, '#fcd34d', INK, eBack((lt - 3.4) / 0.3)); } }
-  else { const lt = t - C4; pill(DAY.tag, 540, 240, 48, '#fcd34d', INK, eBack(lt / 0.3)); text('súmate', 540, 400, 128, { stroke: 22, scale: eBack((lt - 0.1) / 0.3) }); text('para llenarlo', 540, 550, 118, { stroke: 22, color: '#fcd34d', scale: eBack((lt - 0.3) / 0.3) });
+  else if (DAY.trivia && t < C5) { const lt = t - C4; dark(lt, 0.8);
+    pill('TRIVIA DEL DÍA', 540, 270, 50, '#a855f7', '#fff', eBack(lt / 0.3));
+    DAY.trivia.q.forEach((ln, i) => text(ln, 540, 400 + i * 92, 74, { stroke: 15, scale: eBack((lt - 0.15 - i * 0.08) / 0.3) }));
+    const y0 = 400 + DAY.trivia.q.length * 92 + 70;
+    DAY.trivia.opts.forEach((o, i) => { const d = lt - 0.8 - i * 0.35; if (d < 0) return; pill(`${'ABC'[i]}   ${o}`, 540, y0 + i * 120, 48, '#ffffff', INK, eBack(d / 0.3)); });
+    if (lt > 2.2) text('comenta A, B o C', 540, y0 + 3 * 120 + 60, 62, { stroke: 13, color: '#fcd34d', scale: eBack((lt - 2.2) / 0.3) }); }
+  else { const lt = t - C5; pill(DAY.tag, 540, 240, 48, '#fcd34d', INK, eBack(lt / 0.3)); text('súmate', 540, 400, 128, { stroke: 22, scale: eBack((lt - 0.1) / 0.3) }); text('para llenarlo', 540, 550, 118, { stroke: 22, color: '#fcd34d', scale: eBack((lt - 0.3) / 0.3) });
     text(`faltan ${fmt(CAP - USERS)}`, 540, 690, 66, { stroke: 13, scale: eBack((lt - 0.8) / 0.3) }); text('galuchastats.com', 540, 1510, 52, { stroke: 12, scale: eBack((lt - 1.1) / 0.3) }); }
 }
 
@@ -108,6 +115,6 @@ for (let i = 0; i < N; i += 2) { const tp = 0.1 + i * STEP; if (tp < C1 - 0.2) T
 DAY.nuevos.forEach((_, i) => TL.events.push({ type: 'hit', t: NEWT(i) }));
 Array.from({ length: Math.min(30, DAY.primera.filter(c => c[1] > 0).length + DAY.primeraB.length + 1) }, (_, i) => TL.events.push({ type: 'pop', t: C2 + 0.3 + i * 0.08 }));
 TL.events.push({ type: 'hit', t: C3 + 1.75 }, { type: 'pop', t: C3 + 1.9 }, { type: 'pop', t: C3 + 2.6 }); if (DAY.falta) TL.events.push({ type: 'hit', t: C3 + 3.4 });
-TL.events.push({ type: 'hit', t: C2 + 0.5 }, { type: 'hit', t: C3 + 0.1 }, { type: 'hit', t: C4 + 0.1 }, { type: 'hit', t: C4 + 0.3 }, { type: 'crowd', t: 0.4 }, { type: 'crowd', t: C1 + 0.4 }, { type: 'crowd', t: C4 + 0.2 });
+TL.events.push({ type: 'hit', t: C2 + 0.5 }, { type: 'hit', t: C3 + 0.1 }, { type: 'hit', t: C5 + 0.1 }, { type: 'hit', t: C5 + 0.3 }, { type: 'crowd', t: 0.4 }, { type: 'crowd', t: C1 + 0.4 }, { type: 'crowd', t: C5 + 0.2 }); if (DAY.trivia) TL.events.push({ type: 'hit', t: C4 + 0.1 }, ...[0, 1, 2].map(i => ({ type: 'pop', t: C4 + 0.8 + i * 0.35 }))); if (DAY.ayer) TL.events.push({ type: 'pop', t: 1.6 });
 window.TLX = { dur: DUR, events: TL.events };
 window.frame = makeFrame(shot, overlay); window.DUR = DUR; window.ready = true;
