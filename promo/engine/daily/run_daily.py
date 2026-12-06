@@ -112,7 +112,9 @@ def main():
     elif len(faltan) == 1: falta_txt, falta_say = f"solo falta {I[faltan[0]]['short']}", f"Solo falta {I[faltan[0]]['say']}. ¿Quién es el primero?"
     elif len(faltan) <= 3: falta_txt, falta_say = 'faltan ' + join_es([I[s]['short'] for s in faltan]), 'Faltan ' + join_es([I[s]['say'] for s in faltan]) + '.'
     else: falta_txt, falta_say = '', ''
-    L3 = f'{users}, de 45.000. {withFans} de 16 clubes.' + (' ' + falta_say if falta_say else '')
+    L3 = f'{users}, de 45.000. ¡Ya están los 16 clubes de Primera!' if not faltan else f'{users}, de 45.000. {withFans} de 16 clubes.' + (' ' + falta_say if falta_say else '')
+    clubes_txt = '¡Ya están los 16 clubes de Primera! 🎉' if not faltan else f"Ya son {withFans} de 16 clubes de Primera." + (f" {falta_say}" if falta_say else '')
+    clubes_x = '¡Ya están los 16 clubes de Primera! 🎉' if not faltan else f"{withFans} de 16 clubes de Primera ya tienen hinchas." + (f" {falta_say}" if falta_say else '')
     L4 = 'Súmate para llenarlo. galuchastats.com'
     # ---------------- trivia ----------------
     TST = f'{HIN}/trivia.json'
@@ -173,7 +175,7 @@ def main():
         hoy = 'Hoy crecen ' + nombres(newA + newB) + '.'
     t3 = ', '.join(f"{I[s]['short']} {n}" for s, _, _, n in top)
     tags = ['#futbolchileno', '#hinchas', '#galuchastats'] + ['#' + re.sub(r'[^a-z]', '', H.unescape(I[s]['short']).lower().replace('ñ', 'n').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')) for s in (newA + newB)[:2]]
-    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\nYa somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}. Ya son {withFans} de 16 clubes de Primera." + (f" {falta_say}" if falta_say else '')
+    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\nYa somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}. {clubes_txt}"
     triv = ''
     if prevq: triv += f"\n✅ Trivia de ayer: era la {LETRAS[prevq['ok']]}, {prevq['answer']}."
     if tq: triv += f"\n🧠 Trivia de hoy: {tq['q']}\n" + '\n'.join(f"{LETRAS[i]}) {o}" for i, o in enumerate(tq['opts'])) + "\nComenta A, B o C 👇 Mañana la respuesta."
@@ -183,7 +185,7 @@ def main():
         'trivia': tq, 'trivia_ayer': prevq,
         'ig': cuerpo + triv + "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n" + ' '.join(tags[:5]),
         'tiktok': cuerpo + triv + "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n" + ' '.join(tags[:5]),
-        'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}.\n{withFans} de 16 clubes de Primera ya tienen hinchas.{(' ' + falta_say) if falta_say else ''} Quedan {f'{45000 - users:,}'.replace(',', '.')} asientos por llenar." + triv.replace('\n✅', '\n\n✅').replace('\n🧠', '\n\n🧠') + "\n\n¿Y tu club? galuchastats.com",
+        'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}.\n{clubes_x} Quedan {f'{45000 - users:,}'.replace(',', '.')} asientos por llenar." + triv.replace('\n✅', '\n\n✅').replace('\n🧠', '\n\n🧠') + "\n\n¿Y tu club? galuchastats.com",
     }
     json.dump(post, open(f'{OUT}/{day}.post.json', 'w'), ensure_ascii=False, indent=1)
     if tst is not None and tq: trivia.save(TST, tst, day, tq)
