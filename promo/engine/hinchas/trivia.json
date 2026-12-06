@@ -1,0 +1,26 @@
+{
+ "usadas": [
+  "ultimo:colo-colo:universidad-de-chile:2026-08-23"
+ ],
+ "dias": {
+  "2026-12-06": {
+   "key": "ultimo:colo-colo:universidad-de-chile:2026-08-23",
+   "q": "¿Cómo terminó el último partido entre U. de Chile y Colo-Colo?",
+   "say": "¿Cómo terminó el último partido entre la U y Colo-Colo?",
+   "opts": [
+    "U. de Chile 2-2 Colo-Colo",
+    "U. de Chile 1-2 Colo-Colo",
+    "U. de Chile 2-1 Colo-Colo"
+   ],
+   "ok": 1,
+   "answer": "U. de Chile 1-2 Colo-Colo",
+   "fuente": "2026-08-23 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. de Chile y",
+    "Colo-Colo?"
+   ]
+  }
+ }
+}
