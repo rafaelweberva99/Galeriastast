@@ -69,6 +69,15 @@ describe.each(ENGINES)("comunidad: %s", (_name, open) => {
     expect(c.shares).toBeNull();
   });
 
+  it("no cuenta cuentas nuevas (desde el corte) que aún no marcan partidos", async () => {
+    db = await seed(open);
+    await db.run("INSERT INTO users (username, email, password_hash, club_id, is_public, created_at) VALUES ('nuevo', 'nuevo@x.cl', 'x', 'colo-colo', 1, '2026-12-05 12:00:00')");
+    await db.run("INSERT INTO users (username, email, password_hash, club_id, is_public, created_at) VALUES ('antiguo', 'antiguo@x.cl', 'x', 'colo-colo', 1, '2026-11-20 12:00:00')");
+    const o = await communityOverview(db);
+    expect(o.totalFans).toBe(7); // 6 + el antiguo; el nuevo sin partidos no cuenta
+    expect(o.clubs.find((c) => c.clubId === "colo-colo")!.fans).toBe(2);
+  });
+
   it("detalle del club: partidos más marcados, fieles, goleadores y verdugos", async () => {
     db = await seed(open);
     const d = await clubCommunityDetail(db, "universidad-de-chile");

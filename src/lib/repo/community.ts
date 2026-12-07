@@ -12,6 +12,7 @@ import {
 } from "../domain/community.ts";
 import { CURRENT_SEASON } from "../ticketing.ts";
 import { FAN_CLUBS } from "./fanClubs.ts";
+import { countedFan } from "./fanCount.ts";
 
 const today = () => new Date().toISOString().slice(0, 10); // lo que aún no se juega no cuenta
 
@@ -51,7 +52,7 @@ function toFan(r: Record<string, unknown>): FanRow {
 /** Todos los hinchas con perfil público (solo ellos entran a cualquier agregado). */
 async function publicFans(db: Db, clubId?: string): Promise<FanRow[]> {
   const rows = await db.all(
-    `${FAN_SELECT} WHERE u.is_public = 1${clubId ? " AND fc.club_id = ?" : ""} GROUP BY u.id, u.username, fc.club_id`,
+    `${FAN_SELECT} WHERE u.is_public = 1 AND ${countedFan()}${clubId ? " AND fc.club_id = ?" : ""} GROUP BY u.id, u.username, fc.club_id`,
     ...(clubId ? [today(), clubId] : [today()]),
   );
   return rows.map(toFan);
@@ -98,7 +99,7 @@ export async function communityOverview(db: Db): Promise<CommunityOverview> {
   // Quien tiene dos clubes aparece en ambos, pero cuenta una sola vez en los totales.
   const distinct = new Set(fans.map((f) => f.id)).size;
   const marked = await db.get<{ n: number | string }>(
-    `SELECT COUNT(*) AS n FROM attendances a JOIN users u ON u.id = a.user_id AND u.is_public = 1
+    `SELECT COUNT(*) AS n FROM attendances a JOIN users u ON u.id = a.user_id AND u.is_public = 1 AND ${countedFan()}
        JOIN matches m ON m.id = a.match_id AND m.date <= ?`,
     today(),
   );
