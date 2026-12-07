@@ -1,6 +1,7 @@
 {
  "usadas": [
-  "ultimo:colo-colo:universidad-de-chile:2026-08-23"
+  "ultimo:colo-colo:universidad-de-chile:2026-08-23",
+  "goleador:universidad-de-chile:2026"
  ],
  "dias": {
   "2026-12-06": {
@@ -20,6 +21,25 @@
     "último partido entre",
     "U. de Chile y",
     "Colo-Colo?"
+   ]
+  },
+  "2026-12-07": {
+   "key": "goleador:universidad-de-chile:2026",
+   "q": "¿Quién es el goleador de U. de Chile en el torneo 2026?",
+   "say": "¿Quién es el goleador de la U en el torneo 2026?",
+   "opts": [
+    "Maximiliano Guerrero",
+    "Eduardo Vargas",
+    "Agustin Arce"
+   ],
+   "ok": 1,
+   "answer": "Eduardo Vargas (14 goles)",
+   "fuente": "Primera División 2026, partidos jugados",
+   "q_lines": [
+    "¿Quién es el",
+    "goleador de U. de",
+    "Chile en el torneo",
+    "2026?"
    ]
   }
  }
