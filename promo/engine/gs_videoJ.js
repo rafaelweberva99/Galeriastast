@@ -99,7 +99,7 @@ function overlay(t) {
   else if (t < C2) { const lt = t - C1; text(DAY.titulo, 540, 250, 96, { stroke: 18, color: '#4ade80', scale: eBack(lt / 0.3) });
     const A = DAY.nuevos.filter(x => x[4] === 'A'), B = DAY.nuevos.filter(x => x[4] === 'B');
     const grid = (list, i, y0, per, dx, dy) => { const r = Math.floor(i / per), inRow = Math.min(per, list.length - r * per); return [540 + (i % per - (inRow - 1) / 2) * dx, y0 + r * dy]; };
-    const yB = 390 + Math.ceil(A.length / 3) * 70 + (A.length ? 30 : -100);
+    const yB = A.length ? 390 + Math.ceil(A.length / 3) * 70 + 30 : 350;
     DAY.nuevos.forEach(([n, bg, fg, , div], i) => { const d = t - NEWT(i); if (d < 0) return; const k = eBack(d / 0.3);
       const [x, y] = div === 'A' ? grid(A, i, 390, 3, 330, 70) : grid(B, i - A.length, yB + 90, 2, 420, 76); pill(n, x, y, div === 'A' ? (A.length > 1 ? 30 : 38) : (B.length > 1 ? 34 : 38), bg, fg, k); });
     if (B.length && t > NEWT(A.length) - 0.6) text('en la B', 540, yB, 50, { stroke: 11, color: '#d1d5db', scale: eBack((t - NEWT(A.length) + 0.6) / 0.3) }); }
