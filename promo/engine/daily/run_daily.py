@@ -151,6 +151,7 @@ def main():
     def js(s): return json.dumps(s, ensure_ascii=False)
     lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
              f'  tag: {js(tag)}, users: {users}, titulo: {js(titulo)}, modo: {js(modo)}, falta: {js(falta_txt)}, faltaKit: ' + (I[faltan[0]]['kit'] if len(faltan) == 1 else 'null') + ',',
+             f'  prev: {pusers if pusers is not None else 0}, diff: {diff or 0}, variant: {nday % 4},',
              f'  C: [{C1:.2f}, {C2:.2f}, {C3:.2f}, {C4:.2f}, {C5:.2f}, {DUR:.2f}], newt: {json.dumps(newt)},',
              '  trivia: ' + (js({'q': tq['q_lines'], 'opts': tq['opts']}) if tq else 'null') + ',',
              '  ayer: ' + (js({'letra': LETRAS[prevq['ok']], 'answer': prevq['answer']}) if prevq else 'null') + ',',
@@ -180,7 +181,7 @@ def main():
     if prevq: triv += f"\n✅ Trivia de ayer: era la {LETRAS[prevq['ok']]}, {prevq['answer']}."
     if tq: triv += f"\n🧠 Trivia de hoy: {tq['q']}\n" + '\n'.join(f"{LETRAS[i]}) {o}" for i, o in enumerate(tq['opts'])) + "\nComenta A, B o C 👇 Mañana la respuesta."
     post = {
-        'fecha': day, 'dia': nday, 'users': users, 'diff': diff, 'modo': modo, 'unknown_colors': unknown,
+        'fecha': day, 'dia': nday, 'cover_ms': int((C1 - 0.4) * 1000), 'variant': nday % 4, 'users': users, 'diff': diff, 'modo': modo, 'unknown_colors': unknown,
         'video': f'Estadio_GaluchaStats_{day}.mp4',
         'trivia': tq, 'trivia_ayer': prevq,
         'ig': cuerpo + triv + "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n" + ' '.join(tags[:5]),
