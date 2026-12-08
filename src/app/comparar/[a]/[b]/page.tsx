@@ -6,7 +6,7 @@ import { getDb } from "@/lib/db/client.ts";
 import { duelPath, duelShareText } from "@/lib/domain/comparar.ts";
 import { safeDecode } from "@/lib/repo/users.ts";
 import { siteUrl } from "@/lib/site.ts";
-import { CaraACara, DueloHeader, EnComun, IdolosVerdugos } from "@/components/comparar/Duelo.tsx";
+import { CaraACara, DueloHeader, EnComun, IdolosVerdugos, MasEstadisticas } from "@/components/comparar/Duelo.tsx";
 import { CompartirDuelo } from "@/components/comparar/CompartirDuelo.tsx";
 import { CompararBox } from "@/components/comparar/CompararBox.tsx";
 
@@ -67,6 +67,7 @@ export default async function CompararPage({ params }: { params: Params }) {
     <div className="stack cmp">
       <DueloHeader d={d} />
       <CaraACara d={d} />
+      <MasEstadisticas d={d} />
       <EnComun d={d} />
       <IdolosVerdugos d={d} />
       {d.shareable ? (

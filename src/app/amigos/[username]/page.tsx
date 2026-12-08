@@ -66,6 +66,12 @@ export default async function TogetherPage({ params }: { params: Params }) {
             <div className="muted small">rendimiento de {myTeam?.shortName ?? "tu club"} cuando van juntos</div>
           </div>
         </div>
+        {!sameClub && (
+          <p className="friend-rival-note">
+            Son de clubes distintos: puede que nunca vayan juntos, pero sí pueden competir. En el <strong>Cara a cara</strong> se miden en más de 35
+            estadísticas: qué día va cada uno, goles de penal, goles agónicos, remontadas, goleadas, estadios visitados y mucho más.
+          </p>
+        )}
         <div className="friend-cta">
           <Link className="btn btn-sm" href={duelPath(user.username, friend.username)}>
             ⚔️ Cara a cara: ¿quién es más hincha?
@@ -85,7 +91,9 @@ export default async function TogetherPage({ params }: { params: Params }) {
         </h2>
         {list.length === 0 ? (
           <p className="muted" style={{ margin: 0 }}>
-            Todavía no marcan ningún partido en común. Cuando los dos marquen el mismo partido en «Selección de partidos», aparecerá aquí.
+            {sameClub
+              ? "Todavía no marcan ningún partido en común. Cuando los dos marquen el mismo partido en «Selección de partidos», aparecerá aquí."
+              : "Todavía no coinciden en ningún partido. Si un día van al mismo (un clásico, por ejemplo), aparecerá aquí."}
           </p>
         ) : (
           <div className="stack" style={{ gap: 0 }}>

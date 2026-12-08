@@ -7,6 +7,8 @@ import type { Duelo as DueloData } from "@/lib/comparar.ts";
 import { formatDate, scoreLine } from "@/components/format.ts";
 import { scorersLine } from "@/lib/domain/scorers.ts";
 import type { ScorersReport } from "@/lib/domain/scorers.ts";
+import { DIAS, DIAS_CORTOS, extraGroups, favorite } from "@/lib/domain/duelStats.ts";
+import type { DuelRow } from "@/lib/domain/comparar.ts";
 
 function Side({ fan, club, tag, wins }: { fan: FanSide; club: DueloData["clubA"]; tag: "a" | "b"; wins: boolean }) {
   const id = clubIdentity(club);
@@ -39,7 +41,7 @@ export function DueloHeader({ d }: { d: DueloData }) {
   const ea = d.a.effectiveness === null ? null : Math.round(d.a.effectiveness);
   const eb = d.b.effectiveness === null ? null : Math.round(d.b.effectiveness);
   const top = ea === null || eb === null || ea === eb ? null : ea > eb ? "a" : "b";
-  const rows = duelRows(d.a, d.b);
+  const rows = [...duelRows(d.a, d.b), ...extraGroups(d.profileA, d.profileB).flatMap((g) => g.rows)];
   const t = rowTally(rows);
   return (
     <section className="card cmp-hero" aria-labelledby="cmp-title">
@@ -78,37 +80,110 @@ export function CaraACara({ d }: { d: DueloData }) {
         <span style={A}>@{d.a.username}</span>
         <span style={B}>@{d.b.username}</span>
       </div>
-      <ul className="cmp-tape">
-        {rows.map((r) => {
-          const hasBar = r.na != null && r.nb != null && r.na + r.nb > 0;
-          const pa = hasBar ? Math.round((r.na! / (r.na! + r.nb!)) * 100) : 0;
-          return (
-            <li key={r.key} className="cmp-trow">
-              <div className="cmp-tlabel">{r.label}</div>
-              <div className="cmp-tvals">
-                <span className={`cmp-tv${r.winner === "a" ? " cmp-win" : ""}`}>
-                  {r.winner === "a" && <span className="sr-only">Gana: </span>}
-                  {r.a}
-                </span>
-                <span className={`cmp-tv${r.winner === "b" ? " cmp-win" : ""}`}>
-                  {r.winner === "b" && <span className="sr-only">Gana: </span>}
-                  {r.b}
-                </span>
-              </div>
-              {hasBar && (
-                <div className="cmp-tbar" aria-hidden="true">
-                  <i className="a" style={{ ...A, width: `${pa}%` }} />
-                  <i className="b" style={{ ...B, width: `${100 - pa}%` }} />
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <Tape rows={rows} d={d} />
       <p className="muted small" style={{ margin: "12px 0 0" }}>
         Métricas ganadas: @{d.a.username} {t.a} · @{d.b.username} {t.b}. Sin barra no hay ganador. Solo por entretención.
       </p>
     </section>
+  );
+}
+
+function Tape({ rows, d }: { rows: DuelRow[]; d: DueloData }) {
+  const A = clubStyle(clubIdentity(d.clubA));
+  const B = clubStyle(clubIdentity(d.clubB));
+  return (
+    <ul className="cmp-tape">
+      {rows.map((r) => {
+        const hasBar = r.na != null && r.nb != null && r.na + r.nb > 0;
+        const pa = hasBar ? Math.round((r.na! / (r.na! + r.nb!)) * 100) : 0;
+        return (
+          <li key={r.key} className="cmp-trow">
+            <div className="cmp-tlabel">{r.label}</div>
+            <div className="cmp-tvals">
+              <span className={`cmp-tv${r.winner === "a" ? " cmp-win" : ""}`}>
+                {r.winner === "a" && <span className="sr-only">Gana: </span>}
+                {r.a}
+              </span>
+              <span className={`cmp-tv${r.winner === "b" ? " cmp-win" : ""}`}>
+                {r.winner === "b" && <span className="sr-only">Gana: </span>}
+                {r.b}
+              </span>
+            </div>
+            {hasBar && (
+              <div className="cmp-tbar" aria-hidden="true">
+                <i className="a" style={{ ...A, width: `${pa}%` }} />
+                <i className="b" style={{ ...B, width: `${100 - pa}%` }} />
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Barras por día de la semana: cuándo va cada uno. */
+function Semana({ d }: { d: DueloData }) {
+  const A = clubStyle(clubIdentity(d.clubA));
+  const B = clubStyle(clubIdentity(d.clubB));
+  const pa = d.profileA.byDay, pb = d.profileB.byDay;
+  const max = Math.max(1, ...pa, ...pb);
+  const fa = favorite(pa), fb = favorite(pb);
+  return (
+    <div className="cmp-week">
+      <p className="muted small" style={{ margin: "0 0 8px" }}>
+        {fa === null || fb === null
+          ? "Partidos marcados por día de la semana."
+          : fa === fb
+            ? `Los dos son de ir el ${DIAS[fa].toLowerCase()}.`
+            : `@${d.a.username} es de ${DIAS[fa].toLowerCase()} y @${d.b.username} de ${DIAS[fb].toLowerCase()}.`}
+      </p>
+      <div className="cmp-week-grid" role="img" aria-label={`Partidos por día: @${d.a.username} ${pa.join(", ")}; @${d.b.username} ${pb.join(", ")}`}>
+        {DIAS_CORTOS.map((dia, i) => (
+          <div key={dia} className="cmp-week-col">
+            <div className="cmp-week-bars">
+              <i style={{ ...A, height: `${(pa[i] / max) * 100}%` }} title={`@${d.a.username}: ${pa[i]}`}>
+                {pa[i] > 0 && <b>{pa[i]}</b>}
+              </i>
+              <i className="b" style={{ ...B, height: `${(pb[i] / max) * 100}%` }} title={`@${d.b.username}: ${pb[i]}`}>
+                {pb[i] > 0 && <b>{pb[i]}</b>}
+              </i>
+            </div>
+            <span className="cmp-week-day">{dia}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Todas las demás estadísticas, por grupos: cuándo va, goles, emociones y dónde. */
+export function MasEstadisticas({ d }: { d: DueloData }) {
+  const groups = extraGroups(d.profileA, d.profileB);
+  const A = clubStyle(clubIdentity(d.clubA));
+  const B = clubStyle(clubIdentity(d.clubB));
+  return (
+    <>
+      {groups.map((g) => {
+        const t = rowTally(g.rows);
+        return (
+          <section key={g.key} className="card cmp-table-card" aria-labelledby={`cmp-${g.key}`}>
+            <h2 id={`cmp-${g.key}`} className="section-title">
+              {g.emoji} {g.title}
+            </h2>
+            <div className="cmp-tape-head">
+              <span style={A}>@{d.a.username} · {t.a}</span>
+              <span style={B}>{t.b} · @{d.b.username}</span>
+            </div>
+            {g.key === "cuando" && <Semana d={d} />}
+            <Tape rows={g.rows} d={d} />
+          </section>
+        );
+      })}
+      <p className="muted small" style={{ margin: 0 }}>
+        Goles de penal, agónicos, tripletes y remontadas salen de los goleadores cargados de cada partido; en partidos sin ese detalle no se cuentan.
+      </p>
+    </>
   );
 }
 

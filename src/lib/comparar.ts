@@ -4,6 +4,7 @@ import type { Db } from "./db/client.ts";
 import { buildSide, commonMatches, normalizeHandle, type CommonSummary, type FanSide } from "./domain/comparar.ts";
 import type { ScorersReport } from "./domain/scorers.ts";
 import type { Goal } from "./domain/types.ts";
+import { fanProfile, type FanProfile } from "./domain/duelStats.ts";
 import { goalsForMatches } from "./repo/goals.ts";
 import { getUserByUsername, safeDecode, type User } from "./repo/users.ts";
 import type { Team } from "./repo/teams.ts";
@@ -28,6 +29,9 @@ export interface Duelo {
   goals: Map<string, Goal[]>;
   scorersA: ScorersReport;
   scorersB: ScorersReport;
+  /** Estadísticas ampliadas de cada uno (días, goles de penal, remontadas…). */
+  profileA: FanProfile;
+  profileB: FanProfile;
   /** Se puede compartir solo si los dos perfiles son públicos. */
   shareable: boolean;
 }
@@ -53,6 +57,8 @@ export async function loadDuelo(db: Db, rawA: string, rawB: string): Promise<{ d
       goals,
       scorersA: ca.scorers,
       scorersB: cb.scorers,
+      profileA: fanProfile(ca.attended, ca.goals, ca.club.id),
+      profileB: fanProfile(cb.attended, cb.goals, cb.club.id),
       shareable: ra.user.isPublic && rb.user.isPublic,
     },
   };
