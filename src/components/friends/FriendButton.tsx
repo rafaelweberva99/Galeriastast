@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { friendOpAction } from "@/app/amigos/actions.ts";
 import type { Relation } from "@/lib/repo/friends.ts";
+import { duelPath } from "@/lib/domain/comparar.ts";
 
 /** Botón de amistad en la Galería de otro hincha. */
-export function FriendButton({ relation, id, username, loggedIn }: { relation: Relation | null; id: number; username: string; loggedIn: boolean }) {
+export function FriendButton({ relation, id, username, loggedIn, me }: { relation: Relation | null; id: number; username: string; loggedIn: boolean; me?: string }) {
   const enc = encodeURIComponent(username);
   if (!loggedIn) {
     return (
@@ -47,6 +48,11 @@ export function FriendButton({ relation, id, username, loggedIn }: { relation: R
           <Link className="btn btn-ghost btn-sm" href={`/amigos/${enc}`}>
             Ver partidos juntos
           </Link>
+          {me && (
+            <Link className="btn btn-ghost btn-sm" href={duelPath(me, username)}>
+              ⚔️ Cara a cara
+            </Link>
+          )}
         </>
       )}
     </div>

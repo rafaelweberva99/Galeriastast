@@ -58,7 +58,7 @@ export default async function FanPage({ params, searchParams }: { params: Params
   const relation = viewerReady ? await relationWith(db, viewer!.id, fan.id) : null;
   return (
     <div className="stack">
-      {!isOwner && <FriendButton relation={relation} id={fan.id} username={fan.username} loggedIn={!!viewer} />}
+      {!isOwner && <FriendButton relation={relation} id={fan.id} username={fan.username} loggedIn={!!viewer} me={viewer?.username} />}
       {switcher}
       <CarnetView username={fan.username} memberId={fan.id} {...data} isOwner={isOwner} isPublic={fan.isPublic} community={community} />
     </div>

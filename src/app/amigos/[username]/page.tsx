@@ -10,6 +10,7 @@ import { getUserByUsername, safeDecode } from "@/lib/repo/users.ts";
 import { ClubBadge } from "@/components/ClubBadge.tsx";
 import { formatDate } from "@/components/format.ts";
 import { MatchRow } from "@/components/MatchRow.tsx";
+import { duelPath } from "@/lib/domain/comparar.ts";
 
 type Params = Promise<{ username: string }>;
 
@@ -66,6 +67,9 @@ export default async function TogetherPage({ params }: { params: Params }) {
           </div>
         </div>
         <div className="friend-cta">
+          <Link className="btn btn-sm" href={duelPath(user.username, friend.username)}>
+            ⚔️ Cara a cara: ¿quién es más hincha?
+          </Link>
           <Link className="btn btn-ghost btn-sm" href={`/hincha/${encodeURIComponent(friend.username)}`}>
             Ver la Galería de @{friend.username}
           </Link>

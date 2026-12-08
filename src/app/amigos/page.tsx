@@ -7,6 +7,7 @@ import { ClubBadge } from "@/components/ClubBadge.tsx";
 import { formatDate } from "@/components/format.ts";
 import { AddFriendForm } from "@/components/friends/AddFriendForm.tsx";
 import { InviteLink } from "@/components/friends/InviteLink.tsx";
+import { duelPath } from "@/lib/domain/comparar.ts";
 import { friendOpAction } from "./actions.ts";
 
 export const metadata = { title: "Amigos · GaluchaStats" };
@@ -153,6 +154,9 @@ export default async function FriendsPage() {
                     <div className="friend-actions">
                       <Link className="btn btn-ghost btn-sm" href={href}>
                         Partidos juntos
+                      </Link>
+                      <Link className="btn btn-ghost btn-sm" href={duelPath(user.username, f.username)}>
+                        ⚔️ Cara a cara
                       </Link>
                       <details className="friend-more">
                         <summary>Más opciones</summary>
