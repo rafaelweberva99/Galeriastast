@@ -1,3 +1,4 @@
+import { countReceivedRequests } from "@/lib/repo/friends.ts";
 import { FeedbackBand } from "@/components/FeedbackBand.tsx";
 import type { Metadata, Viewport } from "next";
 import { Barlow, Oswald } from "next/font/google";
@@ -44,11 +45,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Sin ningún partido marcado el carnet está vacío: se le recuerda cargar partidos.
   const needsMatches = full && (await countMarked(await getDb(), user.id)) === 0;
   // Menú corto: lo esencial arriba; las secciones hermanas se eligen en la barra de pestañas de debajo (SectionTabs).
+  const friendRequests = full ? await countReceivedRequests(await getDb(), user.id) : 0;
   const navItems: NavItem[] = [
     ...(full
       ? [
           { href: "/carnet", label: "Mi Galería" },
           { href: "/partidos", label: "Selección de partidos", also: ["/importar"] },
+          { href: "/amigos", label: "Amigos", badge: friendRequests },
         ]
       : []),
     ...(full && isAdmin(user) ? [{ href: "/admin", label: "Admin" }] : []),

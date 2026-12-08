@@ -9,6 +9,9 @@ import { ClubSwitch } from "@/components/carnet/ClubSwitch.tsx";
 import { getTeam } from "@/lib/repo/teams.ts";
 import { CarnetView } from "@/components/CarnetView.tsx";
 import { shareText } from "@/lib/shareText.ts";
+import { relationWith } from "@/lib/repo/friends.ts";
+import { countMarked } from "@/lib/repo/onboarding.ts";
+import { FriendButton } from "@/components/friends/FriendButton.tsx";
 
 type Params = Promise<{ username: string }>;
 
@@ -50,8 +53,12 @@ export default async function FanPage({ params, searchParams }: { params: Params
     view === "suma" && secondId
       ? await loadCarnet(db, fan, fan.clubId, secondId)
       : await loadCarnet(db, fan, view === "segundo" && secondId ? secondId : fan.clubId);
+  // Botón de amistad: solo para hinchas con la cuenta terminada (al menos 1 partido marcado).
+  const viewerReady = !!viewer && !isOwner && (await countMarked(db, viewer.id)) > 0;
+  const relation = viewerReady ? await relationWith(db, viewer!.id, fan.id) : null;
   return (
     <div className="stack">
+      {!isOwner && <FriendButton relation={relation} id={fan.id} username={fan.username} loggedIn={!!viewer} />}
       {switcher}
       <CarnetView username={fan.username} memberId={fan.id} {...data} isOwner={isOwner} isPublic={fan.isPublic} community={community} />
     </div>

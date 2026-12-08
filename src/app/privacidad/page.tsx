@@ -58,6 +58,12 @@ export default function PrivacyPage() {
           muestra. Si no quieres que tu Galería sea pública, puedes eliminar tu cuenta.
         </li>
         <li>
+          <strong>Amigos</strong> (opcional): si agregas amigos, guardamos a quién le enviaste solicitud, quién la aceptó y a
+          quién bloqueaste. Solo se hacen amigos si ambos lo aceptan; entonces cada uno ve los partidos que marcaron los dos. Tu
+          lista de amigos no se muestra a otros hinchas. Puedes eliminar amigos o bloquear a alguien cuando quieras, y todo se
+          borra con tu cuenta (también aparece en «Descargar mis datos»).
+        </li>
+        <li>
           <strong>Registros de consentimiento</strong>: qué aceptaste (Términos, Privacidad, declaración de edad,
           perfil público), la versión y la fecha, para poder demostrar que lo autorizaste.
         </li>

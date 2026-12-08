@@ -169,6 +169,27 @@ CREATE TABLE IF NOT EXISTS goals (
 CREATE INDEX IF NOT EXISTS idx_goals_match ON goals(match_id);
 CREATE INDEX IF NOT EXISTS idx_goals_team_player ON goals(team_id, player);
 
+-- Amigos: una fila por par. requester_id envió la solicitud; status 'pending' hasta que addressee_id la acepta.
+-- Al aceptar, ambos ven los partidos que fueron juntos. Rechazar o eliminar borra la fila.
+CREATE TABLE IF NOT EXISTS friendships (
+  requester_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  addressee_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted')),
+  created_at    TEXT NOT NULL DEFAULT {{NOW}},
+  accepted_at   TEXT,
+  PRIMARY KEY (requester_id, addressee_id),
+  CHECK (requester_id <> addressee_id)
+);
+CREATE INDEX IF NOT EXISTS idx_friendships_addressee ON friendships(addressee_id, status);
+
+-- Bloqueos: quien bloquea deja de recibir solicitudes de esa persona (y se borra la amistad, si la había).
+CREATE TABLE IF NOT EXISTS user_blocks (
+  blocker_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  blocked_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at  TEXT NOT NULL DEFAULT {{NOW}},
+  PRIMARY KEY (blocker_id, blocked_id)
+);
+
 -- Bitácora de cargas de datos, para trazabilidad y para no recargar archivos sin cambios.
 CREATE TABLE IF NOT EXISTS ingestion_runs (
   id          {{SERIAL_ID}},

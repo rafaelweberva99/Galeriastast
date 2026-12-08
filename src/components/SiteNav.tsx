@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-export type NavItem = { href: string; label: string; cta?: boolean; /** Otras rutas que también marcan este enlace como activo. */ also?: string[] };
+export type NavItem = { href: string; label: string; cta?: boolean; /** Otras rutas que también marcan este enlace como activo. */ also?: string[]; /** Número pequeño junto al enlace (p. ej. solicitudes de amistad). */ badge?: number };
 
 /** ¿La ruta actual cuelga de este enlace? (el inicio solo coincide exacto). */
 function isActive(path: string, href: string): boolean {
@@ -78,6 +78,11 @@ export function SiteNav({ items, children }: { items: NavItem[]; children?: Reac
             onFocus={(e) => !it.cta && moveTo(e.currentTarget)}
           >
             {it.label}
+            {!!it.badge && (
+              <span className="nav-badge" aria-label={`${it.badge} pendientes`}>
+                {it.badge}
+              </span>
+            )}
           </Link>
         );
       })}

@@ -3,6 +3,7 @@
  * registro con consentimientos, registro de consentimientos, reaceptación de documentos,
  * preferencia de perfil público, exportación (acceso / portabilidad) y supresión de la cuenta.
  */
+import { exportFriends } from "./friends.ts";
 import type { Db } from "../db/client.ts";
 import {
   AGE_VERSION,
@@ -172,6 +173,8 @@ export interface UserDataExport {
   }[];
   /** Notas personales sobre partidos (descifradas, solo para su dueño). */
   notes: { matchId: string; date: string; text: string }[];
+  /** Amigos, solicitudes y bloqueos. */
+  friends: Awaited<ReturnType<typeof exportFriends>>;
   consents: ConsentRecord[];
   activeSessions: { expiresAt: string }[];
 }
@@ -220,6 +223,7 @@ export async function exportUserData(db: Db, userId: number): Promise<UserDataEx
       mode: r.mode as string,
       markedAt: r.created_at as string,
     })),
+    friends: await exportFriends(db, userId),
     notes: (await listNotes(db, userId)).map((n) => ({ matchId: n.matchId, date: n.date, text: n.text })),
     consents: await listConsents(db, userId),
     activeSessions: sessions.map((s) => ({ expiresAt: s.expires_at as string })),

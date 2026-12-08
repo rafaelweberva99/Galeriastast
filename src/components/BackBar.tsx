@@ -10,6 +10,7 @@ function parentOf(path: string): string {
   if (/^\/clubes\/[^/]+/.test(path)) return "/clubes";
   if (/^\/hincha\//.test(path)) return "/rankings";
   if (/^\/partidos\/[^/]+/.test(path)) return "/partidos";
+  if (/^\/amigos\/[^/]+/.test(path)) return "/amigos";
   return "/";
 }
 
@@ -18,7 +19,7 @@ export function BackBar() {
   const path = usePathname();
   const router = useRouter();
   // Sin "Volver" en el inicio ni en las secciones principales del menú (no tienen una página anterior lógica).
-  if (path === "/" || path === "/carnet" || path === "/partidos" || path === "/rankings" || path === "/clubes" || path === "/estadisticas") return null;
+  if (path === "/" || path === "/carnet" || path === "/partidos" || path === "/rankings" || path === "/amigos" || path === "/clubes" || path === "/estadisticas") return null;
   const fallback = parentOf(path);
   return (
     <div className="container back-bar">
