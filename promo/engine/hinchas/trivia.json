@@ -1,7 +1,8 @@
 {
  "usadas": [
   "ultimo:colo-colo:universidad-de-chile:2026-08-23",
-  "goleador:universidad-de-chile:2026"
+  "goleador:universidad-de-chile:2026",
+  "ganados:universidad-de-chile:2025"
  ],
  "dias": {
   "2026-12-06": {
@@ -40,6 +41,24 @@
     "goleador de U. de",
     "Chile en el torneo",
     "2026?"
+   ]
+  },
+  "2026-12-08": {
+   "key": "ganados:universidad-de-chile:2025",
+   "q": "¿Cuántos partidos ganó U. de Chile en el torneo 2025?",
+   "say": "¿Cuántos partidos ganó la U en el torneo 2025?",
+   "opts": [
+    "22",
+    "20",
+    "17"
+   ],
+   "ok": 2,
+   "answer": "17 partidos",
+   "fuente": "Primera División 2025",
+   "q_lines": [
+    "¿Cuántos partidos",
+    "ganó U. de Chile en",
+    "el torneo 2025?"
    ]
   }
  }
