@@ -28,6 +28,8 @@ export interface RecentFan {
   reminderSentAt: string | null;
   /** Pidió no recibir más recordatorios. */
   optedOut: boolean;
+  /** Amigos aceptados. */
+  friends: number;
 }
 
 /** Últimos hinchas registrados: usuario y club (ya públicos en su Galería), fecha y partidos marcados. Sin correo. */
@@ -41,12 +43,14 @@ export async function recentFans(db: Db, limit = 100): Promise<RecentFan[]> {
     last_marked: string | null;
     reminded_at: string | null;
     opted_out: number | string;
+    friends: number | string;
   }>(
     `SELECT u.username, t.name AS club_name, u.created_at,
             (SELECT COUNT(*) FROM attendances a WHERE a.user_id = u.id) AS marked,
             (SELECT MAX(a.created_at) FROM attendances a WHERE a.user_id = u.id) AS last_marked,
             (SELECT e.sent_at FROM email_events e WHERE e.user_id = u.id AND e.kind = ?) AS reminded_at,
             (SELECT COUNT(*) FROM email_optouts o WHERE o.user_id = u.id) AS opted_out,
+            (SELECT COUNT(*) FROM friendships f WHERE f.status = 'accepted' AND (f.requester_id = u.id OR f.addressee_id = u.id)) AS friends,
             t2.name AS second_name
        FROM users u JOIN teams t ON t.id = u.club_id
        LEFT JOIN user_second_club sc ON sc.user_id = u.id
@@ -64,6 +68,7 @@ export async function recentFans(db: Db, limit = 100): Promise<RecentFan[]> {
     lastMarkedAt: r.last_marked,
     reminderSentAt: r.reminded_at,
     optedOut: Number(r.opted_out) > 0,
+    friends: Number(r.friends),
   }));
 }
 
@@ -110,5 +115,82 @@ export async function adminSummary(db: Db, current: { terms: string; privacy: st
     pendingLegal: Number(pending.n),
     withoutMarks: Number(totals.without_marks),
     remindersSent: Number(totals.reminders_sent),
+  };
+}
+
+// --- Amigos (¿funciona como red social?) ------------------------------------
+
+export interface AdminFriendStats {
+  /** Amistades aceptadas (cada par cuenta una vez). */
+  friendships: number;
+  /** Solicitudes sin respuesta. */
+  pending: number;
+  friendshipsLast7Days: number;
+  requestsLast7Days: number;
+  /** Hinchas (de los que cuentan) con al menos 1 amigo, y el total de hinchas para el porcentaje. */
+  fansWithFriends: number;
+  fans: number;
+  /** Promedio de amigos entre quienes tienen al menos 1, y el máximo. */
+  avgFriends: number;
+  maxFriends: number;
+  /** Amistades que ya marcaron al menos 1 partido en común. */
+  withMatchTogether: number;
+  /** Amistades entre hinchas de clubes distintos. */
+  crossClub: number;
+  blocks: number;
+  /** Cuántos hinchas tienen 0, 1, 2-4, 5-9 y 10+ amigos. */
+  distribution: { label: string; fans: number }[];
+  /** Hinchas con más amigos (usuario y club ya son públicos en su Galería). */
+  top: { username: string; clubName: string; friends: number }[];
+}
+
+/** Cifras de la red de amigos para el panel de administración. No muestra quién es amigo de quién. */
+export async function adminFriendStats(db: Db): Promise<AdminFriendStats> {
+  const since = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 19).replace("T", " ");
+  const t = (await db.get(
+    `SELECT (SELECT COUNT(*) FROM friendships WHERE status = 'accepted') AS friendships,
+            (SELECT COUNT(*) FROM friendships WHERE status = 'pending') AS pending,
+            (SELECT COUNT(*) FROM friendships WHERE status = 'accepted' AND accepted_at >= ?) AS f7,
+            (SELECT COUNT(*) FROM friendships WHERE created_at >= ?) AS r7,
+            (SELECT COUNT(*) FROM user_blocks) AS blocks,
+            (SELECT COUNT(*) FROM users u WHERE ${countedFan()}) AS fans,
+            (SELECT COUNT(*) FROM friendships f JOIN users a ON a.id = f.requester_id JOIN users b ON b.id = f.addressee_id
+              WHERE f.status = 'accepted' AND a.club_id <> b.club_id) AS cross_club,
+            (SELECT COUNT(*) FROM friendships f WHERE f.status = 'accepted' AND EXISTS (
+               SELECT 1 FROM attendances a1 JOIN attendances a2 ON a2.match_id = a1.match_id AND a2.user_id = f.addressee_id
+                WHERE a1.user_id = f.requester_id)) AS together`,
+    since,
+    since,
+  ))!;
+  // Amigos por hincha (todos los hinchas que cuentan, incluidos los que tienen 0).
+  const per = await db.all<{ username: string; club_name: string; n: number | string }>(
+    `SELECT u.username, tm.name AS club_name,
+            (SELECT COUNT(*) FROM friendships f WHERE f.status = 'accepted' AND (f.requester_id = u.id OR f.addressee_id = u.id)) AS n
+       FROM users u JOIN teams tm ON tm.id = u.club_id
+      WHERE ${countedFan()}`,
+  );
+  const counts = per.map((r) => ({ username: r.username, clubName: r.club_name, friends: Number(r.n) }));
+  const withF = counts.filter((c) => c.friends > 0);
+  const bucket = (lo: number, hi: number) => counts.filter((c) => c.friends >= lo && c.friends <= hi).length;
+  return {
+    friendships: Number(t.friendships),
+    pending: Number(t.pending),
+    friendshipsLast7Days: Number(t.f7),
+    requestsLast7Days: Number(t.r7),
+    fansWithFriends: withF.length,
+    fans: Number(t.fans),
+    avgFriends: withF.length ? withF.reduce((s, c) => s + c.friends, 0) / withF.length : 0,
+    maxFriends: withF.reduce((m, c) => Math.max(m, c.friends), 0),
+    withMatchTogether: Number(t.together),
+    crossClub: Number(t.cross_club),
+    blocks: Number(t.blocks),
+    distribution: [
+      { label: "0 amigos", fans: bucket(0, 0) },
+      { label: "1 amigo", fans: bucket(1, 1) },
+      { label: "2 a 4", fans: bucket(2, 4) },
+      { label: "5 a 9", fans: bucket(5, 9) },
+      { label: "10 o más", fans: bucket(10, Infinity) },
+    ],
+    top: withF.sort((a, b) => b.friends - a.friends || a.username.localeCompare(b.username)).slice(0, 10),
   };
 }

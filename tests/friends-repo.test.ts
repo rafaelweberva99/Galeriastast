@@ -16,6 +16,7 @@ import {
   sendFriendRequest,
   unblockUser,
 } from "../src/lib/repo/friends.ts";
+import { adminFriendStats, recentFans } from "../src/lib/repo/admin.ts";
 import { ENGINES } from "./engines.ts";
 
 /** ana (U), beto (Colo-Colo), caro (U) y dani (U). ana y beto fueron juntos a m0 y m1; ana y caro a m0. */
@@ -126,5 +127,26 @@ describe.each(ENGINES)("amigos: %s", (_name, open) => {
     // borrar una cuenta borra sus amistades
     await db.run("DELETE FROM users WHERE id = ?", beto);
     expect(await listFriends(db, ana)).toEqual([]);
+  });
+
+  it("panel de admin: cifras de la red de amigos", async () => {
+    const s = await seed(open);
+    db = s.db;
+    const { ana, beto, caro, dani } = s.id;
+    for (const from of [beto, caro]) {
+      await sendFriendRequest(db, from, "ana");
+      await acceptFriendRequest(db, ana, from);
+    }
+    await sendFriendRequest(db, dani, "beto");
+    await blockUser(db, caro, dani);
+    const st = await adminFriendStats(db);
+    expect([st.friendships, st.pending, st.fans, st.fansWithFriends, st.maxFriends, st.blocks]).toEqual([2, 1, 3, 3, 2, 1]); // dani no cuenta: cuenta nueva sin partidos marcados
+    expect(st.avgFriends).toBeCloseTo(4 / 3);
+    expect(st.withMatchTogether).toBe(2); // ana-beto (m0, m1) y ana-caro (m0)
+    expect(st.crossClub).toBe(1); // ana (U) y beto (Colo-Colo)
+    expect(st.friendshipsLast7Days).toBe(2);
+    expect(st.distribution.map((b) => b.fans)).toEqual([0, 2, 1, 0, 0]); // beto y caro 1; ana 2
+    expect(st.top[0]).toEqual({ username: "ana", clubName: "Universidad de Chile", friends: 2 });
+    expect((await recentFans(db)).find((f) => f.username === "ana")!.friends).toBe(2);
   });
 });
