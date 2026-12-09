@@ -69,33 +69,33 @@ const base = { headCol: '#ffffff', headR: 0.3, bodyW: 0.82, headInk: 0.004, head
   rick: true, shoe: '#111', sole: '#111', armCol: '#3a2418', legCol: '#2b2230', shoeCol: '#1d1a1c', flatCloth: true, noodle: true, mitten: true, style: 'tunic' };
 // kit: { c: camiseta, c2: sombra, trim: cuello, stripe?: [kind,col], legs?: color short/pierna }
 export function makeFan(kit, i = 0) {
-  const o = { ...base, jacket: kit.c, jacket2: kit.c2 || kit.c, details: ['polo'], collarCol: kit.trim || '#ffffff', legCol: kit.legs || '#24202a' };
+  const o = { ...base, jacket: kit.c, jacket2: kit.c2 || kit.c, details: ['polo'], collarCol: kit.trim || '#ffffff', logoCol: kit.logo || kit.trim, legCol: kit.legs || '#24202a' };
   if (kit.stripe) o.pattern = kit.stripe;
   const c = SR.build(o); c.phase = i * 0.37 + (i % 3) * 0.11; c.root.rotation.order = 'YXZ'; c.root.scale.setScalar(0.8); face(c, 'grin'); return c;
 }
 // Colores revisados contra la ficha de cada club en es.wikipedia (3 dic 2026): camiseta, cuello/detalle, short.
 export const KITS = {
-  azul: { c: '#1638b0', c2: '#102b8a', trim: '#e11d2e', legs: '#1638b0' },          // U. de Chile: azul, detalle rojo, short azul
-  albo: { c: '#f5f5f2', c2: '#d9d9d5', trim: '#141414', legs: '#141414' },   // Colo-Colo: blanca, short negro
-  celeste: { c: '#5bbcf2', c2: '#3a9fd8', trim: '#ffffff', legs: '#5bbcf2' }, // O'Higgins: celeste entero
-  cruzado: { c: '#f2f2ee', c2: '#d3d3cf', trim: '#2a5bd7', stripe: ['hstripes', '#2a5bd7'], legs: '#2a5bd7' }, // U. Católica: blanca con franja azul
-  pirata: { c: '#ffd700', c2: '#d9b400', trim: '#111111', legs: '#111' },   // Coquimbo: amarilla, detalles y short negros
+  azul: { c: '#1638b0', c2: '#102b8a', trim: '#e11d2e', legs: '#1638b0', stripe: ['kit', { vneck: '#e11d2e', sides: '#e11d2e', hem: '#e11d2e', num: '#ffffff' }] },          // U. de Chile: azul, detalle rojo, short azul
+  albo: { c: '#f5f5f2', c2: '#d9d9d5', trim: '#141414', legs: '#141414', stripe: ['kit', { vneck: '#141414', sides: '#141414', hem: '#141414', num: '#141414' }] },   // Colo-Colo: blanca, short negro
+  celeste: { c: '#5bbcf2', c2: '#3a9fd8', trim: '#ffffff', legs: '#5bbcf2' , stripe: ['kit', { vneck: '#ffffff', sides: '#ffffff', hem: '#ffffff', num: '#ffffff' }] }, // O'Higgins: celeste entero
+  cruzado: { c: '#f2f2ee', c2: '#d3d3cf', trim: '#2a5bd7', stripe: ['kit', { band: ['#2a5bd7', 0.42, 0.66], vneck: '#2a5bd7', hem: '#2a5bd7', num: '#2a5bd7' }], legs: '#2a5bd7' }, // U. Católica: blanca con franja azul
+  pirata: { c: '#ffd700', c2: '#d9b400', trim: '#111111', legs: '#111' , stripe: ['kit', { vneck: '#111111', sides: '#111111', hem: '#111111', num: '#111111' }] },   // Coquimbo: amarilla, detalles y short negros
   amarillo: { c: '#ffd100', c2: '#d9b000', trim: '#111111', legs: '#111' },
   verde: { c: '#206040', c2: '#184a31', trim: '#ffffff', legs: '#f2f2f2' },  // S. Wanderers: verde, short blanco
   rojo: { c: '#d81e2c', c2: '#ad1622', trim: '#ffffff' },
   negro: { c: '#1c1c1c', c2: '#111', trim: '#ffd200' },
-  morado: { c: '#6d28d9', c2: '#5320a8', trim: '#ffffff', legs: '#6d28d9' },  // D. Concepción: lila
-  audax: { c: '#0a9a6a', c2: '#077a54', trim: '#ffffff', legs: '#0a9a6a' },   // Audax: verde
-  cobresal: { c: '#ff6a00', c2: '#d45800', trim: '#ffffff', legs: '#ff6a00' },  // Cobresal: naranja con blanco
-  calera: { c: '#e60000', c2: '#b80000', trim: '#ffffff', stripe: ['stripes', '#ffffff'], legs: '#e60000' },  // La Calera: roja con franjas blancas
-  udec: { c: '#facc15', c2: '#d4ab0e', trim: '#0b1f5c', legs: '#0b1f5c' },    // UdeC: amarilla, azul marino
-  everton: { c: '#2464bf', c2: '#1c4f99', trim: '#ffd200', legs: '#2464bf' },  // Everton: azul y oro
-  serena: { c: '#a50d12', c2: '#820a0e', trim: '#ffffff', legs: '#a50d12' },  // La Serena: granate
-  palestino: { c: '#f4f4f4', c2: '#d6d6d6', trim: '#c8102e', stripe: ['stripes', '#15803d'], legs: '#141414' },  // Palestino: blanca tricolor, short negro
+  morado: { c: '#6d28d9', c2: '#5320a8', trim: '#ffffff', legs: '#6d28d9' , stripe: ['kit', { vneck: '#ffffff', sides: '#ffffff', hem: '#ffffff', num: '#ffffff' }] },  // D. Concepción: lila
+  audax: { c: '#0a9a6a', c2: '#077a54', trim: '#ffffff', legs: '#0a9a6a' , stripe: ['kit', { vneck: '#ffffff', sides: '#ffffff', bands: [['#ffffff', 0.52, 0.56], ['#e11d2e', 0.47, 0.51]], num: '#ffffff' }] },   // Audax: verde
+  cobresal: { c: '#ff6a00', c2: '#d45800', trim: '#ffffff', legs: '#ff6a00' , stripe: ['kit', { vneck: '#ffffff', sides: '#ffffff', hem: '#ffffff', num: '#ffffff' }] },  // Cobresal: naranja con blanco
+  calera: { c: '#e60000', c2: '#b80000', trim: '#ffffff', legs: '#e60000' , stripe: ['kit', { vstr: ['#ffffff', 6], vneck: '#ffffff' }] },  // La Calera: roja con franjas blancas
+  udec: { c: '#facc15', c2: '#d4ab0e', trim: '#0b1f5c', legs: '#0b1f5c' , stripe: ['kit', { vneck: '#0b1f5c', sides: '#0b1f5c', hem: '#0b1f5c', num: '#0b1f5c' }] },    // UdeC: amarilla, azul marino
+  everton: { c: '#2464bf', c2: '#1c4f99', trim: '#ffd200', legs: '#2464bf' , stripe: ['kit', { vneck: '#ffd200', sides: '#ffd200', hem: '#ffd200', num: '#ffd200' }] },  // Everton: azul y oro
+  serena: { c: '#a50d12', c2: '#820a0e', trim: '#ffffff', legs: '#a50d12' , stripe: ['kit', { vneck: '#ffffff', sides: '#ffffff', hem: '#ffffff', num: '#ffffff' }] },  // La Serena: granate
+  palestino: { c: '#f4f4f4', c2: '#d6d6d6', trim: '#c8102e', legs: '#141414' , stripe: ['kit', { vneck: '#c8102e', sides: '#15803d', bands: [['#15803d', 0.56, 0.6], ['#111111', 0.52, 0.56], ['#c8102e', 0.48, 0.52]] }] },  // Palestino: blanca tricolor, short negro
   curico: { c: '#f4f4f4', c2: '#d6d6d6', trim: '#e60000', stripe: ['hstripes', '#e60000'], legs: '#141414' },  // Curicó: blanca con banda roja, short negro
-  huachipato: { c: '#2060af', c2: '#194c8c', trim: '#111', stripe: ['stripes', '#111111'], legs: '#111' },  // Huachipato: azul y negro
-  nublense: { c: '#ee1111', c2: '#c00d0d', trim: '#ffffff', legs: '#ee1111' },  // Ñublense: rojo
-  limache: { c: '#ee1111', c2: '#c00d0d', trim: '#111', legs: '#111' },          // Limache: roja, short negro
+  huachipato: { c: '#2060af', c2: '#194c8c', trim: '#111', legs: '#111' , stripe: ['kit', { vstr: ['#111111', 6], vneck: '#111111' }] },  // Huachipato: azul y negro
+  nublense: { c: '#ee1111', c2: '#c00d0d', trim: '#ffffff', legs: '#ee1111' , stripe: ['kit', { vneck: '#ffffff', sides: '#ffffff', hem: '#ffffff', num: '#ffffff' }] },  // Ñublense: rojo
+  limache: { c: '#ee1111', c2: '#c00d0d', trim: '#111', legs: '#111' , stripe: ['kit', { vneck: '#111111', sides: '#111111', hem: '#111111', num: '#111111' }] },          // Limache: roja, short negro
   cobreloa: { c: '#ff6600', c2: '#d45500', trim: '#ffffff', legs: '#ff6600' },  // Cobreloa: naranja
   rangers: { c: '#ee0000', c2: '#c00000', trim: '#111', stripe: ['hstripes', '#111111'], legs: '#f2f2f2' },  // Rangers: roja con franjas negras, short blanco
   sanfelipe: { c: '#f6f6f6', c2: '#d8d8d8', trim: '#d81e2c', legs: '#f6f6f6' },  // U. San Felipe: blanca con rojo
