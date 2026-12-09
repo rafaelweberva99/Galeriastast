@@ -72,6 +72,10 @@ export interface Resumen {
   /** Resultados en orden cronológico (para dibujar la racha). */
   sequence: Outcome[];
   topRival: { teamId: string; name: string; count: number } | null;
+  /** Los 5 rivales que más vio (para la tarjeta resumen). */
+  topRivals: { teamId: string; name: string; count: number }[];
+  /** Los 5 goleadores de su club que más goles le hicieron ver. */
+  topScorers: ScorerTally[];
   /** Estadio donde más partidos vio en el año (null si ningún partido trae estadio). */
   topVenue: { name: string; count: number; distinct: number } | null;
   idol: ScorerTally | null;
@@ -127,7 +131,7 @@ function isClasico(m: Match, rivalries: Rivalry[]): boolean {
 /** Más reciente primero; el id desempata para que el resultado sea estable. */
 const newer = (a: Match, b: Match) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
 
-function matchesOfYear(attended: Match[], clubId: string, year: number): Match[] {
+export function matchesOfYear(attended: Match[], clubId: string, year: number): Match[] {
   const seen = new Set<string>();
   return attended
     .filter((m) => involves(m, clubId) && isPlayed(m) && yearOf(m) === year && !seen.has(m.id) && seen.add(m.id))
@@ -223,7 +227,8 @@ export function buildResumen(opts: {
     if (d.match.date > e.last) e.last = d.match.date;
     byRival.set(id, e);
   }
-  const rival = [...byRival].sort((a, b) => b[1].count - a[1].count || b[1].last.localeCompare(a[1].last) || a[1].name.localeCompare(b[1].name, "es"))[0];
+  const rivalsSorted = [...byRival].sort((a, b) => b[1].count - a[1].count || b[1].last.localeCompare(a[1].last) || a[1].name.localeCompare(b[1].name, "es"));
+  const rival = rivalsSorted[0];
 
   const byVenue = new Map<string, number>();
   for (const m of mine) if (m.venueName) byVenue.set(m.venueName, (byVenue.get(m.venueName) ?? 0) + 1);
@@ -271,6 +276,8 @@ export function buildResumen(opts: {
     longestWinless,
     sequence,
     topRival: rival ? { teamId: rival[0], name: rival[1].name, count: rival[1].count } : null,
+    topRivals: rivalsSorted.slice(0, 5).map(([teamId, e]) => ({ teamId, name: e.name, count: e.count })),
+    topScorers: sc.idols.slice(0, 5),
     topVenue: venue ? { name: venue[0], count: venue[1], distinct: byVenue.size } : null,
     idol: sc.idols[0] ?? null,
     executioner: sc.executioners[0] ?? null,
@@ -281,5 +288,41 @@ export function buildResumen(opts: {
     last: described[described.length - 1] ?? null,
     previous,
     title,
+  };
+}
+
+/** Alma gemela de galería: el hincha (anónimo) que más partidos del año compartió contigo en la cancha. */
+export interface AlmaGemela {
+  /** Partidos del año en que estuvieron los dos. */
+  shared: number;
+  /** Partidos del año del hincha (para el "X de tus Y"). */
+  played: number;
+  /** Porcentaje de tus partidos en que también estuvo. */
+  pct: number;
+  /** Si es hincha de tu mismo club o se infiltró desde otro. */
+  sameClub: boolean;
+  /** Récord de tu club en los partidos que compartieron. */
+  record: TeamRecord;
+  effectiveness: number | null;
+  /** Primer partido que compartieron en el año. */
+  first: { date: string; rival: string };
+}
+
+/** Arma el alma gemela a partir de los ids de partidos compartidos (ya calculados en la base). */
+export function buildAlmaGemela(opts: { mine: Match[]; sharedIds: Set<string>; clubId: string; sameClub: boolean }): AlmaGemela | null {
+  const { mine, sharedIds, clubId, sameClub } = opts;
+  const shared = mine.filter((m) => sharedIds.has(m.id)).sort((a, b) => a.date.localeCompare(b.date));
+  // Con 1 partido en común es casualidad; con 2 o más ya hay historia.
+  if (shared.length < 2 || mine.length === 0) return null;
+  const record = recordFor(shared, clubId);
+  const f = shared[0];
+  return {
+    shared: shared.length,
+    played: mine.length,
+    pct: Math.round((shared.length / mine.length) * 100),
+    sameClub,
+    record,
+    effectiveness: effectiveness(record),
+    first: { date: f.date, rival: f.homeTeamId === clubId ? f.awayTeamName : f.homeTeamName },
   };
 }

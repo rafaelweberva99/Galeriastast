@@ -43,7 +43,7 @@ export default async function ResumenPage({ params }: { params: Params }) {
   // Misma regla que /hincha/[username]: perfil público, o su dueño.
   if (!fan || !year || (!fan.isPublic && !isOwner)) notFound();
 
-  const { club, resumen, years, yearly } = await loadResumen(db, fan, year);
+  const { club, resumen, years, yearly, alma } = await loadResumen(db, fan, year);
   const identity = clubIdentity(club);
   const base = `/hincha/${encodeURIComponent(fan.username)}`;
   const yearNav = years.length > 0 && (
@@ -85,7 +85,7 @@ export default async function ResumenPage({ params }: { params: Params }) {
   }
 
   const url = `${siteUrl()}${base}/resumen/${year}`;
-  const deck = buildSlides({ username: fan.username, club: identity, clubName: club.name, r: resumen, cta: isOwner ? <ShareAnchor /> : <CtaCrear />, yearly, base });
+  const deck = buildSlides({ username: fan.username, club: identity, clubName: club.name, r: resumen, cta: isOwner ? <ShareAnchor /> : <CtaCrear />, yearly, base, alma });
   return (
     <div className="stack" style={clubStyle(identity) as React.CSSProperties}>
       <WrappedViewer key={year} slides={deck.nodes} labels={deck.labels} years={[...new Set([...years, year])].sort((a, b) => b - a)} year={year} base={base} themeStyle={deckStyle(identity)}>
@@ -100,7 +100,7 @@ export default async function ResumenPage({ params }: { params: Params }) {
           <div className="rs-deck" style={deckStyle(identity)}>
             {deck.nodes}
           </div>
-          <ResumenShare imageX={`${base}/resumen/${year}/imagen-x`} image={`${base}/resumen/${year}/imagen`} story={`${base}/resumen/${year}/imagen-historia`} text={resumenShareText(resumen, club.shortName)} url={url} isPublic={fan.isPublic} year={year} />
+          <ResumenShare summary={`${base}/resumen/${year}/imagen-resumen`} imageX={`${base}/resumen/${year}/imagen-x`} image={`${base}/resumen/${year}/imagen`} story={`${base}/resumen/${year}/imagen-historia`} text={resumenShareText(resumen, club.shortName)} url={url} isPublic={fan.isPublic} year={year} />
           <p className="muted small" style={{ textAlign: "center" }}>
             Estadísticas solo para entretención. Cuentan los partidos de {club.shortName} que marcaste con fecha de {year}.
           </p>

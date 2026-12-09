@@ -1,5 +1,6 @@
 import type { Db } from "./db/client.ts";
-import { buildResumen, yearlySummary, yearsWithMatches, type Resumen } from "./domain/resumen.ts";
+import { buildAlmaGemela, buildResumen, matchesOfYear, yearlySummary, yearsWithMatches, type Resumen } from "./domain/resumen.ts";
+import { findSoulmate } from "./repo/soulmate.ts";
 import { goalsForAttended } from "./repo/goals.ts";
 import { listAttended, listClubMatches } from "./repo/matches.ts";
 import { getTeam, listRivalries } from "./repo/teams.ts";
@@ -26,5 +27,8 @@ export async function loadResumen(db: Db, user: User, year: number) {
   const attended = allAttended.filter((m) => m.date <= today);
   const years = yearsWithMatches(attended, club.id);
   const resumen = buildResumen({ year, clubId: club.id, attended, goals, clubMatches, rivalries });
-  return { club, resumen, years, yearly: yearlySummary(attended, club.id) };
+  const mine = matchesOfYear(attended, club.id, year);
+  const mate = await findSoulmate(db, user.id, mine.map((m) => m.id));
+  const alma = mate ? buildAlmaGemela({ mine, sharedIds: mate.matchIds, clubId: club.id, sameClub: mate.clubId === club.id }) : null;
+  return { club, resumen, years, yearly: yearlySummary(attended, club.id), alma };
 }

@@ -1780,3 +1780,13 @@ a.friend-count:hover { background: var(--surface-2); }
 @keyframes wpop-fade { from { opacity: 0; } }
 @keyframes wpop-in { from { opacity: 0; transform: translateY(24px) scale(0.92); } }
 @media (prefers-reduced-motion: reduce) { .wpop, .wpop-back { animation: none; } }
+
+/* Wrapped: alma gemela de galería */
+.rs-soul { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 4px; font-size: 3.2rem; line-height: 1; }
+.rs-soul-heart { color: #ef4f6a; font-size: 2.6rem; animation: rs-beat 1.1s ease-in-out infinite; }
+.rs-soul-n { font-family: var(--font-display), sans-serif; font-size: 1.25em; }
+.rs-soul-q { font-weight: 700; }
+@keyframes rs-beat { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .rs-soul-heart { animation: none; } }
+.share-actions .rs-share-main { flex-basis: 100%; grid-column: 1 / -1; min-height: 52px; font-size: 1.05rem; }
+.share-actions .rs-share-main + .btn { grid-column: 1 / -1; }

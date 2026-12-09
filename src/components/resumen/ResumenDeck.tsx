@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { AlmaGemela } from "@/lib/domain/resumen.ts";
 import type { CSSProperties, ReactNode } from "react";
 import type { ClubIdentity } from "@/lib/clubTheme.ts";
 import type { Resumen } from "@/lib/domain/resumen.ts";
@@ -35,6 +36,8 @@ export interface DeckProps {
   yearly: YearLine[];
   /** Ruta del perfil (p. ej. /hincha/ana): los años enlazan a `${base}/resumen/${año}`. */
   base: string;
+  /** Alma gemela de galería (anónima), si hay alguien con 2 o más partidos en común. */
+  alma?: AlmaGemela | null;
 }
 
 /** Estilo del resumen (colores del club) para el contenedor que lo muestre. */
@@ -47,7 +50,7 @@ export function deckStyle(club: ClubIdentity): CSSProperties {
  * Las tarjetas "tipo historia" del resumen anual (cada una con un solo mensaje), listas para el visor a pantalla completa
  * o para la cuadrícula de la página. Devuelve los nodos y un nombre corto de cada una.
  */
-export function buildSlides({ username, club, clubName, r, cta, yearly, base }: DeckProps): { nodes: ReactNode[]; labels: string[] } {
+export function buildSlides({ username, club, clubName, r, cta, yearly, base, alma }: DeckProps): { nodes: ReactNode[]; labels: string[] } {
   const v = verdict(r.record);
   const mo = r.matchOfYear;
   const nodes: ReactNode[] = [];
@@ -303,6 +306,33 @@ export function buildSlides({ username, club, clubName, r, cta, yearly, base }: 
           ))}
         </div>
         <p className="rs-line">Toca un año para ver su Wrapped. El largo de la barra son los partidos; el color, el Mufómetro.</p>
+      </Slide>,
+    );
+  }
+
+  if (alma) {
+    add(
+      "Tu alma gemela",
+      <Slide key="alma" n={n++} tone="dark" label="Tu alma gemela de galería">
+        <p className="rs-eyebrow">Tu alma gemela de galería</p>
+        <p className="rs-soul" aria-hidden="true">
+          <span>🧍</span>
+          <span className="rs-soul-heart">♥</span>
+          <span>🧍</span>
+        </p>
+        <p className="rs-h">
+          Hay un hincha {alma.sameClub ? "de tu mismo club" : "de otro club"} que estuvo en{" "}
+          <b className="rs-soul-n">
+            {alma.shared} de tus {alma.played}
+          </b>{" "}
+          partidos
+        </p>
+        <p className="rs-chip">{alma.pct}% de coincidencia</p>
+        <p className="rs-line">
+          Cuando están los dos, {clubName} va {alma.record.won}G-{alma.record.drawn}E-{alma.record.lost}P
+          {alma.effectiveness === null ? "" : ` (${Math.round(alma.effectiveness)}%)`}. Todo empezó el {formatDate(alma.first.date)} vs {alma.first.rival}.
+        </p>
+        <p className="rs-line rs-soul-q">¿Quién será? 👀 No te decimos el nombre: búscalo en la próxima.</p>
       </Slide>,
     );
   }
