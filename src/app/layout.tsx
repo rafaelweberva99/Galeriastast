@@ -13,7 +13,8 @@ import { siteUrl } from "@/lib/site.ts";
 import { Ball } from "@/components/Ball.tsx";
 import { SiteNav, type NavItem } from "@/components/SiteNav.tsx";
 import { OnboardingBanner } from "@/components/OnboardingBanner.tsx";
-import { countMarked } from "@/lib/repo/onboarding.ts";
+import { countMarked, countPlayedInYear } from "@/lib/repo/onboarding.ts";
+import { WrappedPopup } from "@/components/WrappedPopup.tsx";
 import { SectionTabs } from "@/components/SectionTabs.tsx";
 import { BackBar } from "@/components/BackBar.tsx";
 import "./globals.css";
@@ -44,6 +45,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const full = !!user && !pendingLegal;
   // Sin ningún partido marcado el carnet está vacío: se le recuerda cargar partidos.
   const needsMatches = full && (await countMarked(await getDb(), user.id)) === 0;
+  // Wrapped del año: pop-up para quienes ya tienen partidos jugados de su club este año.
+  const today = new Date().toISOString().slice(0, 10);
+  const wrappedYear = Number(today.slice(0, 4));
+  const wrappedPlayed = full && !needsMatches ? await countPlayedInYear(await getDb(), user.id, user.clubId, wrappedYear, today) : 0;
   // Menú corto: lo esencial arriba; las secciones hermanas se eligen en la barra de pestañas de debajo (SectionTabs).
   const friendRequests = full ? await countReceivedRequests(await getDb(), user.id) : 0;
   const navItems: NavItem[] = [
@@ -83,6 +88,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <SectionTabs loggedIn={full} />
         {needsMatches && <OnboardingBanner />}
+        {user && wrappedPlayed > 0 && <WrappedPopup username={user.username} year={wrappedYear} played={wrappedPlayed} />}
         <BackBar />
         <main className="container">{children}</main>
         <FeedbackBand />
