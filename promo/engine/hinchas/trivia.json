@@ -2,7 +2,8 @@
  "usadas": [
   "ultimo:colo-colo:universidad-de-chile:2026-08-23",
   "goleador:universidad-de-chile:2026",
-  "ganados:universidad-de-chile:2025"
+  "ganados:universidad-de-chile:2025",
+  "ultimo:colo-colo:universidad-catolica:2026-11-22"
  ],
  "dias": {
   "2026-12-06": {
@@ -59,6 +60,25 @@
     "¿Cuántos partidos",
     "ganó U. de Chile en",
     "el torneo 2025?"
+   ]
+  },
+  "2026-12-09": {
+   "key": "ultimo:colo-colo:universidad-catolica:2026-11-22",
+   "q": "¿Cómo terminó el último partido entre Colo-Colo y U. Católica?",
+   "say": "¿Cómo terminó el último partido entre Colo-Colo y la Católica?",
+   "opts": [
+    "Colo-Colo 3-0 U. Católica",
+    "Colo-Colo 2-0 U. Católica",
+    "Colo-Colo 4-0 U. Católica"
+   ],
+   "ok": 0,
+   "answer": "Colo-Colo 3-0 U. Católica",
+   "fuente": "2026-11-22 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "Colo-Colo y U.",
+    "Católica?"
    ]
   }
  }
