@@ -31,3 +31,20 @@ describe("alma gemela de galería", () => {
     expect(r.topScorers).toEqual([]);
   });
 });
+
+describe("gemelo de calendario", () => {
+  it("cuenta los días en común y compara día y mes favoritos", async () => {
+    const { buildGemeloCalendario } = await import("../src/lib/domain/resumen.ts");
+    // 2026-03-01, 03-08 y 03-15 son domingo.
+    const g = buildGemeloCalendario({ year: 2026, myDates: ["2026-03-01", "2026-03-08", "2026-05-20"], theirDates: ["2026-03-01", "2026-03-08", "2026-03-15"], sameMatch: 0, sameClub: false });
+    expect(g!.sharedDates).toEqual(["2026-03-01", "2026-03-08"]);
+    expect(g!.myDay).toBe(6);
+    expect(g!.theirDay).toBe(6);
+    expect(g!.myMonth).toBe(2);
+    expect(g!.theirMonth).toBe(2);
+  });
+  it("con menos de 2 días en común no hay gemelo", async () => {
+    const { buildGemeloCalendario } = await import("../src/lib/domain/resumen.ts");
+    expect(buildGemeloCalendario({ year: 2026, myDates: ["2026-03-01"], theirDates: ["2026-03-01"], sameMatch: 1, sameClub: true })).toBeNull();
+  });
+});

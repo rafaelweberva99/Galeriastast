@@ -326,3 +326,62 @@ export function buildAlmaGemela(opts: { mine: Match[]; sharedIds: Set<string>; c
     first: { date: f.date, rival: f.homeTeamId === clubId ? f.awayTeamName : f.homeTeamName },
   };
 }
+
+/**
+ * Gemelo de calendario: el hincha (de cualquier club, anónimo) que fue al estadio los mismos días que tú,
+ * aunque fuera a otro partido. Más su día de la semana y su mes favoritos, para ver si "repiten".
+ */
+export interface GemeloCalendario {
+  year: number;
+  /** Días (YYYY-MM-DD) en que fueron los dos al estadio. */
+  sharedDates: string[];
+  /** Tus días de estadio del año (para dibujar el calendario). */
+  myDates: string[];
+  /** Cuántos de esos días estuvieron en el mismo partido. */
+  sameMatch: number;
+  myDay: number;
+  theirDay: number;
+  myMonth: number;
+  theirMonth: number;
+  sameClub: boolean;
+}
+
+/** Índice (0 = más repetido) del valor más frecuente; en empate gana el primero en aparecer. */
+function mode(values: number[]): number {
+  const count = new Map<number, number>();
+  let best = values[0] ?? 0;
+  for (const v of values) {
+    const n = (count.get(v) ?? 0) + 1;
+    count.set(v, n);
+    if (n > (count.get(best) ?? 0)) best = v;
+  }
+  return best;
+}
+
+const weekday = (date: string) => (new Date(`${date.slice(0, 10)}T12:00:00Z`).getUTCDay() + 6) % 7;
+const monthOf = (date: string) => Number(date.slice(5, 7)) - 1;
+
+export function buildGemeloCalendario(opts: {
+  year: number;
+  myDates: string[];
+  theirDates: string[];
+  sameMatch: number;
+  sameClub: boolean;
+}): GemeloCalendario | null {
+  const mine = [...new Set(opts.myDates)].sort();
+  const theirs = [...new Set(opts.theirDates)].sort();
+  const set = new Set(theirs);
+  const shared = mine.filter((d) => set.has(d));
+  if (shared.length < 2) return null;
+  return {
+    year: opts.year,
+    sharedDates: shared,
+    myDates: mine,
+    sameMatch: opts.sameMatch,
+    myDay: mode(mine.map(weekday)),
+    theirDay: mode(theirs.map(weekday)),
+    myMonth: mode(mine.map(monthOf)),
+    theirMonth: mode(theirs.map(monthOf)),
+    sameClub: opts.sameClub,
+  };
+}

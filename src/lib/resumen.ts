@@ -1,6 +1,6 @@
 import type { Db } from "./db/client.ts";
-import { buildAlmaGemela, buildResumen, matchesOfYear, yearlySummary, yearsWithMatches, type Resumen } from "./domain/resumen.ts";
-import { findSoulmate } from "./repo/soulmate.ts";
+import { buildAlmaGemela, buildGemeloCalendario, buildResumen, matchesOfYear, yearlySummary, yearsWithMatches, type Resumen } from "./domain/resumen.ts";
+import { findCalendarTwin, findSoulmate } from "./repo/soulmate.ts";
 import { goalsForAttended } from "./repo/goals.ts";
 import { listAttended, listClubMatches } from "./repo/matches.ts";
 import { getTeam, listRivalries } from "./repo/teams.ts";
@@ -30,5 +30,8 @@ export async function loadResumen(db: Db, user: User, year: number) {
   const mine = matchesOfYear(attended, club.id, year);
   const mate = await findSoulmate(db, user.id, mine.map((m) => m.id));
   const alma = mate ? buildAlmaGemela({ mine, sharedIds: mate.matchIds, clubId: club.id, sameClub: mate.clubId === club.id }) : null;
-  return { club, resumen, years, yearly: yearlySummary(attended, club.id), alma };
+  const myDates = mine.map((m) => m.date.slice(0, 10));
+  const twin = await findCalendarTwin(db, user.id, myDates, mine.map((m) => m.id), year, mate?.userId ?? null);
+  const gemelo = twin ? buildGemeloCalendario({ year, myDates, theirDates: twin.dates, sameMatch: twin.sameMatch, sameClub: twin.clubId === club.id }) : null;
+  return { club, resumen, years, yearly: yearlySummary(attended, club.id), alma, gemelo };
 }

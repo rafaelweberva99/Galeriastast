@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { AlmaGemela } from "@/lib/domain/resumen.ts";
+import type { AlmaGemela, GemeloCalendario } from "@/lib/domain/resumen.ts";
+import { DIAS, MESES } from "@/lib/domain/duelStats.ts";
 import type { CSSProperties, ReactNode } from "react";
 import type { ClubIdentity } from "@/lib/clubTheme.ts";
 import type { Resumen } from "@/lib/domain/resumen.ts";
@@ -38,6 +39,38 @@ export interface DeckProps {
   base: string;
   /** Alma gemela de galería (anónima), si hay alguien con 2 o más partidos en común. */
   alma?: AlmaGemela | null;
+  /** Gemelo de calendario (anónimo): fue al estadio los mismos días. */
+  gemelo?: GemeloCalendario | null;
+}
+
+const MES_CORTO = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+/** El año en 12 mini calendarios: tus días de estadio y, encendidos, los que coincidieron con tu gemelo. */
+function YearCalendar({ g }: { g: GemeloCalendario }) {
+  const mine = new Set(g.myDates);
+  const both = new Set(g.sharedDates);
+  return (
+    <div className="rs-cal" aria-label={`Calendario ${g.year}: ${g.sharedDates.length} días en común`}>
+      {MES_CORTO.map((name, m) => {
+        const first = (new Date(Date.UTC(g.year, m, 1)).getUTCDay() + 6) % 7;
+        const days = new Date(Date.UTC(g.year, m + 1, 0)).getUTCDate();
+        return (
+          <div key={m} className="rs-cal-m">
+            <span className="rs-cal-name">{name}</span>
+            <div className="rs-cal-grid">
+              {Array.from({ length: first }, (_, i) => (
+                <i key={`b${i}`} className="rs-cal-blank" />
+              ))}
+              {Array.from({ length: days }, (_, i) => {
+                const d = `${g.year}-${String(m + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
+                return <i key={d} className={both.has(d) ? "rs-cal-d both" : mine.has(d) ? "rs-cal-d me" : "rs-cal-d"} />;
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 /** Estilo del resumen (colores del club) para el contenedor que lo muestre. */
@@ -50,7 +83,7 @@ export function deckStyle(club: ClubIdentity): CSSProperties {
  * Las tarjetas "tipo historia" del resumen anual (cada una con un solo mensaje), listas para el visor a pantalla completa
  * o para la cuadrícula de la página. Devuelve los nodos y un nombre corto de cada una.
  */
-export function buildSlides({ username, club, clubName, r, cta, yearly, base, alma }: DeckProps): { nodes: ReactNode[]; labels: string[] } {
+export function buildSlides({ username, club, clubName, r, cta, yearly, base, alma, gemelo }: DeckProps): { nodes: ReactNode[]; labels: string[] } {
   const v = verdict(r.record);
   const mo = r.matchOfYear;
   const nodes: ReactNode[] = [];
@@ -333,6 +366,38 @@ export function buildSlides({ username, club, clubName, r, cta, yearly, base, al
           {alma.effectiveness === null ? "" : ` (${Math.round(alma.effectiveness)}%)`}. Todo empezó el {formatDate(alma.first.date)} vs {alma.first.rival}.
         </p>
         <p className="rs-line rs-soul-q">¿Quién será? 👀 No te decimos el nombre: búscalo en la próxima.</p>
+      </Slide>,
+    );
+  }
+
+  if (gemelo) {
+    const sameDay = gemelo.myDay === gemelo.theirDay;
+    const sameMonth = gemelo.myMonth === gemelo.theirMonth;
+    add(
+      "Tu gemelo de calendario",
+      <Slide key="gemelo" n={n++} tone="dark" label="Tu gemelo de calendario">
+        <p className="rs-eyebrow">Tu gemelo de calendario</p>
+        <p className="rs-h">
+          Un hincha {gemelo.sameClub ? "de tu club" : "de otro club"} fue al estadio{" "}
+          <b className="rs-soul-n">los mismos {gemelo.sharedDates.length} días</b> que tú
+        </p>
+        <YearCalendar g={gemelo} />
+        <p className="rs-cal-key">
+          <span><i className="rs-cal-d me" /> tus días</span>
+          <span><i className="rs-cal-d both" /> los dos</span>
+        </p>
+        <p className="rs-chip">
+          {gemelo.sameMatch === 0
+            ? "Siempre en estadios distintos"
+            : gemelo.sameMatch >= gemelo.sharedDates.length
+              ? "Siempre en el mismo partido"
+              : `${gemelo.sameMatch} en el mismo partido, ${gemelo.sharedDates.length - gemelo.sameMatch} en otro estadio`}
+        </p>
+        <p className="rs-line">
+          {sameDay ? `Los dos son de ${DIAS[gemelo.myDay].toLowerCase()}` : `Tú eres de ${DIAS[gemelo.myDay].toLowerCase()}; tu gemelo, de ${DIAS[gemelo.theirDay].toLowerCase()}`}
+          {sameMonth ? ` y su mes es ${MESES[gemelo.myMonth]}, igual que el tuyo.` : `. Tu mes fue ${MESES[gemelo.myMonth]}; el suyo, ${MESES[gemelo.theirMonth]}.`}
+        </p>
+        <p className="rs-line rs-soul-q">{sameDay && sameMonth ? "Mismo día, mismo mes… ¿coincidencia? 👀" : "¿Coincidencia? 👀"}</p>
       </Slide>,
     );
   }

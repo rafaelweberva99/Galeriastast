@@ -43,7 +43,7 @@ export default async function ResumenPage({ params }: { params: Params }) {
   // Misma regla que /hincha/[username]: perfil público, o su dueño.
   if (!fan || !year || (!fan.isPublic && !isOwner)) notFound();
 
-  const { club, resumen, years, yearly, alma } = await loadResumen(db, fan, year);
+  const { club, resumen, years, yearly, alma, gemelo } = await loadResumen(db, fan, year);
   const identity = clubIdentity(club);
   const base = `/hincha/${encodeURIComponent(fan.username)}`;
   const yearNav = years.length > 0 && (
@@ -85,7 +85,7 @@ export default async function ResumenPage({ params }: { params: Params }) {
   }
 
   const url = `${siteUrl()}${base}/resumen/${year}`;
-  const deck = buildSlides({ username: fan.username, club: identity, clubName: club.name, r: resumen, cta: isOwner ? <ShareAnchor /> : <CtaCrear />, yearly, base, alma });
+  const deck = buildSlides({ username: fan.username, club: identity, clubName: club.name, r: resumen, cta: isOwner ? <ShareAnchor /> : <CtaCrear />, yearly, base, alma, gemelo });
   return (
     <div className="stack" style={clubStyle(identity) as React.CSSProperties}>
       <WrappedViewer key={year} slides={deck.nodes} labels={deck.labels} years={[...new Set([...years, year])].sort((a, b) => b - a)} year={year} base={base} themeStyle={deckStyle(identity)}>

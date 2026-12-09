@@ -1790,3 +1790,18 @@ a.friend-count:hover { background: var(--surface-2); }
 @media (prefers-reduced-motion: reduce) { .rs-soul-heart { animation: none; } }
 .share-actions .rs-share-main { flex-basis: 100%; grid-column: 1 / -1; min-height: 52px; font-size: 1.05rem; }
 .share-actions .rs-share-main + .btn { grid-column: 1 / -1; }
+
+/* Wrapped: gemelo de calendario (12 mini meses) */
+.rs-cal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; width: 100%; max-width: 360px; margin: 10px auto 4px; }
+.rs-cal-m { display: flex; flex-direction: column; gap: 3px; }
+.rs-cal-name { font: 700 0.66rem var(--font-body), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; text-align: left; }
+.rs-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.rs-cal-grid i, .rs-cal-key i { display: block; aspect-ratio: 1; border-radius: 2px; }
+.rs-cal-d { background: rgb(255 255 255 / 0.1); }
+.rs-cal-d.me { background: color-mix(in srgb, var(--club-accent, #ffd84a) 40%, #ffffff); opacity: 0.8; }
+.rs-cal-d.both { background: #ff4f7b; box-shadow: 0 0 6px 1px rgb(255 79 123 / 0.85); animation: rs-glow 1.6s ease-in-out infinite alternate; }
+.rs-cal-key { display: flex; justify-content: center; gap: 16px; margin: 0; font-size: 0.8rem; opacity: 0.85; }
+.rs-cal-key span { display: inline-flex; align-items: center; gap: 6px; }
+.rs-cal-key i { width: 10px; }
+@keyframes rs-glow { to { box-shadow: 0 0 10px 3px rgb(255 79 123 / 0.95); } }
+@media (prefers-reduced-motion: reduce) { .rs-cal-d.both { animation: none; } }
