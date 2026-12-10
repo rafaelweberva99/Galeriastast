@@ -3,7 +3,8 @@
   "ultimo:colo-colo:universidad-de-chile:2026-08-23",
   "goleador:universidad-de-chile:2026",
   "ganados:universidad-de-chile:2025",
-  "ultimo:colo-colo:universidad-catolica:2026-11-22"
+  "ultimo:colo-colo:universidad-catolica:2026-11-22",
+  "goleada:2026"
  ],
  "dias": {
   "2026-12-06": {
@@ -79,6 +80,24 @@
     "último partido entre",
     "Colo-Colo y U.",
     "Católica?"
+   ]
+  },
+  "2026-12-10": {
+   "key": "goleada:2026",
+   "q": "¿Cuál fue la goleada más grande del torneo 2026?",
+   "say": "¿Cuál fue la goleada más grande del torneo 2026?",
+   "opts": [
+    "Limache 4-0 La Calera",
+    "U. de Chile 6-0 Ñublense",
+    "Colo-Colo 6-1 U. de Conce"
+   ],
+   "ok": 1,
+   "answer": "U. de Chile 6-0 Ñublense",
+   "fuente": "Primera División 2026",
+   "q_lines": [
+    "¿Cuál fue la goleada",
+    "más grande del",
+    "torneo 2026?"
    ]
   }
  }
