@@ -34,6 +34,20 @@ export async function goalsForAttended(db: Db, userId: number): Promise<Map<stri
   );
 }
 
+/** Goles de todos los partidos de un club, en memoria por conexión (cambian solo con la carga del deploy; ~470 KB por club). */
+const clubGoalsCache = new WeakMap<Db, Map<string, Promise<Map<string, Goal[]>>>>();
+export async function goalsForClubCached(db: Db, clubId: string): Promise<Map<string, Goal[]>> {
+  let byClub = clubGoalsCache.get(db);
+  if (!byClub) clubGoalsCache.set(db, (byClub = new Map()));
+  let p = byClub.get(clubId);
+  if (!p) {
+    p = goalsForClub(db, clubId);
+    byClub.set(clubId, p);
+    p.catch(() => byClub.delete(clubId));
+  }
+  return new Map([...(await p)].map(([k, v]) => [k, v.map((g) => ({ ...g }))]));
+}
+
 /** Goles de todos los partidos de un club (historial del club). */
 export async function goalsForClub(db: Db, clubId: string): Promise<Map<string, Goal[]>> {
   return group(

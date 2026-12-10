@@ -5,7 +5,7 @@ import { buildInsights } from "./domain/insights/index.ts";
 import { buildCarnet, involves } from "./domain/stats.ts";
 import { buildSuma } from "./domain/suma.ts";
 import { goalsForAttended } from "./repo/goals.ts";
-import { listAttended, listClubMatches } from "./repo/matches.ts";
+import { listAllClubMatches, listAttended } from "./repo/matches.ts";
 import { getTeam, listClubs, listRivalries, teamsByIds } from "./repo/teams.ts";
 import type { User } from "./repo/users.ts";
 import type { AttendedMatch, Match } from "./domain/types.ts";
@@ -37,10 +37,10 @@ export async function loadCarnet(db: Db, user: User, clubId: string = user.clubI
   const [rawAttended, rivalries, mainMatches, rawGoals, clubs, secondMatches] = await Promise.all([
     listAttended(db, user.id),
     listRivalries(db),
-    listClubMatches(db, club.id),
+    listAllClubMatches(db, club.id),
     goalsForAttended(db, user.id),
     listClubs(db),
-    second ? listClubMatches(db, second.id) : Promise.resolve([] as Match[]),
+    second ? listAllClubMatches(db, second.id) : Promise.resolve([] as Match[]),
   ]);
   // Cada vista muestra solo los partidos del club (o de los dos clubes, en la vista conjunta).
   let allAttended = rawAttended.filter((m) => involves(m, club.id));

@@ -5,7 +5,7 @@ import { clubIdentity } from "@/lib/clubTheme.ts";
 import { Jersey } from "@/components/Jersey.tsx";
 import { requireUser } from "@/lib/auth.ts";
 import { getDb } from "@/lib/db/client.ts";
-import { competitionsForClub, listClubMatches, seasonsForClub, upcomingClubMatches } from "@/lib/repo/matches.ts";
+import { competitionsForClub, listAllClubMatches, seasonsForClub, upcomingClubMatches } from "@/lib/repo/matches.ts";
 import { UpcomingMatches } from "@/components/UpcomingMatches.tsx";
 import { getTeam, listClubs } from "@/lib/repo/teams.ts";
 import { attendanceModes, getSecondClubId } from "@/lib/repo/users.ts";
@@ -53,12 +53,17 @@ export async function PartidosView({ sp }: { sp: PartidosSearch }) {
   const modes = await attendanceModes(db, user.id);
   const today = new Date().toISOString().slice(0, 10);
   const competitions = await competitionsForClub(db, club.id);
-  let matches = await listClubMatches(db, club.id, {
-    season,
-    competitionId: sp.competicion || undefined,
-    opponent: sp.rival || undefined,
-  });
-  const myIds = new Set((await listClubMatches(db, club.id)).filter((m) => modes.has(m.id)).map((m) => m.id));
+  // Se filtra en memoria sobre la lista completa del club (cacheada): así cada vista no vuelve a pedir partidos a la base.
+  const clubMatches = await listAllClubMatches(db, club.id);
+  const rival = sp.rival || undefined;
+  const comp = sp.competicion || undefined;
+  let matches = clubMatches.filter(
+    (m) =>
+      (!season || m.season === season) &&
+      (!comp || m.competitionId === comp) &&
+      (!rival || m.homeTeamId === rival || m.awayTeamId === rival),
+  );
+  const myIds = new Set(clubMatches.filter((m) => modes.has(m.id)).map((m) => m.id));
   const onlyMine = sp.solo === "1";
   if (onlyMine) matches = matches.filter((m) => modes.has(m.id));
   const goals = await goalsForMatches(db, matches.map((m) => m.id));

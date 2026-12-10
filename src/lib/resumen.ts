@@ -2,7 +2,7 @@ import type { Db } from "./db/client.ts";
 import { buildAlmaGemela, buildGemeloCalendario, buildResumen, matchesOfYear, yearlySummary, yearsWithMatches, type Resumen } from "./domain/resumen.ts";
 import { findCalendarTwin, findSoulmate } from "./repo/soulmate.ts";
 import { goalsForAttended } from "./repo/goals.ts";
-import { listAttended, listClubMatches } from "./repo/matches.ts";
+import { listAllClubMatches, listAttended } from "./repo/matches.ts";
 import { getTeam, listRivalries } from "./repo/teams.ts";
 import type { User } from "./repo/users.ts";
 
@@ -20,7 +20,7 @@ export async function loadResumen(db: Db, user: User, year: number) {
   const [allAttended, rivalries, clubMatches, goals] = await Promise.all([
     listAttended(db, user.id),
     listRivalries(db),
-    listClubMatches(db, club.id),
+    listAllClubMatches(db, club.id),
     goalsForAttended(db, user.id),
   ]);
   const today = new Date().toISOString().slice(0, 10);

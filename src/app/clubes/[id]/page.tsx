@@ -5,9 +5,9 @@ import { Jersey } from "@/components/Jersey.tsx";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db/client.ts";
 import { decidedOutcome, effectiveness, involves, recordFor } from "@/lib/domain/stats.ts";
-import { listClubMatches } from "@/lib/repo/matches.ts";
+import { listAllClubMatches } from "@/lib/repo/matches.ts";
 import { getTeam, listClubs, listRivalries } from "@/lib/repo/teams.ts";
-import { goalsForClub } from "@/lib/repo/goals.ts";
+import { goalsForClubCached } from "@/lib/repo/goals.ts";
 import { scorersSeen } from "@/lib/domain/scorers.ts";
 import { ScorersSection } from "@/components/ScorersSection.tsx";
 import { BuyTickets } from "@/components/BuyTickets.tsx";
@@ -40,12 +40,12 @@ export default async function ClubPage({ params }: { params: Params }) {
   const db = await getDb();
   const club = await getTeam(db, id);
   if (!club || (!isVisibleClub(club.id) && !isAdmin(await currentUser()))) notFound();
-  const matches = await listClubMatches(db, club.id);
+  const matches = await listAllClubMatches(db, club.id);
   const record = recordFor(matches, club.id);
   const seasons = [...new Set(matches.map((m) => m.season))].sort((a, b) => b - a);
   const finals = matches.filter((m) => m.isFinal);
   const identity = clubIdentity(club);
-  const [clubGoals, clubs] = await Promise.all([goalsForClub(db, club.id), listClubs(db)]);
+  const [clubGoals, clubs] = await Promise.all([goalsForClubCached(db, club.id), listClubs(db)]);
   const scorers = scorersSeen(matches, clubGoals, club.id);
   const rivalries = (await listRivalries(db)).filter((r) => r.teamA === club.id || r.teamB === club.id);
 

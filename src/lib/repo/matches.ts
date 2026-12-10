@@ -63,6 +63,24 @@ export async function listClubMatches(db: Db, clubId: string, f: MatchFilter = {
   return (await db.all(sql, ...params)).map(toMatch);
 }
 
+/**
+ * Todos los partidos de un club, guardados en memoria por conexión. Los partidos solo cambian con la carga de datos del deploy
+ * (no hay escrituras a `matches` en tiempo de ejecución), y este listado (~600 KB) se pedía a la base en cada vista del carnet,
+ * de Partidos, del resumen y del club: era casi toda la transferencia de red de Neon. Cada llamada recibe copias.
+ */
+const clubMatchesCache = new WeakMap<Db, Map<string, Promise<Match[]>>>();
+export async function listAllClubMatches(db: Db, clubId: string): Promise<Match[]> {
+  let byClub = clubMatchesCache.get(db);
+  if (!byClub) clubMatchesCache.set(db, (byClub = new Map()));
+  let p = byClub.get(clubId);
+  if (!p) {
+    p = listClubMatches(db, clubId);
+    byClub.set(clubId, p);
+    p.catch(() => byClub.delete(clubId));
+  }
+  return (await p).map((m) => ({ ...m }));
+}
+
 export async function getMatch(db: Db, id: string): Promise<Match | null> {
   const row = await db.get(`${SELECT_MATCH} WHERE m.id = ?`, id);
   return row ? toMatch(row) : null;
