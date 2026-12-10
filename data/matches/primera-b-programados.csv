@@ -1,5 +1,2 @@
 date,competition_id,season,tournament,stage,home,away,home_goals,away_goals,home_pens,away_pens,is_final,venue,source
-2026-12-02,primera-b,2026,Primera B 2026,,Deportes Recoleta,San Luis de Quillota,,,,,0,Estadio Municipal de La Pintana,github:guigalhano/jogos-chile-scraper (campeonatochileno.cl; actualizado 2026-12-02) (programado 2026-12-02 19:00)
-2026-12-02,primera-b,2026,Primera B 2026,,San Marcos de Arica,Deportes Antofagasta,,,,,0,,github:guigalhano/jogos-chile-scraper (campeonatochileno.cl; actualizado 2026-12-02) (programado 2026-12-02 21:30)
-2026-12-06,primera-b,2026,Primera B 2026,,Deportes Antofagasta,San Marcos de Arica,,,,,0,Estadio Regional Calvo y Bascuñán,github:guigalhano/jogos-chile-scraper (campeonatochileno.cl; actualizado 2026-12-02) (programado 2026-12-06 20:30)
-2026-12-06,primera-b,2026,Primera B 2026,,San Luis de Quillota,Deportes Recoleta,,,,,0,Municipal Lucio Fariña Fernández,github:guigalhano/jogos-chile-scraper (campeonatochileno.cl; actualizado 2026-12-02) (programado 2026-12-06 20:30)
+2026-12-13,primera-b,2026,Primera B 2026,,San Luis de Quillota,Deportes Antofagasta,,,,,0,Municipal Lucio Fariña Fernández,prensa: cooperativa.cl / latercera.com (final de vuelta de la Liguilla; actualizado 2026-12-10) (programado 2026-12-13 20:30)
