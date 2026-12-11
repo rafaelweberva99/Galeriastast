@@ -4,7 +4,8 @@
   "goleador:universidad-de-chile:2026",
   "ganados:universidad-de-chile:2025",
   "ultimo:colo-colo:universidad-catolica:2026-11-22",
-  "goleada:2026"
+  "goleada:2026",
+  "ultimo:colo-colo:ohiggins:2026-12-10"
  ],
  "dias": {
   "2026-12-06": {
@@ -98,6 +99,25 @@
     "¿Cuál fue la goleada",
     "más grande del",
     "torneo 2026?"
+   ]
+  },
+  "2026-12-11": {
+   "key": "ultimo:colo-colo:ohiggins:2026-12-10",
+   "q": "¿Cómo terminó el último partido entre O'Higgins y Colo-Colo?",
+   "say": "¿Cómo terminó el último partido entre O'Higgins y Colo-Colo?",
+   "opts": [
+    "Colo-Colo 3-1 O'Higgins",
+    "Colo-Colo 2-0 O'Higgins",
+    "Colo-Colo 3-0 O'Higgins"
+   ],
+   "ok": 2,
+   "answer": "Colo-Colo 3-0 O'Higgins",
+   "fuente": "2026-12-10 · Copa Chile 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "O'Higgins y",
+    "Colo-Colo?"
    ]
   }
  }
