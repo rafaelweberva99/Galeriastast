@@ -107,6 +107,17 @@ def main():
         L2 = f"{cap(I[top[0][0]]['say'])} y {I[top[1][0]]['say']} empatan con {top[0][3]}. {cap(I[top[2][0]]['say'])}, {top[2][3]}."
     else:
         L2 = f"{cap(I[top[0][0]]['say'])} lidera con {top[0][3]}. {cap(I[top[1][0]]['say'])}, {top[1][3]}. {cap(I[top[2][0]]['say'])}, {top[2][3]}."
+    # Primera B: quién lidera (pedido 11-dic)
+    LB, tB = '', ''
+    if primB:
+        b0 = primB[0]
+        if len(primB) > 1 and primB[1][3] == b0[3]:
+            LB = f"En la B, {I[b0[0]]['say']} y {I[primB[1][0]]['say']} empatan con {b0[3]}."; tB = f"En la B: {I[b0[0]]['short']} y {I[primB[1][0]]['short']} empatan con {b0[3]}."
+        else:
+            b1 = f" {cap(I[primB[1][0]]['say'])}, {primB[1][3]}." if len(primB) > 1 else ''
+            LB = f"En la B, lidera {I[b0[0]]['say']} con {b0[3]}." + b1
+            tB = f"En la B lidera {I[b0[0]]['short']} con {b0[3]}" + (f", después {I[primB[1][0]]['short']} {primB[1][3]}" if len(primB) > 1 else '') + '.'
+        L2 = L2 + ' ' + LB
     faltan = [r[0] for r in prim if r[3] == 0]
     if not faltan: falta_txt, falta_say = '', ''   # hito de los 16 clubes ya pasó (8 dic): no se menciona más
     elif len(faltan) == 1: falta_txt, falta_say = f"solo falta {I[faltan[0]]['short']}", f"Solo falta {I[faltan[0]]['say']}. ¿Quién es el primero?"
@@ -176,7 +187,7 @@ def main():
         hoy = 'Hoy crecen ' + nombres(newA + newB) + '.'
     t3 = ', '.join(f"{I[s]['short']} {n}" for s, _, _, n in top)
     tags = ['#futbolchileno', '#hinchas', '#galuchastats'] + ['#' + re.sub(r'[^a-z]', '', H.unescape(I[s]['short']).lower().replace('ñ', 'n').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')) for s in (newA + newB)[:2]]
-    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\nYa somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}." + (f" {clubes_txt}" if clubes_txt else '')
+    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\nYa somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}." + (f"\n{tB}" if tB else '') + (f" {clubes_txt}" if clubes_txt else '')
     triv = ''
     if prevq: triv += f"\n✅ Trivia de ayer: era la {LETRAS[prevq['ok']]}, {prevq['answer']}."
     if tq: triv += f"\n🧠 Trivia de hoy: {tq['q']}\n" + '\n'.join(f"{LETRAS[i]}) {o}" for i, o in enumerate(tq['opts'])) + "\nComenta A, B o C 👇 Mañana la respuesta."
@@ -188,7 +199,7 @@ def main():
         'tiktok': cuerpo + triv + "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n" + ' '.join(tags[:5]),
         'youtube': cuerpo + triv + "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n" + ' '.join(['#Shorts'] + tags[:5]),
         'yt_title': (f"Estadio GaluchaStats día {nday}: ya somos {users} hinchas 🏟️" + (f" ({diff:+d})" if diff else '') + " #Shorts")[:100],
-        'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}.\n{(clubes_x + ' ') if clubes_x else ''}Quedan {f'{45000 - users:,}'.replace(',', '.')} asientos por llenar." + triv.replace('\n✅', '\n\n✅').replace('\n🧠', '\n\n🧠') + "\n\n¿Y tu club? galuchastats.com",
+        'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}." + (f" {tB}" if tB else '') + f"\n{(clubes_x + ' ') if clubes_x else ''}Quedan {f'{45000 - users:,}'.replace(',', '.')} asientos por llenar." + triv.replace('\n✅', '\n\n✅').replace('\n🧠', '\n\n🧠') + "\n\n¿Y tu club? galuchastats.com",
     }
     json.dump(post, open(f'{OUT}/{day}.post.json', 'w'), ensure_ascii=False, indent=1)
     if tst is not None and tq: trivia.save(TST, tst, day, tq)
