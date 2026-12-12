@@ -5,7 +5,8 @@
   "ganados:universidad-de-chile:2025",
   "ultimo:colo-colo:universidad-catolica:2026-11-22",
   "goleada:2026",
-  "ultimo:colo-colo:ohiggins:2026-12-10"
+  "ultimo:colo-colo:ohiggins:2026-12-10",
+  "goleador:colo-colo:2026"
  ],
  "dias": {
   "2026-12-06": {
@@ -118,6 +119,25 @@
     "último partido entre",
     "O'Higgins y",
     "Colo-Colo?"
+   ]
+  },
+  "2026-12-12": {
+   "key": "goleador:colo-colo:2026",
+   "q": "¿Quién es el goleador de Colo-Colo en el torneo 2026?",
+   "say": "¿Quién es el goleador de Colo-Colo en el torneo 2026?",
+   "opts": [
+    "Marcelo Correa",
+    "Leandro Hernández",
+    "Maximiliano Romero"
+   ],
+   "ok": 0,
+   "answer": "Marcelo Correa (18 goles)",
+   "fuente": "Primera División 2026, partidos jugados",
+   "q_lines": [
+    "¿Quién es el",
+    "goleador de",
+    "Colo-Colo en el",
+    "torneo 2026?"
    ]
   }
  }
