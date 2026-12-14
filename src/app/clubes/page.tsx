@@ -3,7 +3,7 @@ import { clubIdentity, clubStyle } from "@/lib/clubTheme.ts";
 import { getDb } from "@/lib/db/client.ts";
 import { listClubs } from "@/lib/repo/teams.ts";
 import { visibleClubs } from "@/lib/mvp.ts";
-import { CURRENT_SEASON } from "@/lib/ticketing.ts";
+import { DIVISION_SEASON } from "@/lib/mvp.ts";
 import { Jersey } from "@/components/Jersey.tsx";
 
 export const metadata = { title: "Clubes · GaluchaStats" };
@@ -11,8 +11,8 @@ export const metadata = { title: "Clubes · GaluchaStats" };
 export default async function ClubsPage() {
   const clubs = visibleClubs(await listClubs(await getDb()));
   const groups: [string, typeof clubs][] = [
-    [`En Primera ${CURRENT_SEASON}`, clubs.filter((c) => c.current)],
-    [`En Primera B ${CURRENT_SEASON}`, clubs.filter((c) => c.division === "b")],
+    [`En Primera ${DIVISION_SEASON}`, clubs.filter((c) => c.current)],
+    [`En Primera B ${DIVISION_SEASON}`, clubs.filter((c) => c.division === "b")],
     ["Pasaron por Primera", clubs.filter((c) => !c.current && c.division !== "b")],
   ];
   return (

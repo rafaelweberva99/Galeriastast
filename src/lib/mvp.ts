@@ -10,6 +10,9 @@ export const MVP_CLUBS: readonly string[] = mvp.clubs;
 /** Clubes de Primera B de la temporada en curso: también se pueden elegir como club (historial desde 2014-15). */
 export const B_CLUBS: readonly string[] = mvp.b;
 
+/** Temporada a la que corresponden las divisiones (Primera / Primera B) mostradas en el sitio. */
+export const DIVISION_SEASON: number = (mvp as { temporada?: number }).temporada ?? 2026;
+
 export type Division = "primera" | "b";
 export const divisionOf = (id: string): Division => (B_CLUBS.includes(id) ? "b" : "primera");
 

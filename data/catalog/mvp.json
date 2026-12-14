@@ -1,6 +1,8 @@
 {
   "enabled": true,
   "criterio": "Los 16 clubes de Primera División 2026 están habilitados, con su historial de Primera desde 1997 completo: todos los partidos con resultado y fecha confirmados.",
+  "temporada": 2027,
+  "cambio": "Desde el 14-dic-2026 las divisiones reflejan la temporada 2027: suben Cobreloa y San Luis; bajan Unión La Calera y Universidad de Concepción.",
   "clubs": [
     "colo-colo",
     "universidad-de-chile",
@@ -13,16 +15,15 @@
     "cobresal",
     "everton",
     "nublense",
-    "union-la-calera",
     "la-serena",
     "deportes-limache",
-    "universidad-de-concepcion",
-    "deportes-concepcion"
+    "deportes-concepcion",
+    "cobreloa",
+    "san-luis"
   ],
   "pendientes": {},
   "criterioB": "Los 16 clubes de Primera B 2026 también están habilitados. Su historial de partidos con fecha y resultado parte en la temporada 2014-15 (fase regular); antes de eso la fuente no trae fecha por partido.",
   "b": [
-    "cobreloa",
     "curico-unido",
     "deportes-antofagasta",
     "copiapo",
@@ -33,10 +34,11 @@
     "deportes-temuco",
     "magallanes",
     "rangers",
-    "san-luis",
     "san-marcos-de-arica",
     "santiago-wanderers",
     "union-espanola",
-    "union-san-felipe"
+    "union-san-felipe",
+    "union-la-calera",
+    "universidad-de-concepcion"
   ]
 }

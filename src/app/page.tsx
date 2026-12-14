@@ -7,8 +7,7 @@ import { getDb } from "@/lib/db/client.ts";
 import { datasetSummary } from "@/lib/repo/matches.ts";
 import { clubsByFans } from "@/lib/repo/rankings.ts";
 import { getTeam, listClubs } from "@/lib/repo/teams.ts";
-import { CURRENT_SEASON } from "@/lib/ticketing.ts";
-import { isVisibleClub, MVP_ACTIVE, MVP_CLUBS, visibleClubs } from "@/lib/mvp.ts";
+import { DIVISION_SEASON, isVisibleClub, MVP_ACTIVE, MVP_CLUBS, visibleClubs } from "@/lib/mvp.ts";
 import { Jersey } from "@/components/Jersey.tsx";
 import { LandingShowcase } from "@/components/LandingShowcase.tsx";
 import { Marquee } from "@/components/Marquee.tsx";
@@ -34,7 +33,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   // Tarjetas grandes: los grandes habilitados (o, si ninguno lo está, los clubes del MVP).
   const bigVisible = BIG_THREE.filter(isVisibleClub);
   const featured = bigVisible.length ? bigVisible : [...MVP_CLUBS];
-  const latest = CURRENT_SEASON;
   const current = allClubs.filter((c) => c.current && !featured.includes(c.id));
   const historic = allClubs.filter((c) => !c.current && c.division !== "b");
   const bClubs = allClubs.filter((c) => c.division === "b");
@@ -170,7 +168,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               </div>
               {current.length > 0 && (
                 <p className="display" style={{ margin: "26px 0 10px", fontSize: "1rem", letterSpacing: "0.12em" }}>
-                  Todos los clubes de Primera {latest}
+                  Todos los clubes de Primera {DIVISION_SEASON}
                 </p>
               )}
               <div className="club-chips">
@@ -196,7 +194,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               {bClubs.length > 0 && (
                 <>
                   <p className="display" style={{ margin: "26px 0 10px", fontSize: "1rem", letterSpacing: "0.12em" }}>
-                    Todos los clubes de Primera B {latest}
+                    Todos los clubes de Primera B {DIVISION_SEASON}
                   </p>
                   <div className="club-chips">
                     {bClubs.map((t) => {
