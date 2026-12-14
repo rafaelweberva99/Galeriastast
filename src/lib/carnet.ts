@@ -1,6 +1,7 @@
 import type { Db } from "./db/client.ts";
 import { scorersSeen } from "./domain/scorers.ts";
 import { computeAchievements } from "./domain/achievements.ts";
+import { computeMedallas } from "./domain/medallas.ts";
 import { buildInsights } from "./domain/insights/index.ts";
 import { buildCarnet, involves } from "./domain/stats.ts";
 import { buildSuma } from "./domain/suma.ts";
@@ -67,11 +68,12 @@ export async function loadCarnet(db: Db, user: User, clubId: string = user.clubI
   const scorers = scorersSeen(attended, goals, club.id);
   const mine = new Set(attended.filter((m) => involves(m, club.id)).map((m) => m.id));
   const achievements = computeAchievements(carnet.total, mine, clubMatches, today);
+  const medallas = computeMedallas(attended, club.id, second ? [] : rivalries, goals);
   // Rivales que no están en la lista de clubes chilenos (selecciones y clubes extranjeros): sus nombres y colores.
   const known = new Set(clubs.map((t) => t.id));
   const missing = [...new Set([...attended, ...upcoming].flatMap((m) => [m.homeTeamId, m.awayTeamId]))].filter((id) => !known.has(id) && id !== club.id);
   const allTeams = missing.length ? [...clubs, ...(await teamsByIds(db, missing))] : clubs;
-  return { club, carnet, insights, attended, upcoming, scorers, goals, clubs: allTeams, achievements };
+  return { club, carnet, insights, attended, upcoming, scorers, goals, clubs: allTeams, achievements, medallas };
 }
 
 /** Suma de los dos clubes del hincha (el principal y el segundo). */

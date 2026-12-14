@@ -1805,3 +1805,20 @@ a.friend-count:hover { background: var(--surface-2); }
 .rs-cal-key i { width: 10px; }
 @keyframes rs-glow { to { box-shadow: 0 0 10px 3px rgb(255 79 123 / 0.95); } }
 @media (prefers-reduced-motion: reduce) { .rs-cal-d.both { animation: none; } }
+
+/* Medallas desbloqueables */
+.medallas-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.medallas-count { font-weight: 800; font-size: 1.05rem; }
+.medallas-bar { margin-top: -6px; }
+.medalla-grupo { display: flex; flex-direction: column; gap: 6px; }
+.medalla-grupo-title { margin: 4px 0 0; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+.medalla-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.medalla { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 10px 8px; border-radius: 12px; border: 1px dashed var(--border); opacity: 0.55; filter: grayscale(1); min-width: 0; }
+.medalla.got { opacity: 1; filter: none; border-style: solid; border-color: var(--club-accent, var(--accent)); background: var(--surface-2); }
+.medalla.especial.got { border-width: 2px; box-shadow: 0 0 0 3px rgb(246 215 122 / 0.5); }
+.medalla-icon { font-size: 1.9rem; line-height: 1.1; }
+.medalla-title { font-size: 0.88rem; line-height: 1.2; }
+.medalla-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.25; }
+.medalla-match { font-size: 0.72rem; line-height: 1.25; color: inherit; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.medallas-resumen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0; }
+.medallas-ultimas { display: inline-flex; gap: 4px; font-size: 1.3rem; }

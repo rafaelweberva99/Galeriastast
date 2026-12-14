@@ -25,6 +25,8 @@ import { CarnetTabs } from "./carnet/CarnetTabs.tsx";
 import { Hero } from "./carnet/Hero.tsx";
 import { Highlights } from "./carnet/Highlights.tsx";
 import { LogrosStrip } from "./carnet/LogrosStrip.tsx";
+import { Medallas } from "./Medallas.tsx";
+import type { Medalla } from "@/lib/domain/medallas.ts";
 import { MatchMap } from "./carnet/MatchMap.tsx";
 import { BigNumbers, type BigNumber } from "./carnet/BigNumbers.tsx";
 import { RivalCards } from "./carnet/RivalCards.tsx";
@@ -57,6 +59,7 @@ export function CarnetView({
   clubs,
   isOwner,
   achievements,
+  medallas = [],
   upcoming = [],
   isPublic = false,
   insights,
@@ -73,6 +76,8 @@ export function CarnetView({
   clubs: Team[];
   isOwner: boolean;
   achievements: Achievements;
+  /** Medallas desbloqueables (computeMedallas). */
+  medallas?: Medalla[];
   /** Partidos marcados que todavía no se juegan ("Voy"). */
   upcoming?: AttendedMatch[];
   /** Si el carnet es público (para ofrecer compartir el link). */
@@ -153,10 +158,30 @@ export function CarnetView({
           <RivalCards rivals={ins.rivals} clubs={clubs} />
         </Card>
       </div>
-      <Card title="Logros" hint="Niveles del carnet, camiseta de los 100, rueda completa y temporadas perfectas.">
+      <Card title="Logros" hint="Niveles del carnet, camiseta de los 100, rueda completa, temporadas perfectas y medallas.">
         <LogrosStrip a={achievements} />
+        {medallas.length > 0 && (
+          <p className="medallas-resumen">
+            <strong>
+              🏅 {medallas.filter((m) => m.got).length} de {medallas.length} medallas
+            </strong>
+            {medallas.some((m) => m.got) && (
+              <span className="medallas-ultimas" aria-label="Últimas medallas">
+                {[...medallas]
+                  .filter((m) => m.got && m.match)
+                  .sort((a, b) => b.match!.date.localeCompare(a.match!.date))
+                  .slice(0, 5)
+                  .map((m) => (
+                    <span key={m.id} title={m.title}>
+                      {m.icon}
+                    </span>
+                  ))}
+              </span>
+            )}
+          </p>
+        )}
         <a className="cv-link cv-block-link" href="#logros">
-          Ver todos los logros ›
+          Ver todos los logros y medallas ›
         </a>
       </Card>
       <CommunityCard
@@ -294,6 +319,7 @@ export function CarnetView({
   const logros = (
     <>
       <Centenario club={id} total={c.total} owner={isOwner} />
+      {medallas.length > 0 && <Medallas list={medallas} owner={isOwner} />}
       <Premios a={achievements} owner={isOwner} />
     </>
   );
