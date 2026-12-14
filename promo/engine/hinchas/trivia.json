@@ -7,7 +7,8 @@
   "goleada:2026",
   "ultimo:colo-colo:ohiggins:2026-12-10",
   "goleador:colo-colo:2026",
-  "ganados:universidad-catolica:2025"
+  "ganados:universidad-catolica:2025",
+  "ultimo:universidad-catolica:universidad-de-chile:2026-11-01"
  ],
  "dias": {
   "2026-12-06": {
@@ -157,6 +158,25 @@
     "¿Cuántos partidos",
     "ganó U. Católica en",
     "el torneo 2025?"
+   ]
+  },
+  "2026-12-14": {
+   "key": "ultimo:universidad-catolica:universidad-de-chile:2026-11-01",
+   "q": "¿Cómo terminó el último partido entre U. de Chile y U. Católica?",
+   "say": "¿Cómo terminó el último partido entre la U y la Católica?",
+   "opts": [
+    "U. Católica 2-0 U. de Chile",
+    "U. Católica 2-1 U. de Chile",
+    "U. Católica 1-0 U. de Chile"
+   ],
+   "ok": 2,
+   "answer": "U. Católica 1-0 U. de Chile",
+   "fuente": "2026-11-01 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. de Chile y U.",
+    "Católica?"
    ]
   }
  }
