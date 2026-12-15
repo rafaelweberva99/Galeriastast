@@ -17,7 +17,7 @@
     "data:ingest": "node --experimental-strip-types --no-warnings scripts/ingest.ts",
     "data:verify": "node --experimental-strip-types --no-warnings scripts/verify.ts",
     "demo:build": "node --experimental-strip-types --no-warnings demo/build.ts",
-    "vercel-build": "npm run data:fetch && npm run data:ingest && npm run build",
+    "vercel-build": "node scripts/vercel-ingest.mjs && npm run build",
     "vendor": "node scripts/copy-vendor.mjs"
   },
   "dependencies": {
