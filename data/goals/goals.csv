@@ -113,7 +113,7 @@ match_id,date,home_team_id,away_team_id,scoring_team_id,player,minute,own_goal,p
 2026-03-14_coquimbo-unido_universidad-de-chile,2026-03-14,coquimbo-unido,universidad-de-chile,universidad-de-chile,Maximiliano Guerrero,76,0,0,https://www.espn.com/soccer/match/_/gameId/401850525
 2026-03-14_universidad-catolica_everton,2026-03-14,universidad-catolica,everton,everton,Cristian Palacios,4,0,0,https://www.espn.com/soccer/match/_/gameId/401850523
 2026-03-14_universidad-catolica_everton,2026-03-14,universidad-catolica,everton,everton,Lucas Soto,7,0,0,https://www.espn.com/soccer/match/_/gameId/401850523
-2026-03-14_universidad-catolica_everton,2026-03-14,universidad-catolica,everton,universidad-catolica,Fernando Zampedri,45,0,0,https://www.espn.com/soccer/match/_/gameId/401850523
+2026-03-14_universidad-catolica_everton,2026-03-14,universidad-catolica,everton,universidad-catolica,Fernando Zampedri,50,0,0,https://www.espn.com/soccer/match/_/gameId/401850523
 2026-03-14_universidad-catolica_everton,2026-03-14,universidad-catolica,everton,universidad-catolica,Jimmy Martínez,73,0,0,https://www.espn.com/soccer/match/_/gameId/401850523
 2026-03-15_cobresal_deportes-limache,2026-03-15,cobresal,deportes-limache,deportes-limache,Vicente Álvarez,17,0,0,https://www.espn.com/soccer/match/_/gameId/401850514
 2026-03-15_cobresal_deportes-limache,2026-03-15,cobresal,deportes-limache,deportes-limache,Daniel Castro,33,0,0,https://www.espn.com/soccer/match/_/gameId/401850514
@@ -734,7 +734,7 @@ match_id,date,home_team_id,away_team_id,scoring_team_id,player,minute,own_goal,p
 2025-04-25_union-la-calera_audax-italiano,2025-04-25,union-la-calera,audax-italiano,union-la-calera,Sebastián Sáez,3,0,0,https://www.espn.com/soccer/match/_/gameId/731135
 2025-04-25_universidad-catolica_everton,2025-04-25,universidad-catolica,everton,universidad-catolica,Fernando Zampedri,13,0,0,https://www.espn.com/soccer/match/_/gameId/731134
 2025-04-25_universidad-catolica_everton,2025-04-25,universidad-catolica,everton,universidad-catolica,Clemente Montes,33,0,0,https://www.espn.com/soccer/match/_/gameId/731134
-2025-04-25_universidad-catolica_everton,2025-04-25,universidad-catolica,everton,universidad-catolica,Fernando Zampedri,45,0,0,https://www.espn.com/soccer/match/_/gameId/731134
+2025-04-25_universidad-catolica_everton,2025-04-25,universidad-catolica,everton,universidad-catolica,Fernando Zampedri,46,0,0,https://www.espn.com/soccer/match/_/gameId/731134
 2025-04-25_universidad-catolica_everton,2025-04-25,universidad-catolica,everton,universidad-catolica,Jader,56,0,0,https://www.espn.com/soccer/match/_/gameId/731134
 2025-04-25_universidad-catolica_everton,2025-04-25,universidad-catolica,everton,universidad-catolica,Clemente Montes,79,0,0,https://www.espn.com/soccer/match/_/gameId/731134
 2025-04-25_universidad-catolica_everton,2025-04-25,universidad-catolica,everton,universidad-catolica,Eugenio Mena,87,0,0,https://www.espn.com/soccer/match/_/gameId/731134
