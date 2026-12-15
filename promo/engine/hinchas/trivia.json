@@ -8,7 +8,8 @@
   "ultimo:colo-colo:ohiggins:2026-12-10",
   "goleador:colo-colo:2026",
   "ganados:universidad-catolica:2025",
-  "ultimo:universidad-catolica:universidad-de-chile:2026-11-01"
+  "ultimo:universidad-catolica:universidad-de-chile:2026-11-01",
+  "ultimo:ohiggins:universidad-de-chile:2026-11-21"
  ],
  "dias": {
   "2026-12-06": {
@@ -177,6 +178,25 @@
     "último partido entre",
     "U. de Chile y U.",
     "Católica?"
+   ]
+  },
+  "2026-12-15": {
+   "key": "ultimo:ohiggins:universidad-de-chile:2026-11-21",
+   "q": "¿Cómo terminó el último partido entre U. de Chile y O'Higgins?",
+   "say": "¿Cómo terminó el último partido entre la U y O'Higgins?",
+   "opts": [
+    "O'Higgins 0-2 U. de Chile",
+    "O'Higgins 0-1 U. de Chile",
+    "O'Higgins 1-2 U. de Chile"
+   ],
+   "ok": 1,
+   "answer": "O'Higgins 0-1 U. de Chile",
+   "fuente": "2026-11-21 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. de Chile y",
+    "O'Higgins?"
    ]
   }
  }
