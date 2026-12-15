@@ -1,3 +1,4 @@
+import { sharedCache } from "../db/sharedCache.ts";
 import type { Db, Row } from "../db/client.ts";
 import type { Goal } from "../domain/types.ts";
 
@@ -41,7 +42,10 @@ export async function goalsForClubCached(db: Db, clubId: string): Promise<Map<st
   if (!byClub) clubGoalsCache.set(db, (byClub = new Map()));
   let p = byClub.get(clubId);
   if (!p) {
-    p = goalsForClub(db, clubId);
+    p =
+      db.dialect === "pg"
+        ? sharedCache(["club-goals", clubId], async () => [...(await goalsForClub(db, clubId))]).then((e) => new Map(e))
+        : goalsForClub(db, clubId);
     byClub.set(clubId, p);
     p.catch(() => byClub.delete(clubId));
   }

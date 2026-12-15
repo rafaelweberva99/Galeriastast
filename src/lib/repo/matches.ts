@@ -1,3 +1,4 @@
+import { sharedCache } from "../db/sharedCache.ts";
 import type { Db, Param, Row } from "../db/client.ts";
 import type { AttendanceMode, AttendedMatch, Match } from "../domain/types.ts";
 
@@ -74,7 +75,7 @@ export async function listAllClubMatches(db: Db, clubId: string): Promise<Match[
   if (!byClub) clubMatchesCache.set(db, (byClub = new Map()));
   let p = byClub.get(clubId);
   if (!p) {
-    p = listClubMatches(db, clubId);
+    p = db.dialect === "pg" ? sharedCache(["club-matches", clubId], () => listClubMatches(db, clubId)) : listClubMatches(db, clubId);
     byClub.set(clubId, p);
     p.catch(() => byClub.delete(clubId));
   }
