@@ -9,7 +9,8 @@
   "goleador:colo-colo:2026",
   "ganados:universidad-catolica:2025",
   "ultimo:universidad-catolica:universidad-de-chile:2026-11-01",
-  "ultimo:ohiggins:universidad-de-chile:2026-11-21"
+  "ultimo:ohiggins:universidad-de-chile:2026-11-21",
+  "ultimo:nublense:universidad-de-chile:2026-10-12"
  ],
  "dias": {
   "2026-12-06": {
@@ -197,6 +198,25 @@
     "último partido entre",
     "U. de Chile y",
     "O'Higgins?"
+   ]
+  },
+  "2026-12-16": {
+   "key": "ultimo:nublense:universidad-de-chile:2026-10-12",
+   "q": "¿Cómo terminó el último partido entre U. de Chile y Ñublense?",
+   "say": "¿Cómo terminó el último partido entre la U y Ñublense?",
+   "opts": [
+    "U. de Chile 7-0 Ñublense",
+    "U. de Chile 6-0 Ñublense",
+    "U. de Chile 5-0 Ñublense"
+   ],
+   "ok": 1,
+   "answer": "U. de Chile 6-0 Ñublense",
+   "fuente": "2026-10-12 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. de Chile y",
+    "Ñublense?"
    ]
   }
  }
