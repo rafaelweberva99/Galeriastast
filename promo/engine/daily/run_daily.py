@@ -92,14 +92,15 @@ def main():
     diff = users - pusers if pusers is not None else None
 
     # ---------------- textos de voz ----------------
-    L0 = f'Somos {users} en el estadio.' + (f' {diff} más que ayer.' if diff and diff > 0 else '')
+    FMT = nday % 3   # 0 tribuna por clubes, 1 la cancha, 2 noche de estadio (rota cada día)
+    L0 = [f'Somos {users} en el estadio, cada hinchada en su sector.', f'¿Qué hinchada es más grande? Bajamos a los {users} a la cancha.', f'Noche de estadio. {users} hinchas, cada club en su sector.'][FMT] + (f' {diff} más que ayer.' if diff and diff > 0 else '')
     if modo == 'suman':
         parts = []
         if newA: parts.append('Hoy se suman ' + join_es([I[s]['say'] for s in newA]) + '.')
         if newB: parts.append(('Y en la B: ' if newA else 'Hoy se suman, en la B: ') + join_es([I[s]['say'] for s in newB]) + '.')
         L1 = ' '.join(parts); titulo = 'hoy se suman'
     else:
-        L1 = 'Hoy crecen ' + join_es([I[s]['say'] for s in newA + newB]) + '.'; titulo = 'hoy crecen' if modo == 'crecen' else 'los que mandan'
+        L1 = ('Hoy crece ' if len(newA + newB) == 1 else 'Hoy crecen ') + join_es([I[s]['say'] for s in newA + newB]) + '.'; titulo = 'hoy crecen' if modo == 'crecen' else 'los que mandan'
         if modo == 'top': L1 = 'Mandan ' + join_es([I[s]['say'] for s in newA + newB]) + '.'
     top = prim[:3]
     def cap(s): return s[0].upper() + s[1:]
@@ -162,7 +163,7 @@ def main():
     def js(s): return json.dumps(s, ensure_ascii=False)
     lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
              f'  tag: {js(tag)}, users: {users}, titulo: {js(titulo)}, modo: {js(modo)}, falta: {js(falta_txt)}, faltaKit: ' + (I[faltan[0]]['kit'] if len(faltan) == 1 else 'null') + ',',
-             f'  prev: {pusers if pusers is not None else 0}, diff: {diff or 0}, variant: {nday % 4},',
+             f'  prev: {pusers if pusers is not None else 0}, diff: {diff or 0}, variant: {nday % 4}, fmt: {FMT},',
              f'  C: [{C1:.2f}, {C2:.2f}, {C3:.2f}, {C4:.2f}, {C5:.2f}, {DUR:.2f}], newt: {json.dumps(newt)},',
              '  trivia: ' + (js({'q': tq['q_lines'], 'opts': tq['opts']}) if tq else 'null') + ',',
              '  ayer: ' + (js({'letra': LETRAS[prevq['ok']], 'answer': prevq['answer']}) if prevq else 'null') + ',',
@@ -183,16 +184,18 @@ def main():
     nombres = lambda ss: join_es([I[s]['short'] for s in ss])
     if modo == 'suman':
         hoy = ('Hoy se suman hinchas de ' + nombres(newA) + '.' if newA else '') + ((' En la B: ' if newA else 'Hoy se suman en la B: ') + nombres(newB) + '.' if newB else '')
+    elif modo == 'top':
+        hoy = 'Mandan ' + nombres(newA + newB) + '.'
     else:
-        hoy = 'Hoy crecen ' + nombres(newA + newB) + '.'
+        hoy = ('Hoy crece ' if len(newA + newB) == 1 else 'Hoy crecen ') + nombres(newA + newB) + '.'
     t3 = ', '.join(f"{I[s]['short']} {n}" for s, _, _, n in top)
     tags = ['#futbolchileno', '#hinchas', '#galuchastats'] + ['#' + re.sub(r'[^a-z]', '', H.unescape(I[s]['short']).lower().replace('ñ', 'n').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')) for s in (newA + newB)[:2]]
-    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\nYa somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}." + (f"\n{tB}" if tB else '') + (f" {clubes_txt}" if clubes_txt else '')
+    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\n" + ("Seguimos en" if diff == 0 else "Ya somos") + f" {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}." + (f"\n{tB}" if tB else '') + (f" {clubes_txt}" if clubes_txt else '')
     triv = ''
     if prevq: triv += f"\n✅ Trivia de ayer: era la {LETRAS[prevq['ok']]}, {prevq['answer']}."
     if tq: triv += f"\n🧠 Trivia de hoy: {tq['q']}\n" + '\n'.join(f"{LETRAS[i]}) {o}" for i, o in enumerate(tq['opts'])) + "\nComenta A, B o C 👇 Mañana la respuesta."
     post = {
-        'fecha': day, 'dia': nday, 'cover_ms': int((C1 - 0.4) * 1000), 'variant': nday % 4, 'users': users, 'diff': diff, 'modo': modo, 'unknown_colors': unknown,
+        'fecha': day, 'dia': nday, 'cover_ms': int((C1 - 0.4) * 1000), 'variant': nday % 4, 'fmt': FMT, 'users': users, 'diff': diff, 'modo': modo, 'unknown_colors': unknown,
         'video': f'Estadio_GaluchaStats_{day}.mp4',
         'trivia': tq, 'trivia_ayer': prevq,
         'ig': cuerpo + triv + "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n" + ' '.join(tags[:5]),
