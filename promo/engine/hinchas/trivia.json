@@ -10,7 +10,8 @@
   "ganados:universidad-catolica:2025",
   "ultimo:universidad-catolica:universidad-de-chile:2026-11-01",
   "ultimo:ohiggins:universidad-de-chile:2026-11-21",
-  "ultimo:nublense:universidad-de-chile:2026-10-12"
+  "ultimo:nublense:universidad-de-chile:2026-10-12",
+  "goleador:everton:2026"
  ],
  "dias": {
   "2026-12-06": {
@@ -217,6 +218,24 @@
     "último partido entre",
     "U. de Chile y",
     "Ñublense?"
+   ]
+  },
+  "2026-12-17": {
+   "key": "goleador:everton:2026",
+   "q": "¿Quién es el goleador de Everton en el torneo 2026?",
+   "say": "¿Quién es el goleador de Everton en el torneo 2026?",
+   "opts": [
+    "Nicolás Montiel",
+    "Alan Medina",
+    "Julián Alfaro"
+   ],
+   "ok": 1,
+   "answer": "Alan Medina (12 goles)",
+   "fuente": "Primera División 2026, partidos jugados",
+   "q_lines": [
+    "¿Quién es el",
+    "goleador de Everton",
+    "en el torneo 2026?"
    ]
   }
  }
