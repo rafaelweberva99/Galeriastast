@@ -23,6 +23,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ club: s
     site: siteUrl(),
   });
   const headers = new Headers(image.headers);
-  headers.set("Cache-Control", "public, max-age=600");
+  headers.set("Cache-Control", "public, max-age=600, s-maxage=86400, stale-while-revalidate=604800");
   return new Response(image.body, { status: 200, headers });
 }

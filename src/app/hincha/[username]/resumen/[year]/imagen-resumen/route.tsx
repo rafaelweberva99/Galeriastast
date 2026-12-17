@@ -18,7 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ username
   if (resumen.played === 0) return new Response(`Sin partidos en ${year}`, { status: 404 });
   const image = await summaryImage({ username: fan.username, club: clubIdentity(club), clubName: club.name, r: resumen, alma, site: siteUrl() });
   const headers = new Headers(image.headers);
-  headers.set("Cache-Control", fan.isPublic ? "public, max-age=600" : "private, no-store");
+  headers.set("Cache-Control", fan.isPublic ? "public, max-age=600, s-maxage=86400, stale-while-revalidate=604800" : "private, no-store");
   if (new URL(req.url).searchParams.has("descargar")) {
     headers.set("Content-Disposition", `attachment; filename="galuchastats-${fan.username}-${year}-resumen.png"`);
   }
