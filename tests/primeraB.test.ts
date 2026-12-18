@@ -38,7 +38,16 @@ describe("Primera B", () => {
     const clubs = await listClubs(db);
     const b = clubs.filter((c) => c.division === "b").map((c) => c.id).sort();
     expect(b).toEqual([...B_CLUBS].sort());
-    expect(clubs.find((c) => c.id === "lota-schwager")).toBeUndefined();
+    expect(clubs.find((c) => c.id === "barnechea")).toBeUndefined();   // rival antiguo de la B que hoy no está en ninguna división del sitio
     expect(clubs.find((c) => c.id === "cobreloa")?.matches).toBeGreaterThan(0);
+  });
+});
+
+describe("Segunda División", () => {
+  it("sus clubes se eligen aparte y no se mezclan con Primera ni con la B", async () => {
+    const { SEGUNDA_CLUBS, divisionOf } = await import("../src/lib/mvp.ts");
+    expect(SEGUNDA_CLUBS.length).toBeGreaterThan(10);
+    expect(SEGUNDA_CLUBS.every((c) => divisionOf(c) === "segunda")).toBe(true);
+    expect(SEGUNDA_CLUBS.some((c) => B_CLUBS.includes(c) || MVP_CLUBS.includes(c))).toBe(false);
   });
 });

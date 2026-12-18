@@ -13,7 +13,8 @@ export default async function ClubsPage() {
   const groups: [string, typeof clubs][] = [
     [`En Primera ${DIVISION_SEASON}`, clubs.filter((c) => c.current)],
     [`En Primera B ${DIVISION_SEASON}`, clubs.filter((c) => c.division === "b")],
-    ["Pasaron por Primera", clubs.filter((c) => !c.current && c.division !== "b")],
+    [`En Segunda División ${DIVISION_SEASON}`, clubs.filter((c) => c.division === "segunda")],
+    ["Pasaron por Primera", clubs.filter((c) => !c.current && c.division === "primera")],
   ];
   return (
     <div className="stack">

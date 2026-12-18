@@ -104,8 +104,9 @@ export default async function CommunityPage() {
       )}
 
       {([
-        ["Primera División", ordered.filter((t) => t.division !== "b")],
+        ["Primera División", ordered.filter((t) => t.division === "primera")],
         ["Primera B", ordered.filter((t) => t.division === "b")],
+        ["Segunda División", ordered.filter((t) => t.division === "segunda")],
       ] as const).map(([title, list]) => (
         <section key={title} className="stack">
           <h2 style={{ margin: 0 }}>Hinchada por hinchada · {title}</h2>

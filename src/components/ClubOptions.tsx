@@ -1,13 +1,18 @@
-/** Opciones de un <select> de clubes: si hay clubes de Primera B, se agrupan bajo "Primera" y "Primera B". */
 export interface ClubOption {
   id: string;
   name: string;
-  division?: "primera" | "b";
+  division?: "primera" | "b" | "segunda";
 }
 
+const GROUPS = [
+  ["primera", "Primera División"],
+  ["b", "Primera B"],
+  ["segunda", "Segunda División"],
+] as const;
+
 export function ClubOptions({ clubs }: { clubs: ClubOption[] }) {
-  const b = clubs.filter((c) => c.division === "b");
-  if (b.length === 0) {
+  const groups = GROUPS.map(([div, label]) => [label, clubs.filter((c) => (c.division ?? "primera") === div)] as const).filter(([, l]) => l.length > 0);
+  if (groups.length <= 1) {
     return (
       <>
         {clubs.map((c) => (
@@ -18,23 +23,17 @@ export function ClubOptions({ clubs }: { clubs: ClubOption[] }) {
       </>
     );
   }
-  const first = clubs.filter((c) => c.division !== "b");
   return (
     <>
-      <optgroup label="Primera División">
-        {first.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </optgroup>
-      <optgroup label="Primera B">
-        {b.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </optgroup>
+      {groups.map(([label, list]) => (
+        <optgroup key={label} label={label}>
+          {list.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </optgroup>
+      ))}
     </>
   );
 }

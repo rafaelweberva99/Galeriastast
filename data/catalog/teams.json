@@ -39,5 +39,15 @@
   {"id": "deportes-limache", "name": "Deportes Limache", "short": "Limache", "city": "Limache", "colors": ["#c8102e", "#111111"], "aliases": ["Limache", "CD Limache", "Club de Deportes Limache"]},
   {"id": "deportes-recoleta", "name": "Deportes Recoleta", "short": "Recoleta", "city": "Santiago", "colors": ["#1c4fa1", "#ffffff"], "aliases": ["Recoleta", "deportes-recoleta"]},
   {"id": "deportes-santa-cruz", "name": "Deportes Santa Cruz", "short": "Santa Cruz", "city": "Santa Cruz", "colors": ["#1c4fa1", "#ffffff"], "aliases": ["Santa Cruz", "Deportes Santa Cruz"]},
-  {"id": "seleccion-chilena", "name": "Selección Chilena", "short": "La Roja", "city": "Santiago", "colors": ["#d52b1e", "#0033a0"], "aliases": ["Chile", "La Roja", "Selección de Chile"]}
+  {"id": "seleccion-chilena", "name": "Selección Chilena", "short": "La Roja", "city": "Santiago", "colors": ["#d52b1e", "#0033a0"], "aliases": ["Chile", "La Roja", "Selección de Chile"]},
+  {"id": "atletico-colina", "name": "Atlético Colina", "short": "A. Colina", "city": "Colina", "colors": ["#e8e600", "#035096"], "aliases": ["Deportes Colina"]},
+  {"id": "brujas-de-salamanca", "name": "Brujas de Salamanca", "short": "Brujas", "city": "Salamanca", "colors": ["#0b6238", "#ffffff"]},
+  {"id": "deportes-colchagua", "name": "Deportes Colchagua", "short": "Colchagua", "city": "San Fernando", "colors": ["#ffffff", "#002d62"], "aliases": ["Colchagua", "Colchagua CD"]},
+  {"id": "concon-national", "name": "Concón National", "short": "Concón", "city": "Concón", "colors": ["#ffd200", "#111111"]},
+  {"id": "deportes-linares", "name": "Deportes Linares", "short": "Linares", "city": "Linares", "colors": ["#e30613", "#ffffff"], "aliases": ["Linares Unido"]},
+  {"id": "deportes-rengo", "name": "Deportes Rengo", "short": "Rengo", "city": "Rengo", "colors": ["#f5c400", "#1b2f8f"]},
+  {"id": "general-velasquez", "name": "General Velásquez", "short": "Gral. Velásquez", "city": "San Vicente de Tagua Tagua", "colors": ["#00612f", "#ffffff"]},
+  {"id": "provincial-ovalle", "name": "Provincial Ovalle", "short": "Ovalle", "city": "Ovalle", "colors": ["#009966", "#ffffff"]},
+  {"id": "real-san-joaquin", "name": "Real San Joaquín", "short": "R. San Joaquín", "city": "Santiago", "colors": ["#0434b1", "#ffffff"], "aliases": ["Real Juventud San Joaquín"]},
+  {"id": "santiago-city", "name": "Santiago City", "short": "S. City", "city": "Santiago", "colors": ["#f9a7d2", "#111111"]}
 ]

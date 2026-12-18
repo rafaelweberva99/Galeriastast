@@ -34,8 +34,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const bigVisible = BIG_THREE.filter(isVisibleClub);
   const featured = bigVisible.length ? bigVisible : [...MVP_CLUBS];
   const current = allClubs.filter((c) => c.current && !featured.includes(c.id));
-  const historic = allClubs.filter((c) => !c.current && c.division !== "b");
+  const historic = allClubs.filter((c) => !c.current && c.division === "primera");
   const bClubs = allClubs.filter((c) => c.division === "b");
+  const sClubs = allClubs.filter((c) => c.division === "segunda");
   const big = (await Promise.all(featured.map((id) => getTeam(db, id))))
     .filter((t) => t !== null)
     .map(clubIdentity);
@@ -198,6 +199,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                   </p>
                   <div className="club-chips">
                     {bClubs.map((t) => {
+                      const c = clubIdentity(t);
+                      return (
+                        <Link
+                          key={t.id}
+                          href={`/registro?club=${t.id}`}
+                          className="club-chip"
+                          style={clubStyle(c) as React.CSSProperties}
+                          title={`Soy hincha de ${t.name}`}
+                        >
+                          <Jersey club={c} size={40} />
+                          <span>
+                            <strong>{t.shortName}</strong>
+                            <small>{c.fansPlural ?? c.alias ?? ""}</small>
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {sClubs.length > 0 && (
+                <>
+                  <p className="display" style={{ margin: "26px 0 10px", fontSize: "1rem", letterSpacing: "0.12em" }}>
+                    Todos los clubes de Segunda División {DIVISION_SEASON}
+                  </p>
+                  <div className="club-chips">
+                    {sClubs.map((t) => {
                       const c = clubIdentity(t);
                       return (
                         <Link

@@ -1,6 +1,6 @@
 import type { Db, Row } from "../db/client.ts";
 import type { Rivalry } from "../domain/types.ts";
-import { B_CLUBS, MVP_CLUBS, divisionOf, type Division } from "../mvp.ts";
+import { B_CLUBS, MVP_CLUBS, SEGUNDA_CLUBS, divisionOf, type Division } from "../mvp.ts";
 import { countedFan } from "./fanCount.ts";
 import { CURRENT_CLUBS } from "../ticketing.ts";
 
@@ -40,11 +40,12 @@ export async function listClubs(db: Db): Promise<(Team & { matches: number; fans
        WHERE t.is_chilean = 1 AND (EXISTS (
          SELECT 1 FROM matches m WHERE m.competition_id = 'primera-division'
            AND (m.home_team_id = t.id OR m.away_team_id = t.id))
-         OR t.id IN (${[...CURRENT_CLUBS, ...MVP_CLUBS, ...B_CLUBS].map(() => "?").join(", ")}))
+         OR t.id IN (${[...CURRENT_CLUBS, ...MVP_CLUBS, ...B_CLUBS, ...SEGUNDA_CLUBS].map(() => "?").join(", ")}))
        ORDER BY t.name`,
     ...CURRENT_CLUBS,
     ...MVP_CLUBS,
     ...B_CLUBS,
+    ...SEGUNDA_CLUBS,
   );
   return rows.map((r) => ({
     ...toTeam(r),
