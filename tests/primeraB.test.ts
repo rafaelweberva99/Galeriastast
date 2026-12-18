@@ -12,7 +12,7 @@ const csvPath = path.resolve("data/matches/primera-b.csv");
 
 describe("Primera B", () => {
   it("los clubes de B están habilitados y no se mezclan con los de Primera", () => {
-    expect(B_CLUBS).toHaveLength(16);
+    expect(B_CLUBS).toHaveLength(17)   // B 2027 (con Trasandino) + Rangers, que se mantiene;
     for (const id of B_CLUBS) {
       expect(isVisibleClub(id)).toBe(true);
       expect(divisionOf(id)).toBe("b");
@@ -30,7 +30,7 @@ describe("Primera B", () => {
     expect(rows.every((r) => r.competition_id === "primera-b")).toBe(true);
   });
 
-  it("al cargar la B, sus 16 clubes aparecen como clubes de división B y los rivales antiguos no", async () => {
+  it("al cargar la B, sus clubes aparecen como clubes de división B y los rivales antiguos no", async () => {
     const db = await openSqlite(":memory:");
     const resolver = await loadCatalog(db);
     const r = await ingestMatchesCsv(db, "primera-b.csv", readFileSync(csvPath, "utf8"), resolver);

@@ -2,7 +2,7 @@
   "enabled": true,
   "criterio": "Los 16 clubes de Primera División 2026 están habilitados, con su historial de Primera desde 1997 completo: todos los partidos con resultado y fecha confirmados.",
   "temporada": 2027,
-  "cambio": "Desde el 14-dic-2026 las divisiones reflejan la temporada 2027: suben Cobreloa y San Luis; bajan Unión La Calera y Universidad de Concepción.",
+  "cambio": "Desde el 14-dic-2026 las divisiones reflejan la temporada 2027: suben Cobreloa y San Luis; bajan Unión La Calera y Universidad de Concepción. En la B se suma Trasandino (campeón de Segunda 2026) y se mantiene Rangers.",
   "clubs": [
     "colo-colo",
     "universidad-de-chile",
@@ -22,7 +22,7 @@
     "san-luis"
   ],
   "pendientes": {},
-  "criterioB": "Los 16 clubes de Primera B 2026 también están habilitados. Su historial de partidos con fecha y resultado parte en la temporada 2014-15 (fase regular); antes de eso la fuente no trae fecha por partido.",
+  "criterioB": "Los clubes de Primera B 2027 están habilitados, más Rangers (descendió a Segunda en 2026, pero se mantiene en el sitio). Su historial de partidos con fecha y resultado parte en la temporada 2014-15 (fase regular); antes de eso la fuente no trae fecha por partido. Trasandino (campeón de Segunda 2026) se suma sin historial previo.",
   "b": [
     "curico-unido",
     "deportes-antofagasta",
@@ -39,6 +39,7 @@
     "union-espanola",
     "union-san-felipe",
     "union-la-calera",
-    "universidad-de-concepcion"
+    "universidad-de-concepcion",
+    "trasandino"
   ]
 }

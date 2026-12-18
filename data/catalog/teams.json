@@ -12,6 +12,7 @@
   {"id": "santiago-wanderers", "name": "Santiago Wanderers", "short": "Wanderers", "city": "Valparaíso", "colors": ["#007a33", "#ffffff"]},
   {"id": "union-la-calera", "name": "Unión La Calera", "short": "La Calera", "city": "La Calera", "colors": ["#d52b1e", "#ffffff"]},
   {"id": "union-san-felipe", "name": "Unión San Felipe", "short": "San Felipe", "city": "San Felipe", "colors": ["#d52b1e", "#ffffff"]},
+  {"id": "trasandino", "name": "Trasandino", "short": "Trasandino", "city": "Los Andes", "colors": ["#11965d", "#ffffff"]},
   {"id": "san-luis", "name": "San Luis de Quillota", "short": "San Luis", "city": "Quillota", "colors": ["#ffd100", "#003da5"], "aliases": ["San Luis"]},
   {"id": "ohiggins", "name": "O'Higgins", "short": "O'Higgins", "city": "Rancagua", "colors": ["#00a3e0", "#ffffff"]},
   {"id": "melipilla", "name": "Deportes Melipilla", "short": "Melipilla", "city": "Melipilla", "colors": ["#c8102e", "#ffffff"], "aliases": ["Melipilla"]},
