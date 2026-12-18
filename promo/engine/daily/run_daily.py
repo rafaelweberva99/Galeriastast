@@ -100,7 +100,7 @@ def main():
         if newB: parts.append(('Y en la B: ' if newA else 'Hoy se suman, en la B: ') + join_es([I[s]['say'] for s in newB]) + '.')
         L1 = ' '.join(parts); titulo = 'hoy se suman'
     else:
-        L1 = ('Hoy crece ' if len(newA + newB) == 1 else 'Hoy crecen ') + join_es([I[s]['say'] for s in newA + newB]) + '.'; titulo = 'hoy crecen' if modo == 'crecen' else 'los que mandan'
+        L1 = ('Hoy crece ' if len(newA + newB) == 1 else 'Hoy crecen ') + join_es([I[s]['say'] for s in newA + newB]) + '.'; titulo = ('hoy crece' if len(newA + newB) == 1 else 'hoy crecen') if modo == 'crecen' else 'los que mandan'
         if modo == 'top': L1 = 'Mandan ' + join_es([I[s]['say'] for s in newA + newB]) + '.'
     top = prim[:3]
     def cap(s): return s[0].upper() + s[1:]
