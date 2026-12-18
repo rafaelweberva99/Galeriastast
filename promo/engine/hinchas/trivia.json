@@ -11,7 +11,8 @@
   "ultimo:universidad-catolica:universidad-de-chile:2026-11-01",
   "ultimo:ohiggins:universidad-de-chile:2026-11-21",
   "ultimo:nublense:universidad-de-chile:2026-10-12",
-  "goleador:everton:2026"
+  "goleador:everton:2026",
+  "ganados:cobresal:2025"
  ],
  "dias": {
   "2026-12-06": {
@@ -236,6 +237,24 @@
     "¿Quién es el",
     "goleador de Everton",
     "en el torneo 2026?"
+   ]
+  },
+  "2026-12-18": {
+   "key": "ganados:cobresal:2025",
+   "q": "¿Cuántos partidos ganó Cobresal en el torneo 2025?",
+   "say": "¿Cuántos partidos ganó Cobresal en el torneo 2025?",
+   "opts": [
+    "17",
+    "14",
+    "19"
+   ],
+   "ok": 1,
+   "answer": "14 partidos",
+   "fuente": "Primera División 2025",
+   "q_lines": [
+    "¿Cuántos partidos",
+    "ganó Cobresal en el",
+    "torneo 2025?"
    ]
   }
  }
