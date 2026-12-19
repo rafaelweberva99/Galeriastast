@@ -12,14 +12,16 @@ const CAP = 45000, USERS = DAY.users;   // USERS: hinchas con perfil público (/
 const withFans = DAY.primera.filter(c => c[1] > 0).length;
 
 const E = buildEstadio(scene, { cap: CAP });
-// ---- formato del día (rota cada día: 0 tribuna por clubes, 1 la cancha, 2 noche) y variación de luz ----
-const FMT = (DAY.fmt ?? 0) % 3, VAR = (DAY.variant ?? 0) % 4, PREV = Math.min(USERS, DAY.prev || 0), DIFF = DAY.diff || 0;
-const SKY = FMT === 2 ? ['#040817', '#101a3f', '#2b2a5e'] : FMT === 1 ? ['#1f63c2', '#6fb0ee', '#e3f0fb'] : [null, ['#ff8a4c', '#ffb36b', '#ffe0b0'], ['#2f6fc4', '#7fb6ea', '#e8f2fb'], ['#6a4fb3', '#e07a8f', '#ffcf99']][VAR];
+// ---- formato del día (rota cada día: 0 tribuna por clubes, 1 la cancha, 2 noche, 3 la ola, 4 recorrido por la galería) y variación de luz ----
+const FMT = (DAY.fmt ?? 0) % 5, VAR = (DAY.variant ?? 0) % 4, PREV = Math.min(USERS, DAY.prev || 0), DIFF = DAY.diff || 0;
+const SKY = FMT === 3 ? ['#ff7a3d', '#ffb066', '#ffe1b3'] : FMT === 4 ? ['#3b2a7a', '#c0628a', '#ffc58f'] : FMT === 2 ? ['#040817', '#101a3f', '#2b2a5e'] : FMT === 1 ? ['#1f63c2', '#6fb0ee', '#e3f0fb'] : [null, ['#ff8a4c', '#ffb36b', '#ffe0b0'], ['#2f6fc4', '#7fb6ea', '#e8f2fb'], ['#6a4fb3', '#e07a8f', '#ffcf99']][VAR];
 if (SKY) { scene.background = canvasTex(8, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, SKY[0]); gr.addColorStop(0.55, SKY[1]); gr.addColorStop(1, SKY[2]); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   scene.fog.color.set(SKY[2]); }
 if (FMT === 0 && VAR === 1) { sun.color.set('#ffd2a1'); sun.intensity = 2.6; hemi.color.set('#ffe2c8'); }
 if (FMT === 0 && VAR === 3) { sun.color.set('#ffc9a8'); sun.intensity = 2.3; hemi.color.set('#f3d6ff'); hemi.intensity = 1.2; }
 if (FMT === 2) { sun.color.set('#e6ecff'); sun.intensity = 1.7; hemi.color.set('#8fa2d6'); hemi.groundColor.set('#2c3a2a'); hemi.intensity = 0.75; }
+if (FMT === 3) { sun.color.set('#ffd2a1'); sun.intensity = 2.6; hemi.color.set('#ffe2c8'); }
+if (FMT === 4) { sun.color.set('#ffc9a8'); sun.intensity = 2.2; hemi.color.set('#f3d6ff'); hemi.intensity = 1.15; }
 const SUN = V(-0.62, 0.62, -0.42);
 const lum = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 const ink = (bg, alt) => alt && Math.abs(lum(alt) - lum(bg)) > 0.35 ? alt : (lum(bg) > 0.6 ? '#111111' : '#ffffff');
@@ -53,7 +55,7 @@ if (FMT !== 1) for (const c of CL) { const sgn = c.div === 'A' ? 1 : -1;
   for (let i = 0; i < E.seatCount; i++) { const r = E.seatRow[i], x = E.seatPos[i * 3], z = E.seatPos[i * 3 + 2];
     if (r >= 2 && r <= 3 + ROWSB && x * sgn > R0 && z >= c.z0 - 0.15 && z <= c.z1 + 0.15) SEATC.set(i, r === 3 + ROWSB || r === 2 ? (c.c2 || c.c1) : c.c1); } }
 const ours = [...SEATC.keys()];
-const BASE_SEAT = FMT === 1 ? null : FMT === 2 ? '#5d6470' : '#a3a9b2';   // el resto del estadio en gris: así resaltan los sectores
+const BASE_SEAT = FMT === 1 ? null : FMT === 2 ? '#5d6470' : FMT === 4 ? '#8d8aa0' : '#a3a9b2';   // el resto del estadio en gris: así resaltan los sectores
 const seatCol = i => SEATC.get(i) || BASE_SEAT;
 
 // carteles de cada club (en el muro frente a su sector, o parados en el pasto en el formato cancha)
@@ -81,9 +83,13 @@ const beams = new THREE.Group(); { const g = new THREE.CylinderGeometry(0.22, 0.
 const STEP = 0.04 * Math.min(1, 50 / N);
 const N0 = Math.floor(N * PREV / Math.max(1, USERS));   // los de ayer ya están desde el primer cuadro; solo aparecen los nuevos
 const appearAt = (r, a) => r < N0 ? -10 : a + (r - N0) * STEP * Math.max(1, N / Math.max(8, N - N0)) * 0.5;
+// la ola (formato 3): una cresta que recorre cada tribuna de punta a punta; los hinchas se paran y levantan los brazos al pasar
+const OLA_V = 15, olaZ = (t, W) => -W / 2 - 6 + ((t * OLA_V) % (W + 14));
+const olaAt = (t, c) => { const W = CL[c.club].div === 'A' ? WA : WB, d = c.home.z - olaZ(t, W); return Math.exp(-d * d / 5); };
+let OLA = false;
 function poseFans(t, appear = 0, kindOverride) {
   fans.forEach((c, i) => { const k = eBack((t - (appear < -1 ? appear + i * STEP : appearAt(ORD[i], appear))) / 0.32); if (k <= 0.001) { hide(c); return; }
-    const p = c.home.clone(); p.y -= (1 - k) * 2.2; place(c, p, c.ry); cheer(c, t, kindOverride || c.kind, 1); });
+    const p = c.home.clone(); p.y -= (1 - k) * 2.2; const w = OLA ? olaAt(t, c) : 0; p.y += w * 1.1; place(c, p, c.ry); cheer(c, t, w > 0.35 ? 'fists' : (kindOverride || c.kind), 1); });
 }
 
 const [C1, C2, C3, C4, C5, DUR] = DAY.C;
@@ -91,11 +97,13 @@ const NEWT = i => DAY.newt[i];   // en sincronía con la voz
 TL.cuts.push({ t: C1, color: '#16a34a' }, { t: C2, color: '#1638b0' }, { t: C3, color: '#00a3e0' }, { t: C4, color: DAY.trivia ? '#a855f7' : '#fcd34d' }); if (DAY.trivia) TL.cuts.push({ t: C5, color: '#fcd34d' }); TL.dur = DUR;
 
 function shot(t) {
-  E.paintSeats(seatCol); beams.visible = false; news.forEach(hide);
+  E.paintSeats(seatCol); beams.visible = false; news.forEach(hide); OLA = FMT === 3 && !(t >= C1 && t < C2) && !(t >= C3 && t < C4);
   const T1 = FMT === 1, ZA = -WA / 2, ZB = WA / 2;   // Primera: de la más grande (izq.) a la más chica (der.)
   if (t < C1) {   // 1) la toma de apertura: se llena el estadio, cada club en lo suyo
     const k = eio(t / C1); poseFans(t, 0.3);
     if (T1) { look(V(lerp(-62, -44, k), lerp(46, 15, k), lerp(-26, -8, k)).add(shake(t, 1)), V(lerp(-12, -18, k), 0, lerp(-6, 0, k)), 50); sunAt(V(-15, 0, 0), SUN, 40); }
+    else if (FMT === 3) { const zw = olaZ(t, WA); look(V(R0 - 8, lerp(3.6, 3.0, k), clamp(zw - 8, ZA - 4, ZB - 6)).add(shake(t, 1)), V(R0 + 6, rowY(5) + 4.2, clamp(zw + 1, ZA + 4, ZB + 4)), 58); sunAt(V(R0 + 4, 3, 0), SUN, 30); }
+    else if (FMT === 4) { const z = lerp(ZA - 2, ZB - 4, k); look(V(R0 - 3.5, lerp(3.6, 3.3, k), z - 3).add(shake(t, 0.6)), V(R0 + 6.5, rowY(5) + 3.4, z + 4), 56); sunAt(V(R0 + 4, 3, z), SUN, 16); }
     else if (FMT === 2) { look(V(lerp(R0 - 30, R0 - 13, k), lerp(15, 6.5, k), lerp(-30, -12, k)).add(shake(t, 1)), V(R0 + 5, rowY(5), lerp(-14, -3, k)), lerp(54, 50, k)); sunAt(V(R0 + 4, 3, 0), SUN, 30); }
     else if (VAR === 0) { look(V(lerp(R0 - 12, R0 - 9, k), lerp(6.5, 5.2, k), lerp(ZA + 2, ZA + 18, k)).add(shake(t, 1.5)), V(R0 + 4.2, rowY(5) + 0.2, lerp(ZA + 8, ZA + 22, k)), 52); sunAt(V(R0 + 4, 3, ZA + 15), SUN, 20); }
     else if (VAR === 1) { look(V(lerp(R0 - 24, R0 - 12, k), lerp(22, 8, k), lerp(-14, -3, k)).add(shake(t, 1)), V(R0 + 4.2, rowY(5), lerp(-6, 0, k)), 54); sunAt(V(R0 + 4, 3, 0), SUN, 30); }
@@ -112,6 +120,8 @@ function shot(t) {
   } else if (t < C3) {   // 3) así van
     const lt = t - C2, k = eio(lt / (C3 - C2)); poseFans(t, -10, 'clap');
     if (T1) look(V(lerp(-48, -40, k), 24, lerp(-30, 30, k)), V(-14, 0, lerp(-12, 12, k)), 50);
+    else if (FMT === 3) look(V(lerp(R0 - 26, R0 - 20, k), lerp(9, 11, k), lerp(ZA - 14, ZB + 10, k)), V(R0 + 5, rowY(5), lerp(ZA + 6, ZB - 6, k)), 50);
+    else if (FMT === 4) look(V(-(R0 - 10), lerp(4, 7, k), lerp(-WB / 2 + 4, WB / 2 - 4, k)), V(-(R0 + 4), rowY(5), lerp(-WB / 2 + 10, WB / 2 - 10, k)), 52);
     else look(V(R0 - 10, lerp(4, 7, k), lerp(ZA + 4, ZB - 4, k)), V(R0 + 4, rowY(5), lerp(ZA + 10, ZB - 10, k)), 52);
     sunAt(V(GROUP.x, 3, 0), SUN, 30);
   } else if (t < C4) {   // 4) dron cenital: el estadio a oscuras y los sectores de cada club encendidos
@@ -123,6 +133,8 @@ function shot(t) {
   } else {   // 5) de vuelta con ellos: saludan a cámara
     const lt = t - (t >= C5 ? C5 : C4), k = eio(lt / 4.5); poseFans(t, -10, lt > 0.4 ? 'wave' : 'jump');
     if (T1) look(V(-37, lerp(3.2, 5.5, k), lerp(-14, 8, k)).add(shake(t, 1.2)), V(-24, 1.4, lerp(-10, 6, k)), 50);
+    else if (FMT === 3) { const zw = olaZ(t, WA); look(V(R0 - 8, lerp(3.4, 4.2, k), clamp(zw - 8, ZA - 2, ZB - 4)).add(shake(t, 1)), V(R0 + 6, rowY(5) + 4.2, clamp(zw + 1, ZA + 4, ZB + 2)), 56); }
+    else if (FMT === 4) { const z = lerp(-WB / 2 + 2, WB / 2 - 6, k); look(V(-(R0 - 3.5), 3.4, z - 2.5).add(shake(t, 0.6)), V(-(R0 + 6.5), rowY(5) + 3.0, z + 4), 56); }
     else if (FMT === 2) look(V(lerp(R0 - 16, R0 - 9, k), lerp(9, 5, k), lerp(ZA * 0.6, ZA * 0.2, k)).add(shake(t, 1.2)), V(R0 + 4, rowY(5) + 0.4, lerp(ZA * 0.5, 0, k)), 52);
     else { const a = lerp(-0.45, 0.3, k), r = lerp(14, 18, k); look(V(GROUP.x - Math.cos(a) * r, lerp(4.5, 6.5, k), ZA + 12 + Math.sin(a) * r).add(shake(t, 1.2)), V(GROUP.x, rowY(5) + 0.4, ZA + 12), 50); }
     sunAt(V(GROUP.x, 3, 0), SUN, 30);
@@ -134,6 +146,8 @@ const dark = (lt, a = 0.72) => { ctx.save(); ctx.globalAlpha = a * clamp(lt / 0.
 function overlay(t) {
   if (t < C1) { const cnt = String(Math.round(lerp(PREV, USERS, eOut(clamp((t - 0.3) / 1.6))))), pop = 1 + 0.12 * Math.max(0, 1 - Math.abs(t - 1.95) / 0.25);
     if (FMT === 1) { text('¿qué hinchada', 540, 200, 84, { stroke: 17 }); text('es más grande?', 540, 300, 84, { stroke: 17, color: '#fcd34d' }); text(cnt, 540, 470, 230, { color: '#fff', stroke: 24, scale: pop }); text('hinchas bajan a la cancha', 540, 615, 54, { stroke: 12 }); pill(DAY.tag, 540, 720, 40, '#fcd34d', INK, 1); }
+    else if (FMT === 3) { pill('¡LA OLA!', 540, 200, 50, '#f97316', '#fff', 1); text(cnt, 540, 365, 240, { color: '#fff', stroke: 24, scale: pop }); text('hinchas hacen la ola', 540, 520, 66, { stroke: 14 }); text('en la galería', 540, 605, 66, { stroke: 14, color: '#fcd34d' }); pill(DAY.tag, 540, 705, 40, '#fcd34d', INK, 1); }
+    else if (FMT === 4) { text('recorrido por', 540, 200, 78, { stroke: 16 }); text('la galería', 540, 295, 96, { stroke: 18, color: '#fcd34d' }); text(cnt, 540, 465, 220, { color: '#fff', stroke: 24, scale: pop }); text('hinchas, sector por sector', 540, 610, 54, { stroke: 12 }); pill(DAY.tag, 540, 705, 40, '#ffffff', INK, 1); }
     else if (FMT === 2) { pill('NOCHE DE ESTADIO', 540, 200, 46, '#a855f7', '#fff', 1); text(cnt, 540, 360, 240, { color: '#fcd34d', stroke: 24, scale: pop }); text('hinchas, cada club', 540, 515, 66, { stroke: 14 }); text('en su sector', 540, 600, 66, { stroke: 14, color: '#fcd34d' }); pill(DAY.tag, 540, 705, 40, '#ffffff', INK, 1); }
     else if (VAR === 0) { pill(DAY.tag, 540, 200, 46, '#fcd34d', INK, 1); text(cnt, 540, 340, 230, { color: '#fcd34d', stroke: 24, scale: pop }); text('hinchas en el estadio de', 540, 500, 60, { stroke: 13 }); text('GALUCHASTATS', 540, 600, 104, { stroke: 19, color: '#fcd34d' }); }
     else if (VAR === 1) { pill('ESTADIO GALUCHASTATS', 540, 200, 46, '#ffffff', INK, 1); text(cnt, 540, 350, 240, { color: '#ffffff', stroke: 24, scale: pop }); text('hinchas y contando', 540, 505, 70, { stroke: 14, color: '#fcd34d' }); pill(DAY.tag, 540, 615, 40, '#fcd34d', INK, 1); }

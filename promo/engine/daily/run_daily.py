@@ -92,8 +92,9 @@ def main():
     diff = users - pusers if pusers is not None else None
 
     # ---------------- textos de voz ----------------
-    FMT = nday % 3   # 0 tribuna por clubes, 1 la cancha, 2 noche de estadio (rota cada día)
-    L0 = [f'Somos {users} en el estadio, cada hinchada en su sector.', f'¿Qué hinchada es más grande? Bajamos a los {users} a la cancha.', f'Noche de estadio. {users} hinchas, cada club en su sector.'][FMT] + (f' {diff} más que ayer.' if diff and diff > 0 else '')
+    FMT = nday % 5   # 0 tribuna por clubes, 1 la cancha, 2 noche de estadio, 3 la ola, 4 recorrido por la galería (rota cada día)
+    L0 = [f'Somos {users} en el estadio, cada hinchada en su sector.', f'¿Qué hinchada es más grande? Bajamos a los {users} a la cancha.', f'Noche de estadio. {users} hinchas, cada club en su sector.',
+          f'¡La ola! {users} hinchas la hacen en la galería.', f'Recorrido por la galería: {users} hinchas, sector por sector.'][FMT] + (f' {diff} más que ayer.' if diff and diff > 0 else '')
     if modo == 'suman':
         parts = []
         if newA: parts.append('Hoy se suman ' + join_es([I[s]['say'] for s in newA]) + '.')
