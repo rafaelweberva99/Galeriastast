@@ -12,7 +12,8 @@
   "ultimo:ohiggins:universidad-de-chile:2026-11-21",
   "ultimo:nublense:universidad-de-chile:2026-10-12",
   "goleador:everton:2026",
-  "ganados:cobresal:2025"
+  "ganados:cobresal:2025",
+  "ultimo:cobreloa:universidad-catolica:2024-11-02"
  ],
  "dias": {
   "2026-12-06": {
@@ -255,6 +256,25 @@
     "¿Cuántos partidos",
     "ganó Cobresal en el",
     "torneo 2025?"
+   ]
+  },
+  "2026-12-19": {
+   "key": "ultimo:cobreloa:universidad-catolica:2024-11-02",
+   "q": "¿Cómo terminó el último partido entre U. Católica y Cobreloa?",
+   "say": "¿Cómo terminó el último partido entre la Católica y Cobreloa?",
+   "opts": [
+    "Cobreloa 2-2 U. Católica",
+    "Cobreloa 2-3 U. Católica",
+    "Cobreloa 3-3 U. Católica"
+   ],
+   "ok": 0,
+   "answer": "Cobreloa 2-2 U. Católica",
+   "fuente": "2024-11-02 · 2024",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. Católica y",
+    "Cobreloa?"
    ]
   }
  }
