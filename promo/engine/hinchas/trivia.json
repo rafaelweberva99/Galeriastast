@@ -13,7 +13,8 @@
   "ultimo:nublense:universidad-de-chile:2026-10-12",
   "goleador:everton:2026",
   "ganados:cobresal:2025",
-  "ultimo:cobreloa:universidad-catolica:2024-11-02"
+  "ultimo:cobreloa:universidad-catolica:2024-11-02",
+  "ultimo:coquimbo-unido:universidad-de-chile:2026-12-10"
  ],
  "dias": {
   "2026-12-06": {
@@ -275,6 +276,25 @@
     "último partido entre",
     "U. Católica y",
     "Cobreloa?"
+   ]
+  },
+  "2026-12-21": {
+   "key": "ultimo:coquimbo-unido:universidad-de-chile:2026-12-10",
+   "q": "¿Cómo terminó el último partido entre U. de Chile y Coquimbo?",
+   "say": "¿Cómo terminó el último partido entre la U y Coquimbo?",
+   "opts": [
+    "U. de Chile 3-0 Coquimbo",
+    "U. de Chile 3-1 Coquimbo",
+    "U. de Chile 4-1 Coquimbo"
+   ],
+   "ok": 0,
+   "answer": "U. de Chile 3-0 Coquimbo",
+   "fuente": "2026-12-10 · Copa Chile 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. de Chile y",
+    "Coquimbo?"
    ]
   }
  }
