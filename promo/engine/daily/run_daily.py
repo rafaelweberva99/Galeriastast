@@ -54,7 +54,7 @@ def tts(text, path):
 import soundfile as sf
 from kokoro_onnx import Kokoro
 k=Kokoro('/tmp/kk/kokoro-v1.0.onnx','/tmp/kk/voices-v1.0.bin')
-a,sr=k.create({text.replace("GaluchaStats", "Galúcha Estats")!r}, voice='em_alex', speed=1.0, lang='es')
+a,sr=k.create({text.replace("galuchastats.com", "Galúcha Estats punto com").replace("GaluchaStats", "Galúcha Estats")!r}, voice='em_alex', speed=1.0, lang='es')
 sf.write({path!r}, a, sr)'''], check=True)
     import soundfile as sf
     return sf.info(path).duration
