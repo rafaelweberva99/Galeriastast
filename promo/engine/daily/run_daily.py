@@ -128,7 +128,7 @@ def main():
     L3 = f'{users}, de 45.000. Faltan {45000 - users:,} para llenarlo.'.replace(',', '.') if not faltan else f'{users}, de 45.000. {withFans} de 16 clubes.' + (' ' + falta_say if falta_say else '')
     clubes_txt = '' if not faltan else f"Ya son {withFans} de 16 clubes de Primera." + (f" {falta_say}" if falta_say else '')
     clubes_x = '' if not faltan else f"{withFans} de 16 clubes de Primera ya tienen hinchas." + (f" {falta_say}" if falta_say else '')
-    L4 = 'Súmate para llenarlo. galuchastats.com'
+    L4 = 'Súmate para llenarlo. Entra a galuchastats.com'
     # ---------------- trivia ----------------
     TST = f'{HIN}/trivia.json'
     tname = lambda slug, say=False: (I[slug]['say'] if say else I[slug]['short']) if slug in I else slug
