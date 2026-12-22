@@ -14,7 +14,8 @@
   "goleador:everton:2026",
   "ganados:cobresal:2025",
   "ultimo:cobreloa:universidad-catolica:2024-11-02",
-  "ultimo:coquimbo-unido:universidad-de-chile:2026-12-10"
+  "ultimo:coquimbo-unido:universidad-de-chile:2026-12-10",
+  "ultimo:everton:universidad-de-chile:2026-10-26"
  ],
  "dias": {
   "2026-12-06": {
@@ -295,6 +296,25 @@
     "último partido entre",
     "U. de Chile y",
     "Coquimbo?"
+   ]
+  },
+  "2026-12-22": {
+   "key": "ultimo:everton:universidad-de-chile:2026-10-26",
+   "q": "¿Cómo terminó el último partido entre U. de Chile y Everton?",
+   "say": "¿Cómo terminó el último partido entre la U y Everton?",
+   "opts": [
+    "U. de Chile 4-2 Everton",
+    "U. de Chile 4-1 Everton",
+    "U. de Chile 5-1 Everton"
+   ],
+   "ok": 1,
+   "answer": "U. de Chile 4-1 Everton",
+   "fuente": "2026-10-26 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. de Chile y",
+    "Everton?"
    ]
   }
  }
