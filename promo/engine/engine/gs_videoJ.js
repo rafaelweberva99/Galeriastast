@@ -167,7 +167,7 @@ function shot(t) {
     else { const a = lerp(-0.45, 0.3, k), r = lerp(14, 18, k); look(V(GROUP.x - Math.cos(a) * r, lerp(4.5, 6.5, k), ZA + 12 + Math.sin(a) * r).add(shake(t, 1.2)), V(GROUP.x, rowY(5) + 0.4, ZA + 12), 50); }
     sunAt(V(GROUP.x, 3, 0), SUN, 30);
   }
-  updateTags(fans, t, !(t >= C1 && t < C4)); updateTags(news, t); TAG_T = t;
+  updateTags(fans, t, !(t >= C1 && t < (DAY.trivia ? C5 : C4))); updateTags(news, t); TAG_T = t;
   return { glow: t >= C3 && t < C4 ? 1 : 0 };
 }
 

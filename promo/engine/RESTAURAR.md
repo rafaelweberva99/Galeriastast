@@ -4,7 +4,7 @@ S=<scratchpad>
 2. cp -r promo/engine/engine $S/v3d/engine && (cd $S/v3d/engine && npm ci)
 3. cp -r promo/engine/daily promo/engine/subs promo/engine/hinchas $S/v3d/ ; cp promo/engine/final.sh promo/engine/mixsub.sh $S/v3d/
 4. cp promo/engine/ani/sfx.py $S/ani/ ; cp promo/engine/ani/music.wav $S/vid/work/
-5. pip install kokoro-onnx soundfile ; mkdir -p /tmp/kk ; descargar kokoro-v1.0.onnx y voices-v1.0.bin de
+5. pip install kokoro-onnx soundfile scipy ; mkdir -p /tmp/kk ; descargar kokoro-v1.0.onnx y voices-v1.0.bin de
    https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/
 6. python3 $S/v3d/daily/run_daily.py YYYY-MM-DD
 (OJO: engine/post.js es parte del motor; si falta, el render se cuelga esperando la página.)
