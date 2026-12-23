@@ -15,7 +15,8 @@
   "ganados:cobresal:2025",
   "ultimo:cobreloa:universidad-catolica:2024-11-02",
   "ultimo:coquimbo-unido:universidad-de-chile:2026-12-10",
-  "ultimo:everton:universidad-de-chile:2026-10-26"
+  "ultimo:everton:universidad-de-chile:2026-10-26",
+  "goleador:universidad-catolica:2026"
  ],
  "dias": {
   "2026-12-06": {
@@ -315,6 +316,25 @@
     "último partido entre",
     "U. de Chile y",
     "Everton?"
+   ]
+  },
+  "2026-12-23": {
+   "key": "goleador:universidad-catolica:2026",
+   "q": "¿Quién es el goleador de U. Católica en el torneo 2026?",
+   "say": "¿Quién es el goleador de la Católica en el torneo 2026?",
+   "opts": [
+    "Justo Giani",
+    "Clemente Montes",
+    "Fernando Zampedri"
+   ],
+   "ok": 2,
+   "answer": "Fernando Zampedri (30 goles)",
+   "fuente": "Primera División 2026, partidos jugados",
+   "q_lines": [
+    "¿Quién es el",
+    "goleador de U.",
+    "Católica en el",
+    "torneo 2026?"
    ]
   }
  }
