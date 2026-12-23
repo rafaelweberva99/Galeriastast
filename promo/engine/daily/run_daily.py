@@ -38,7 +38,7 @@ def parse_users(s):
     return int(m.group(1))
 
 
-def club_tags(slugs):
+def club_tags(slugs, seed=0):
     """@usuarios públicos de cada club (de /rankings/<club>, en el orden del ranking). Se saltan los de hinchas/no_nombres.txt."""
     skip = set()
     try: skip = {l.strip().lstrip('@').lower() for l in open(f'{HIN}/no_nombres.txt') if l.strip()}
@@ -51,6 +51,7 @@ def club_tags(slugs):
         for u in re.findall(r'href="/hincha/([^"]+)"', html):
             u = H.unescape(u)
             if u.lower() not in skip and u not in us: us.append(u)
+        import random; random.Random(f'{seed}-{slug}').shuffle(us)   # cada día otros nombres quedan adelante
         out[slug] = us
     return out
 
@@ -177,7 +178,7 @@ def main():
         pos = L1.find(I[s]['say']); newt.append(round(C1 + 0.2 + durs[1] * max(0, pos) / len(L1) - 0.1, 2))
     for i in range(1, len(newt)): newt[i] = max(newt[i], newt[i - 1] + 0.45)
 
-    TAGS = club_tags([r[0] for r in prim if r[3] > 0] + [r[0] for r in primB])
+    TAGS = club_tags([r[0] for r in prim if r[3] > 0] + [r[0] for r in primB], nday)
     tag = f'DÍA {nday} · {D.day} {MESES[D.month - 1]}'
     def js(s): return json.dumps(s, ensure_ascii=False)
     lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
