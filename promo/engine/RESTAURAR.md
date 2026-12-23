@@ -7,4 +7,7 @@ S=<scratchpad>
 5. pip install kokoro-onnx soundfile ; mkdir -p /tmp/kk ; descargar kokoro-v1.0.onnx y voices-v1.0.bin de
    https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/
 6. python3 $S/v3d/daily/run_daily.py YYYY-MM-DD
+(OJO: engine/post.js es parte del motor; si falta, el render se cuelga esperando la página.)
+7. Si cambió la ruta del scratchpad: grep -rl <ruta_vieja> $S/v3d $S/ani | xargs sed -i 's#<ruta_vieja>#'$S'#g'
+8. Para publicar: git clone --filter=blob:none --single-branch --branch promo-videos <origin> $S/pv
 (las rutas absolutas del scratchpad están en final.sh, mixsub.sh y sfx.py: ajustarlas si cambia el scratchpad)

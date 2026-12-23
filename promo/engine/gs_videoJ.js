@@ -2,6 +2,7 @@
 // Los datos de cada día salen de dayJ.js, que escribe daily/run_daily.py.
 import * as THREE from 'three';
 import { roundRect } from './gs_common.js';
+import { camera } from './gs_common.js';
 import { V, vl, clamp, eio, eOut, eBack, lerp, fmt, seeded, scene, look, shake, sunAt, makeFan, KITS, face, place, cheer, hide, TL, text, pill, ctx, S, INK, makeFrame, canvasTex } from './gs_common.js';
 import { buildEstadio, R0, rowY } from './gs_estadio.js';
 import { hemi, sun } from './gs_common.js';
@@ -46,6 +47,28 @@ CL.forEach((c, ci) => { for (let j = 0; j < c.k; j++) { const f = makeFan(c.kit,
     const sp = E.spot(row, z); if (c.div === 'B') { sp.p.x = -sp.p.x; sp.ry = Math.PI / 2; } f.home = sp.p; f.ry = sp.ry; }
   f.mood = ['shout', 'laugh', 'grin', 'shout', 'laugh'][fi % 5]; f.kind = ['jump', 'wave', 'fists', 'jump', 'wave'][fi % 5]; face(f, f.mood); fans.push(f); } });
 const N = fans.length;
+// nametags (estilo videojuego): algunos @usuarios reales de GaluchaStats flotan sobre un hincha de su club, solo en las tomas de la galería
+const lightC = h => ['#f4f4f4', '#f2f2ee', '#f6f6f6', '#ffffff'].includes(h);
+const TAGS = []; { const used = new Set(), first = {}; fans.forEach((f, j) => { if (first[f.club] === undefined) first[f.club] = j; });
+  (DAY.names || []).forEach(([club, u], i) => { const ci = CL.findIndex(c => c.n === club); if (ci < 0) return;
+    const all = fans.map((_, j) => j).filter(j => fans[j].club === ci && !used.has(j)); if (!all.length) return;
+    const front = all.filter(j => (j - first[ci]) % ROWSB < 3), cand = front.length ? front : all;   // de preferencia en las filas de adelante
+    const j = cand[(i * 5 + 2) % cand.length]; used.add(j); const cc = CL[ci]; TAGS.push({ f: fans[j], u, d: (i % 6) * 0.45 + Math.floor(i / 6) * 0.2, col: lightC(cc.c1) ? (cc.c2 || INK) : cc.c1 }); }); }
+const _hv = new THREE.Vector3();
+function drawTags(list, t, t0, yMin, yMax, maxD = 32, sp = 1) {
+  const boxes = [];
+  list.forEach(g => { const c = g.f, d = t - t0 - g.d * sp; if (d < 0 || !c.root.visible) return;
+    c.faceMesh.getWorldPosition(_hv); _hv.y += 0.62; const dist = _hv.distanceTo(camera.position); _hv.project(camera); if (_hv.z > 1 || Math.abs(_hv.x) > 0.9) return;
+    let x = (_hv.x + 1) / 2 * 1080; const y = (1 - _hv.y) / 2 * 1920, sz = clamp(380 / dist, 30, 44); if (y < yMin || y > yMax || dist > maxD) return;
+    const k = eBack(d / 0.3), a = clamp(d / 0.2), yy = y - sz * 0.9 + Math.sin(t * 2.2 + g.d * 3) * 4;
+    ctx.save(); ctx.font = `700 ${sz}px Poppins`; const hw = (ctx.measureText(g.u).width + 70) / 2; ctx.restore(); const xt = x; x = clamp(x, hw + 16, 1080 - hw - 16);
+    const bx = [x - hw - 6, yy - sz - 6, x + hw + 6, yy + sz * 1.5]; if (boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) return; boxes.push(bx);
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(clamp(xt, x - hw + sz, x + hw - sz) * S, (yy + sz) * S); ctx.scale(k, k);
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-sz * 0.38 * S, -sz * 0.15 * S); ctx.lineTo(sz * 0.38 * S, -sz * 0.15 * S); ctx.lineTo(0, sz * 0.42 * S); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = a; pill(g.u, x, yy, sz, '#ffffff', INK, k); ctx.restore();
+    ctx.save(); ctx.globalAlpha = a; ctx.font = `700 ${sz * S}px Poppins`; const w = ctx.measureText(g.u).width + 70 * S; ctx.translate(x * S, yy * S); ctx.scale(k, k);
+    ctx.fillStyle = g.col; ctx.beginPath(); ctx.arc(-w / 2 + sz * 0.95 * S, 0, sz * 0.32 * S, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+}
 // orden de aparición al azar (los de ayer ya están; aparecen los nuevos)
 const ORD = new Array(N); { const rg = seeded(33), p = [...Array(N).keys()]; for (let r = 0; r < N; r++) ORD[p.splice(Math.floor(rg() * p.length), 1)[0]] = r; }
 
@@ -76,6 +99,8 @@ const NX = FMT === 1 ? -31.2 : R0 - 1.3;   // dónde caen los nuevos (frente a l
 const GROUP = FMT === 1 ? V(-18, 1.2, 0) : V(E.spot(5, 0).p.x, rowY(5) + 1, 0);
 // los nuevos: bajan a la pista frente a la tribuna
 const news = DAY.nuevos.map((n, i) => { const c = makeFan(n[3], 60 + i); face(c, 'laugh'); return c; });
+const NTAGS = []; { const pool = [...(DAY.names || [])]; DAY.nuevos.forEach((n, i) => { const k = pool.findIndex(x => x[0] === n[5]); if (k < 0) return;
+  NTAGS.push({ f: news[i], u: pool[k][1], d: DAY.newt[i] + 0.55 - DAY.C[0], col: lightC(n[1]) ? n[2] : n[1] }); pool.splice(k, 1); }); }
 
 const beams = new THREE.Group(); { const g = new THREE.CylinderGeometry(0.22, 0.22, 1, 8, 1, true); g.translate(0, 0.5, 0);
   fans.forEach(f => { const c = CL[f.club]; const b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c.c1 === '#f4f4f4' || lum(c.c1) > 0.85 ? '#ffd84a' : c.c1, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); b.position.copy(f.home); beams.add(b); }); } scene.add(beams);
@@ -144,6 +169,9 @@ function shot(t) {
 
 const dark = (lt, a = 0.72) => { ctx.save(); ctx.globalAlpha = a * clamp(lt / 0.25); ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, 1080 * S, 1920 * S); ctx.restore(); };
 function overlay(t) {
+  if (t < C1) drawTags(TAGS, t, 2.4, FMT ? 1000 : 1060, 1800);
+  else if (t < C2) drawTags(NTAGS, t, C1, 700, 1800, 60);
+  else if (t >= (DAY.trivia ? C5 : C4)) drawTags(TAGS, t, (DAY.trivia ? C5 : C4) + 0.4, 790, 1450, 32, 0.45);
   if (t < C1) { const cnt = String(Math.round(lerp(PREV, USERS, eOut(clamp((t - 0.3) / 1.6))))), pop = 1 + 0.12 * Math.max(0, 1 - Math.abs(t - 1.95) / 0.25);
     if (FMT === 1) { text('¿qué hinchada', 540, 200, 84, { stroke: 17 }); text('es más grande?', 540, 300, 84, { stroke: 17, color: '#fcd34d' }); text(cnt, 540, 470, 230, { color: '#fff', stroke: 24, scale: pop }); text('hinchas bajan a la cancha', 540, 615, 54, { stroke: 12 }); pill(DAY.tag, 540, 720, 40, '#fcd34d', INK, 1); }
     else if (FMT === 3) { pill('¡LA OLA!', 540, 200, 50, '#f97316', '#fff', 1); text(cnt, 540, 365, 240, { color: '#fff', stroke: 24, scale: pop }); text('hinchas hacen la ola', 540, 520, 66, { stroke: 14 }); text('en la galería', 540, 605, 66, { stroke: 14, color: '#fcd34d' }); pill(DAY.tag, 540, 705, 40, '#fcd34d', INK, 1); }
