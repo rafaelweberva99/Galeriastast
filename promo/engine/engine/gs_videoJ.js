@@ -30,7 +30,7 @@ const ink = (bg, alt) => alt && Math.abs(lum(alt) - lum(bg)) > 0.35 ? alt : (lum
 // ---- los clubes: cada uno con su sector (Primera en la Tribuna Andes, Primera B al frente) o su fila en la cancha ----
 const CL = [...DAY.primera.filter(c => c[1] > 0).map(c => ({ n: c[0], v: c[1], c1: c[2], c2: c[3], kit: c[4], div: 'A' })), ...DAY.primeraB.map(c => ({ n: c[0], v: c[1], kit: c[2], c1: c[3], c2: c[4], div: 'B' }))];
 const TOT = CL.reduce((s, c) => s + c.v, 0), NMAX = Math.min(USERS, 170);
-CL.forEach(c => { c.k = Math.max(1, Math.round(c.v * NMAX / TOT)); });
+CL.forEach(c => { c.k = c.v; });   // un mono por hincha (cada uno con su @)
 const ROWSB = 6, CW = 1.15, GAP = 0.9;
 function layout(div) { const L = CL.filter(c => c.div === div); L.forEach(c => { c.cols = Math.max(2, Math.ceil(c.k / ROWSB)); c.w = c.cols * CW; });
   const W = L.reduce((s, c) => s + c.w, 0) + GAP * (L.length - 1); let z = -W / 2; L.forEach(c => { c.z0 = z; c.z1 = z + c.w; c.zc = z + c.w / 2; z += c.w + GAP; }); return W; }
@@ -47,27 +47,32 @@ CL.forEach((c, ci) => { for (let j = 0; j < c.k; j++) { const f = makeFan(c.kit,
     const sp = E.spot(row, z); if (c.div === 'B') { sp.p.x = -sp.p.x; sp.ry = Math.PI / 2; } f.home = sp.p; f.ry = sp.ry; }
   f.mood = ['shout', 'laugh', 'grin', 'shout', 'laugh'][fi % 5]; f.kind = ['jump', 'wave', 'fists', 'jump', 'wave'][fi % 5]; face(f, f.mood); fans.push(f); } });
 const N = fans.length;
-// nametags (estilo videojuego): algunos @usuarios reales de GaluchaStats flotan sobre un hincha de su club, solo en las tomas de la galería
-const lightC = h => ['#f4f4f4', '#f2f2ee', '#f6f6f6', '#ffffff'].includes(h);
-const TAGS = []; { const used = new Set(), first = {}; fans.forEach((f, j) => { if (first[f.club] === undefined) first[f.club] = j; });
-  (DAY.names || []).forEach(([club, u], i) => { const ci = CL.findIndex(c => c.n === club); if (ci < 0) return;
-    const all = fans.map((_, j) => j).filter(j => fans[j].club === ci && !used.has(j)); if (!all.length) return;
-    const front = all.filter(j => (j - first[ci]) % ROWSB < 3), cand = front.length ? front : all;   // de preferencia en las filas de adelante
-    const j = cand[(i * 5 + 2) % cand.length]; used.add(j); const cc = CL[ci]; TAGS.push({ f: fans[j], u, d: (i % 6) * 0.45 + Math.floor(i / 6) * 0.2, col: lightC(cc.c1) ? (cc.c2 || INK) : cc.c1 }); }); }
-const _hv = new THREE.Vector3();
-function drawTags(list, t, t0, yMin, yMax, maxD = 32, sp = 1) {
-  const boxes = [];
-  list.forEach(g => { const c = g.f, d = t - t0 - g.d * sp; if (d < 0 || !c.root.visible) return;
-    c.faceMesh.getWorldPosition(_hv); _hv.y += 0.62; const dist = _hv.distanceTo(camera.position); _hv.project(camera); if (_hv.z > 1 || Math.abs(_hv.x) > 0.9) return;
-    let x = (_hv.x + 1) / 2 * 1080; const y = (1 - _hv.y) / 2 * 1920, sz = clamp(380 / dist, 30, 44); if (y < yMin || y > yMax || dist > maxD) return;
-    const k = eBack(d / 0.3), a = clamp(d / 0.2), yy = y - sz * 0.9 + Math.sin(t * 2.2 + g.d * 3) * 4;
-    ctx.save(); ctx.font = `700 ${sz}px Poppins`; const hw = (ctx.measureText(g.u).width + 70) / 2; ctx.restore(); const xt = x; x = clamp(x, hw + 16, 1080 - hw - 16);
-    const bx = [x - hw - 6, yy - sz - 6, x + hw + 6, yy + sz * 1.5]; if (boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) return; boxes.push(bx);
-    ctx.save(); ctx.globalAlpha = a; ctx.translate(clamp(xt, x - hw + sz, x + hw - sz) * S, (yy + sz) * S); ctx.scale(k, k);
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-sz * 0.38 * S, -sz * 0.15 * S); ctx.lineTo(sz * 0.38 * S, -sz * 0.15 * S); ctx.lineTo(0, sz * 0.42 * S); ctx.closePath(); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.globalAlpha = a; pill(g.u, x, yy, sz, '#ffffff', INK, k); ctx.restore();
-    ctx.save(); ctx.globalAlpha = a; ctx.font = `700 ${sz * S}px Poppins`; const w = ctx.measureText(g.u).width + 70 * S; ctx.translate(x * S, yy * S); ctx.scale(k, k);
-    ctx.fillStyle = g.col; ctx.beginPath(); ctx.arc(-w / 2 + sz * 0.95 * S, 0, sz * 0.32 * S, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+// cada hincha con su @ (los nombres públicos de /rankings/<club>, en orden); tarjeta 3D sobre la cabeza, legible solo cuando la cámara está cerca
+const lightC = h => ['#f4f4f4', '#f2f2ee', '#f6f6f6', '#ffffff'].includes(h.toLowerCase());
+function tagSprite(name, dot) { const fs = 64, pad = 30, cv0 = document.createElement('canvas').getContext('2d'); cv0.font = `700 ${fs}px Poppins`;
+  const tw = cv0.measureText(name).width, W = Math.ceil(tw + pad * 2 + 52), H = 104;
+  const tex = canvasTex(W, H, (g, w, h) => { g.fillStyle = '#ffffff'; roundRect(g, 5, 5, w - 10, h - 10, (h - 10) / 2); g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+    g.fillStyle = dot; g.beginPath(); g.arc(pad + 16, h / 2, 15, 0, Math.PI * 2); g.fill(); g.lineWidth = 3; g.stroke();
+    g.fillStyle = INK; g.font = `700 ${fs}px Poppins`; g.textBaseline = 'middle'; g.fillText(name, pad + 44, h / 2 + 3); });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false })); const hh = 0.34; sp.scale.set(hh * W / H, hh, 1); sp.center.set(0.5, 0); sp.renderOrder = 5; sp.visible = false; scene.add(sp); return sp; }
+const dotOf = (c1, c2) => lightC(c1) ? (c2 && !lightC(c2) ? c2 : INK) : c1;
+{ const byClub = {}; fans.forEach((f, j) => (byClub[f.club] = byClub[f.club] || []).push(j));   // los nombres primero en las filas de adelante (las que más se ven)
+  Object.entries(byClub).forEach(([ci, js]) => { const cc = CL[ci], L = (DAY.tags || {})[cc.n] || [], j0 = js[0];
+    js.sort((a, b) => ((a - j0) % ROWSB) - ((b - j0) % ROWSB) || a - b).forEach((j, k) => { if (L[k]) fans[j].tag = tagSprite('@' + L[k], dotOf(cc.c1, cc.c2)); }); }); }
+const _hv = new THREE.Vector3(), _pv = new THREE.Vector3(); let TAG_T = -1; const TOPY = 1050;
+// muestra las tarjetas de los más cercanos a cámara sin que se monten (las tapadas se desvanecen); estado suave entre cuadros seguidos
+function updateTags(list, t, on = true) {
+  const dt = t - TAG_T, step = dt > 0 && dt < 0.2 ? dt * 7 : 1; const boxes = [], cand = [];
+  camera.updateMatrixWorld(); const ppu = 1920 / (2 * Math.tan(camera.fov * Math.PI / 360));   // pixeles por unidad a distancia 1
+  list.forEach(c => { if (!c.tag) return; let want = 0;
+    if (on && c.root.visible) { c.faceMesh.getWorldPosition(_hv); _hv.y += 0.3; c.tag.position.copy(_hv); const d = _hv.distanceTo(camera.position);
+      _pv.copy(_hv).project(camera); const hpx = c.tag.scale.y * ppu / d;
+      if (_pv.z < 1 && !(t < C1 && (1 - _pv.y) / 2 * 1920 < TOPY) && Math.abs(_pv.x) < 1.1 && Math.abs(_pv.y) < 1.1 && hpx > 34) cand.push({ c, d, x: (_pv.x + 1) / 2 * 1080, y: (1 - _pv.y) / 2 * 1920, w: c.tag.scale.x * ppu / d, h: hpx }); }
+    c.tagWant = 0; });
+  cand.sort((a, b) => ((b.c.tagA || 0) > 0.5) - ((a.c.tagA || 0) > 0.5) || a.d - b.d);   // los que ya se ven mantienen su lugar (no parpadean)
+  for (const k of cand) { const r = [k.x - k.w / 2 - 4, k.y - k.h - 4, k.x + k.w / 2 + 4, k.y + 2]; if (boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) continue; boxes.push(r); k.c.tagWant = 1; }
+  list.forEach(c => { if (!c.tag) return; c.tagA = step >= 1 ? c.tagWant : clamp((c.tagA || 0) + Math.sign(c.tagWant - (c.tagA || 0)) * Math.min(step, Math.abs(c.tagWant - (c.tagA || 0))));
+    c.tag.material.opacity = c.tagA; c.tag.visible = c.tagA > 0.02 && c.root.visible; });
 }
 // orden de aparición al azar (los de ayer ya están; aparecen los nuevos)
 const ORD = new Array(N); { const rg = seeded(33), p = [...Array(N).keys()]; for (let r = 0; r < N; r++) ORD[p.splice(Math.floor(rg() * p.length), 1)[0]] = r; }
@@ -98,9 +103,7 @@ if (FMT === 1) { const lab = (t, x) => { const m = new THREE.Mesh(new THREE.Plan
 const NX = FMT === 1 ? -31.2 : R0 - 1.3;   // dónde caen los nuevos (frente a la tribuna, o frente a la Primera en la cancha)
 const GROUP = FMT === 1 ? V(-18, 1.2, 0) : V(E.spot(5, 0).p.x, rowY(5) + 1, 0);
 // los nuevos: bajan a la pista frente a la tribuna
-const news = DAY.nuevos.map((n, i) => { const c = makeFan(n[3], 60 + i); face(c, 'laugh'); return c; });
-const NTAGS = []; { const pool = [...(DAY.names || [])]; DAY.nuevos.forEach((n, i) => { const k = pool.findIndex(x => x[0] === n[5]); if (k < 0) return;
-  NTAGS.push({ f: news[i], u: pool[k][1], d: DAY.newt[i] + 0.55 - DAY.C[0], col: lightC(n[1]) ? n[2] : n[1] }); pool.splice(k, 1); }); }
+const news = DAY.nuevos.map((n, i) => { const c = makeFan(n[3], 60 + i); face(c, 'laugh'); const L = (DAY.tags || {})[n[5]] || []; if (L.length) c.tag = tagSprite('@' + L[L.length - 1], dotOf(n[1], n[2])); return c; });
 
 const beams = new THREE.Group(); { const g = new THREE.CylinderGeometry(0.22, 0.22, 1, 8, 1, true); g.translate(0, 0.5, 0);
   fans.forEach(f => { const c = CL[f.club]; const b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c.c1 === '#f4f4f4' || lum(c.c1) > 0.85 ? '#ffd84a' : c.c1, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); b.position.copy(f.home); beams.add(b); }); } scene.add(beams);
@@ -164,14 +167,12 @@ function shot(t) {
     else { const a = lerp(-0.45, 0.3, k), r = lerp(14, 18, k); look(V(GROUP.x - Math.cos(a) * r, lerp(4.5, 6.5, k), ZA + 12 + Math.sin(a) * r).add(shake(t, 1.2)), V(GROUP.x, rowY(5) + 0.4, ZA + 12), 50); }
     sunAt(V(GROUP.x, 3, 0), SUN, 30);
   }
+  updateTags(fans, t, !(t >= C1 && t < C4)); updateTags(news, t); TAG_T = t;
   return { glow: t >= C3 && t < C4 ? 1 : 0 };
 }
 
 const dark = (lt, a = 0.72) => { ctx.save(); ctx.globalAlpha = a * clamp(lt / 0.25); ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, 1080 * S, 1920 * S); ctx.restore(); };
 function overlay(t) {
-  if (t < C1) drawTags(TAGS, t, 2.4, FMT ? 1000 : 1060, 1800);
-  else if (t < C2) drawTags(NTAGS, t, C1, 700, 1800, 60);
-  else if (t >= (DAY.trivia ? C5 : C4)) drawTags(TAGS, t, (DAY.trivia ? C5 : C4) + 0.4, 790, 1450, 32, 0.45);
   if (t < C1) { const cnt = String(Math.round(lerp(PREV, USERS, eOut(clamp((t - 0.3) / 1.6))))), pop = 1 + 0.12 * Math.max(0, 1 - Math.abs(t - 1.95) / 0.25);
     if (FMT === 1) { text('¿qué hinchada', 540, 200, 84, { stroke: 17 }); text('es más grande?', 540, 300, 84, { stroke: 17, color: '#fcd34d' }); text(cnt, 540, 470, 230, { color: '#fff', stroke: 24, scale: pop }); text('hinchas bajan a la cancha', 540, 615, 54, { stroke: 12 }); pill(DAY.tag, 540, 720, 40, '#fcd34d', INK, 1); }
     else if (FMT === 3) { pill('¡LA OLA!', 540, 200, 50, '#f97316', '#fff', 1); text(cnt, 540, 365, 240, { color: '#fff', stroke: 24, scale: pop }); text('hinchas hacen la ola', 540, 520, 66, { stroke: 14 }); text('en la galería', 540, 605, 66, { stroke: 14, color: '#fcd34d' }); pill(DAY.tag, 540, 705, 40, '#fcd34d', INK, 1); }

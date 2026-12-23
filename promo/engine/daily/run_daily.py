@@ -38,26 +38,21 @@ def parse_users(s):
     return int(m.group(1))
 
 
-def pick_names(clubs, seed, cap=14, prio=()):
-    """@usuarios públicos de /rankings/<club> para mostrar sobre algunos hinchas (estilo nametag). clubs: [(slug, short)]."""
-    import random
-    rg = random.Random(seed); out = []
+def club_tags(slugs):
+    """@usuarios públicos de cada club (de /rankings/<club>, en el orden del ranking). Se saltan los de hinchas/no_nombres.txt."""
     skip = set()
     try: skip = {l.strip().lstrip('@').lower() for l in open(f'{HIN}/no_nombres.txt') if l.strip()}
     except FileNotFoundError: pass
-    seen = set()
-    for slug, short in clubs:
+    out = {}
+    for slug in slugs:
         try: html = get(f'https://galuchastats.com/rankings/{slug}')
         except Exception: continue
         us = []
         for u in re.findall(r'href="/hincha/([^"]+)"', html):
             u = H.unescape(u)
-            if u.lower() in seen or u.lower() in skip or u in us: continue
-            us.append(u)
-        top = us[:6]; rg.shuffle(top)
-        for u in top[:2]: out.append([short, '@' + u]); seen.add(u.lower())
-    rg.shuffle(out); out.sort(key=lambda x: x[0] not in prio)   # primero los clubes que crecen hoy (para los que saltan en primer plano)
-    return out[:cap]
+            if u.lower() not in skip and u not in us: us.append(u)
+        out[slug] = us
+    return out
 
 
 def prev_snapshot(day):
@@ -182,7 +177,7 @@ def main():
         pos = L1.find(I[s]['say']); newt.append(round(C1 + 0.2 + durs[1] * max(0, pos) / len(L1) - 0.1, 2))
     for i in range(1, len(newt)): newt[i] = max(newt[i], newt[i - 1] + 0.45)
 
-    NAMES = pick_names([(r[0], r[0]) for r in prim if r[3] > 0] + [(r[0], r[0]) for r in primB], nday, prio=set(newA + newB))
+    TAGS = club_tags([r[0] for r in prim if r[3] > 0] + [r[0] for r in primB])
     tag = f'DÍA {nday} · {D.day} {MESES[D.month - 1]}'
     def js(s): return json.dumps(s, ensure_ascii=False)
     lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
@@ -194,7 +189,7 @@ def main():
              '  primera: [' + ', '.join(f"[{js(I[s]['short'])}, {n}, {js(I[s]['c1'])}, {js(I[s]['c2'])}, {I[s]['kit']}]" for s, _, _, n in prim) + '],',
              '  primeraB: [' + ', '.join(f"[{js(I[s]['short'])}, {n}, {I[s]['kit']}, {js(I[s]['c1'])}, {js(I[s]['c2'])}]" for s, _, _, n in primB) + '],',
              '  nuevos: [' + ', '.join(f"[{js(I[s]['label'] + (' +' + str(counts[s] - pc.get(s, 0)) if modo == 'crecen' else ''))}, {js(I[s]['pbg'])}, {js(I[s]['pfg'])}, {I[s]['kit']}, {js('A' if s in newA else 'B')}, {js(I[s]['short'])}]" for s in newA + newB) + '],',
-             '  names: [' + ', '.join(f"[{js(I[c]['short'])}, {js(u)}]" for c, u in NAMES if c in I) + '],',
+             '  tags: {' + ', '.join(f"{js(I[c]['short'])}: {js(us)}" for c, us in TAGS.items() if c in I) + '},',
              '};']
     open(f'{ENG}/dayJ.js', 'w').write('\n'.join(lines) + '\n')
     keys = [I[s]['say'].split()[-1] for s in newA + newB] + [I[r[0]]['say'].split()[-1] for r in top]
