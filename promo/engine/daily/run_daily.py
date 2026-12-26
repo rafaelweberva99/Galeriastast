@@ -113,7 +113,7 @@ def main():
     # ---------------- textos de voz ----------------
     FMT = nday % 5   # 0 tribuna por clubes, 1 la cancha, 2 noche de estadio, 3 la ola, 4 recorrido por la galería (rota cada día)
     # Modo vitrina (sin crecimiento): el foco es cómo se ve el estadio con los hinchas, no el conteo.
-    VIT = not (diff and diff > 0)
+    VIT = not (diff and diff > 0); ESC = ''
     L0V = ['Así se ve el estadio GaluchaStats con nuestros hinchas, cada club en su sector.', 'Así se ve la cancha con nuestros hinchas. ¿Qué hinchada es más grande?',
            'Noche de estadio. Así se ve la galería con nuestros hinchas.', '¡La ola! Así se ve la galería con nuestros hinchas.', 'Recorrido por la galería. Así se ve, sector por sector.'][FMT]
     L0 = L0V if VIT else [f'Somos {users} en el estadio, cada hinchada en su sector.', f'¿Qué hinchada es más grande? Bajamos a los {users} a la cancha.', f'Noche de estadio. {users} hinchas, cada club en su sector.',
@@ -130,8 +130,10 @@ def main():
         todos = [r[0] for r in prim if r[3] > 0] + [r[0] for r in primB]
         K = min(6, len(todos)); st = (nday * K) % len(todos); pick = set((todos + todos)[st:st + K])
         newA = [r[0] for r in prim if r[0] in pick]; newB = [r[0] for r in primB if r[0] in pick]
-        modo = 'gira'; titulo = 'de visita en la galería'
-        L1 = 'Pasamos por cada galería. ' + ' '.join(cap0(I[s]['say']) + ', presente.' for s in newA + newB)
+        modo = 'gira'; ESC = ['gira', 'pista'][nday % 2]   # días seguidos sin nuevos: alterna la gira por la galería y la vuelta olímpica por la pista
+        titulo = 'de visita en la galería' if ESC == 'gira' else 'vuelta olímpica'
+        L1 = ('Pasamos por cada galería. ' + ' '.join(cap0(I[s]['say']) + ', presente.' for s in newA + newB)) if ESC == 'gira' else \
+             ('¡Vuelta olímpica por la pista! ' + ' '.join('Corre ' + I[s]['say'] + '.' for s in newA + newB))
     top = prim[:3]
     def cap(s): return s[0].upper() + s[1:]
     if top[0][3] == top[1][3]:
@@ -197,7 +199,7 @@ def main():
     def js(s): return json.dumps(s, ensure_ascii=False)
     lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
              f'  tag: {js(tag)}, users: {users}, titulo: {js(titulo)}, modo: {js(modo)}, falta: {js(falta_txt)}, faltaKit: ' + (I[faltan[0]]['kit'] if len(faltan) == 1 else 'null') + ',',
-             f'  prev: {pusers if pusers is not None else 0}, diff: {diff or 0}, variant: {nday % 4}, fmt: {FMT}, vitrina: {js(VIT)},',
+             f'  prev: {pusers if pusers is not None else 0}, diff: {diff or 0}, variant: {nday % 4}, fmt: {FMT}, vitrina: {js(VIT)}, escena: {js(ESC)},',
              f'  C: [{C1:.2f}, {C2:.2f}, {C3:.2f}, {C4:.2f}, {C5:.2f}, {DUR:.2f}], newt: {json.dumps(newt)},',
              '  trivia: ' + (js({'q': tq['q_lines'], 'opts': tq['opts']}) if tq else 'null') + ',',
              '  ayer: ' + (js({'letra': LETRAS[prevq['ok']], 'answer': prevq['answer']}) if prevq else 'null') + ',',
@@ -220,7 +222,7 @@ def main():
     if modo == 'suman':
         hoy = ('Hoy se suman hinchas de ' + nombres(newA) + '.' if newA else '') + ((' En la B: ' if newA else 'Hoy se suman en la B: ') + nombres(newB) + '.' if newB else '')
     elif modo == 'gira':
-        hoy = 'Hoy pasamos por la galería de ' + nombres(newA + newB) + '. ¿Te encontraste?'
+        hoy = ('Hoy pasamos por la galería de ' + nombres(newA + newB) + '. ¿Te encontraste?') if ESC == 'gira' else ('Vuelta olímpica por la pista: corren ' + nombres(newA + newB) + '. ¿Te encontraste?')
     elif modo == 'top':
         hoy = 'Mandan ' + nombres(newA + newB) + '.'
     else:

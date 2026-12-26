@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { roundRect } from './gs_common.js';
 import { camera } from './gs_common.js';
 import { V, vl, clamp, eio, eOut, eBack, lerp, fmt, seeded, scene, look, shake, sunAt, makeFan, KITS, face, place, cheer, hide, TL, text, pill, ctx, S, INK, makeFrame, canvasTex } from './gs_common.js';
-import { buildEstadio, R0, rowY } from './gs_estadio.js';
+import { buildEstadio, R0, rowY, loopPt, RT } from './gs_estadio.js';
 import { hemi, sun } from './gs_common.js';
 
 // ---------------- datos del día (generados por daily/run_daily.py) ----------------
@@ -105,6 +105,13 @@ const GROUP = FMT === 1 ? V(-18, 1.2, 0) : V(E.spot(5, 0).p.x, rowY(5) + 1, 0);
 // los nuevos: bajan a la pista frente a la tribuna
 const news = DAY.nuevos.map((n, i) => { const c = makeFan(n[3], 60 + i); face(c, 'laugh'); const L = (DAY.tags || {})[n[5]] || []; if (L.length) c.tag = tagSprite('@' + L[L.length - 1], dotOf(n[1], n[2])); return c; });
 
+// vuelta olímpica (vitrina, escena 'pista'): las hinchadas del día corren por la pista, club tras club, con sus nombres
+const PISTA = DAY.vitrina && DAY.escena === 'pista', RL = RT + 3.2, LLEN = 4 * 42.2 + 2 * Math.PI * RL, VRUN = 4.2;
+const RUN = []; if (PISTA) DAY.nuevos.forEach((n, i) => { const ci = CL.findIndex(x => x.n === n[5]); if (ci < 0) return;
+  const mine = fans.filter(f => f.club === ci).sort((a, b) => (b.tag ? 1 : 0) - (a.tag ? 1 : 0)).slice(0, 8);
+  mine.forEach((f, j) => RUN.push({ f, pack: i, back: Math.floor(j / 2) * 1.8 + (j % 2) * 0.9, side: (j % 2 ? 1.0 : -1.0) })); });
+const packS = (i, t) => 52 + (t - C1) * VRUN - i * 10.5;   // metros recorridos por el pack i (el primero adelante)
+const trackAt = sd => { const a = loopPt(sd / LLEN, RL), b = loopPt((sd + 0.5) / LLEN, RL); return { p: a.p, n: a.n, yaw: Math.atan2(b.p.x - a.p.x, b.p.z - a.p.z) }; };
 const beams = new THREE.Group(); { const g = new THREE.CylinderGeometry(0.22, 0.22, 1, 8, 1, true); g.translate(0, 0.5, 0);
   fans.forEach(f => { const c = CL[f.club]; const b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c.c1 === '#f4f4f4' || lum(c.c1) > 0.85 ? '#ffd84a' : c.c1, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); b.position.copy(f.home); beams.add(b); }); } scene.add(beams);
 
@@ -137,6 +144,13 @@ function shot(t) {
     else if (VAR === 1) { look(V(lerp(R0 - 24, R0 - 12, k), lerp(22, 8, k), lerp(-14, -3, k)).add(shake(t, 1)), V(R0 + 4.2, rowY(5), lerp(-6, 0, k)), 54); sunAt(V(R0 + 4, 3, 0), SUN, 30); }
     else if (VAR === 2) { look(V(lerp(R0 - 5, R0 - 14, k), lerp(rowY(4) + 1.2, 6.5, k), lerp(ZA + 4, ZA + 12, k)).add(shake(t, 1)), V(R0 + 4.2, rowY(5) + 0.6, ZA + lerp(5, 14, k)), lerp(44, 56, k)); sunAt(V(R0 + 4, 3, ZA + 10), SUN, 22); }
     else { look(V(lerp(R0 - 9, R0 - 12, k), lerp(5, 6.2, k), lerp(ZB, ZB - 18, k)).add(shake(t, 1.5)), V(R0 + 4.2, rowY(5) + 0.4, lerp(ZB - 6, ZB - 22, k)), 52); sunAt(V(R0 + 4, 3, ZB - 12), SUN, 20); }
+  } else if (t < C2 && PISTA) {   // 2p) vuelta olímpica por la pista atlética
+    poseFans(t, -10, 'clap');
+    RUN.forEach(r => { const sd = packS(r.pack, t) - r.back, { p, n, yaw } = trackAt(sd); place(r.f, p.clone().add(n.clone().multiplyScalar(r.side)), yaw); cheer(r.f, t, 'run'); });
+    const nn = DAY.nuevos.length; let cur = 0; for (let i = 0; i < nn; i++) if (t >= NEWT(i) - 0.3) cur = i;
+    const camAt = i => { const { p, n } = trackAt(packS(i, t) - 2.6), q = p.clone().add(V(0, 1.3, 0)); return { p: p.clone().add(n.clone().multiplyScalar(-9.0)).add(V(0, 3.4, 0)), q }; };
+    const A = camAt(cur), P = cur > 0 ? camAt(cur - 1) : A, k = eio((t - NEWT(cur) + 0.3) / 0.7);
+    look(vl(P.p, A.p, k).add(shake(t, 0.8)), vl(P.q, A.q, k), 56); sunAt(A.q, SUN, 18);
   } else if (t < C2 && DAY.vitrina) {   // 2v) gira por las hinchadas: la cámara visita el sector de cada club, con los nombres a la vista
     poseFans(t, -10, 'wave');
     const nn = DAY.nuevos.length; let cur = 0; for (let i = 0; i < nn; i++) if (t >= NEWT(i) - 0.3) cur = i;
@@ -203,7 +217,7 @@ function overlay(t) {
     else { pill(DAY.tag, 540, 200, 46, '#a855f7', '#fff', 1); text('ESTADIO', 540, 320, 92, { stroke: 18 }); text('GALUCHASTATS', 540, 420, 96, { stroke: 18, color: '#fcd34d' }); text(cnt, 540, 590, 210, { color: '#fff', stroke: 22, scale: pop }); text('hinchas', 540, 720, 60, { stroke: 13 }); }
     if (DIFF > 0 && t > 1.9) pill(`+${DIFF} desde ayer`, 540, FMT ? 800 : VAR === 3 ? 820 : 735, 44, '#16a34a', '#fff', eBack((t - 1.9) / 0.3));
     if (DAY.ayer && t > 1.6) { const k = eBack((t - 1.6) / 0.3); const ya = FMT ? 900 : VAR === 3 ? 930 : 850; pill(`TRIVIA DE AYER: ERA LA ${DAY.ayer.letra}`, 540, ya, 40, '#a855f7', '#fff', k); text(DAY.ayer.answer, 540, ya + 78, 46, { stroke: 11, scale: k }); } }
-  else if (t < C2 && DAY.vitrina) { const lt = t - C1; text('de visita en', 540, 200, 70, { stroke: 14, scale: eBack(lt / 0.3) }); text('la galería', 540, 290, 92, { stroke: 18, color: '#4ade80', scale: eBack((lt - 0.1) / 0.3) });
+  else if (t < C2 && DAY.vitrina) { const lt = t - C1; text(PISTA ? 'vuelta olímpica' : 'de visita en', 540, 200, 70, { stroke: 14, scale: eBack(lt / 0.3) }); text(PISTA ? 'por la pista' : 'la galería', 540, 290, 92, { stroke: 18, color: PISTA ? '#fcd34d' : '#4ade80', scale: eBack((lt - 0.1) / 0.3) });
     let cur = -1; DAY.nuevos.forEach((x, i) => { if (t >= NEWT(i)) cur = i; });
     if (cur >= 0) { const [n, bg, fg, , , sh] = DAY.nuevos[cur], c = CL.find(x => x.n === sh), d = t - NEWT(cur), k = eBack(d / 0.3);
       pill(n, 540, 410, 54, bg, fg, k); if (c) text(`${c.v} ${c.v === 1 ? 'hincha' : 'hinchas'}`, 540, 500, 50, { stroke: 11, scale: k }); } }

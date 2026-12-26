@@ -112,6 +112,7 @@ export function place(c, p, ry = 0) { c.root.visible = true; c.root.rotation.set
 export const yawTo = (p, tg) => Math.atan2(tg.x - p.x, tg.z - p.z);
 // celebración: salta y mueve los brazos. kind: 'jump' | 'wave' | 'fists' | 'clap' | 'point'
 export function cheer(c, t, kind = 'jump', amp = 1) {
+  if (kind === 'run') { SR.clipAt(c, 'run', t * 1.05 + c.phase); SR.updateLimbs(c); return; }
   SR.clipAt(c, 'idle', t + c.phase * 3);
   const tt = t + c.phase, s = Math.sin(tt * 10);
   if (kind === 'jump') { const j = Math.abs(Math.sin(tt * 6.2)) * 0.32 * amp; c.root.position.y += j; c.root.updateMatrixWorld(true);
