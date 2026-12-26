@@ -17,7 +17,8 @@
   "ultimo:coquimbo-unido:universidad-de-chile:2026-12-10",
   "ultimo:everton:universidad-de-chile:2026-10-26",
   "goleador:universidad-catolica:2026",
-  "ganados:colo-colo:2025"
+  "ganados:colo-colo:2025",
+  "ultimo:deportes-concepcion:universidad-de-chile:2026-11-29"
  ],
  "dias": {
   "2026-12-06": {
@@ -354,6 +355,25 @@
     "¿Cuántos partidos",
     "ganó Colo-Colo en el",
     "torneo 2025?"
+   ]
+  },
+  "2026-12-26": {
+   "key": "ultimo:deportes-concepcion:universidad-de-chile:2026-11-29",
+   "q": "¿Cómo terminó el último partido entre U. de Chile y D. Concepción?",
+   "say": "¿Cómo terminó el último partido entre la U y Deportes Concepción?",
+   "opts": [
+    "D. Concepción 2-5 U. de Chile",
+    "D. Concepción 1-5 U. de Chile",
+    "D. Concepción 0-5 U. de Chile"
+   ],
+   "ok": 1,
+   "answer": "D. Concepción 1-5 U. de Chile",
+   "fuente": "2026-11-29 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. de Chile y D.",
+    "Concepción?"
    ]
   }
  }
