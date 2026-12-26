@@ -111,7 +111,11 @@ def main():
 
     # ---------------- textos de voz ----------------
     FMT = nday % 5   # 0 tribuna por clubes, 1 la cancha, 2 noche de estadio, 3 la ola, 4 recorrido por la galería (rota cada día)
-    L0 = [f'Somos {users} en el estadio, cada hinchada en su sector.', f'¿Qué hinchada es más grande? Bajamos a los {users} a la cancha.', f'Noche de estadio. {users} hinchas, cada club en su sector.',
+    # Modo vitrina (sin crecimiento): el foco es cómo se ve el estadio con los hinchas, no el conteo.
+    VIT = not (diff and diff > 0)
+    L0V = ['Así se ve el estadio GaluchaStats con nuestros hinchas, cada club en su sector.', 'Así se ve la cancha con nuestros hinchas. ¿Qué hinchada es más grande?',
+           'Noche de estadio. Así se ve la galería con nuestros hinchas.', '¡La ola! Así se ve la galería con nuestros hinchas.', 'Recorrido por la galería. Así se ve, sector por sector.'][FMT]
+    L0 = L0V if VIT else [f'Somos {users} en el estadio, cada hinchada en su sector.', f'¿Qué hinchada es más grande? Bajamos a los {users} a la cancha.', f'Noche de estadio. {users} hinchas, cada club en su sector.',
           f'¡La ola! {users} hinchas la hacen en la galería.', f'Recorrido por la galería: {users} hinchas, sector por sector.'][FMT] + (f' {diff} más que ayer.' if diff and diff > 0 else '')
     if modo == 'suman':
         parts = []
@@ -147,6 +151,9 @@ def main():
     clubes_txt = '' if not faltan else f"Ya son {withFans} de 16 clubes de Primera." + (f" {falta_say}" if falta_say else '')
     clubes_x = '' if not faltan else f"{withFans} de 16 clubes de Primera ya tienen hinchas." + (f" {falta_say}" if falta_say else '')
     L4 = 'Súmate para llenarlo. Entra a galuchastats.com'
+    if VIT:
+        L3 = ['Cada hincha tiene su nombre en la galería. ¿Te encontraste?', 'Ahí están, con su nombre arriba. ¿Te encontraste en la galería?'][nday % 2]
+        L4 = 'Arma tu galería. Entra a galuchastats.com'
     # ---------------- trivia ----------------
     TST = f'{HIN}/trivia.json'
     tname = lambda slug, say=False: (I[slug]['say'] if say else I[slug]['short']) if slug in I else slug
@@ -183,7 +190,7 @@ def main():
     def js(s): return json.dumps(s, ensure_ascii=False)
     lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
              f'  tag: {js(tag)}, users: {users}, titulo: {js(titulo)}, modo: {js(modo)}, falta: {js(falta_txt)}, faltaKit: ' + (I[faltan[0]]['kit'] if len(faltan) == 1 else 'null') + ',',
-             f'  prev: {pusers if pusers is not None else 0}, diff: {diff or 0}, variant: {nday % 4}, fmt: {FMT},',
+             f'  prev: {pusers if pusers is not None else 0}, diff: {diff or 0}, variant: {nday % 4}, fmt: {FMT}, vitrina: {js(VIT)},',
              f'  C: [{C1:.2f}, {C2:.2f}, {C3:.2f}, {C4:.2f}, {C5:.2f}, {DUR:.2f}], newt: {json.dumps(newt)},',
              '  trivia: ' + (js({'q': tq['q_lines'], 'opts': tq['opts']}) if tq else 'null') + ',',
              '  ayer: ' + (js({'letra': LETRAS[prevq['ok']], 'answer': prevq['answer']}) if prevq else 'null') + ',',
@@ -211,7 +218,8 @@ def main():
         hoy = ('Hoy crece ' if len(newA + newB) == 1 else 'Hoy crecen ') + nombres(newA + newB) + '.'
     t3 = ', '.join(f"{I[s]['short']} {n}" for s, _, _, n in top)
     tags = ['#futbolchileno', '#hinchas', '#galuchastats'] + ['#' + re.sub(r'[^a-z]', '', H.unescape(I[s]['short']).lower().replace('ñ', 'n').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')) for s in (newA + newB)[:2]]
-    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\n" + ("Seguimos en" if diff == 0 else "Ya somos") + f" {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n{hoy}\nAsí van: {t3}." + (f"\n{tB}" if tB else '') + (f" {clubes_txt}" if clubes_txt else '')
+    cab = ['Así se ve el estadio con nuestros hinchas 👀', 'Así se ve la galería con nuestros hinchas 👀', '¿Te encontraste en la galería? 👀'][nday % 3]
+    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\n" + (cab if VIT else f"Ya somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + '.') + f"\n{hoy}\nAsí van: {t3}." + (f"\n{tB}" if tB else '') + (f" {clubes_txt}" if clubes_txt else '')
     triv = ''
     if prevq: triv += f"\n✅ Trivia de ayer: era la {LETRAS[prevq['ok']]}, {prevq['answer']}."
     if tq: triv += f"\n🧠 Trivia de hoy: {tq['q']}\n" + '\n'.join(f"{LETRAS[i]}) {o}" for i, o in enumerate(tq['opts'])) + "\nComenta A, B o C 👇 Mañana la respuesta."
@@ -219,10 +227,10 @@ def main():
         'fecha': day, 'dia': nday, 'cover_ms': int((C1 - 0.4) * 1000), 'variant': nday % 4, 'fmt': FMT, 'users': users, 'diff': diff, 'modo': modo, 'unknown_colors': unknown,
         'video': f'Estadio_GaluchaStats_{day}.mp4',
         'trivia': tq, 'trivia_ayer': prevq,
-        'ig': cuerpo + triv + "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n" + ' '.join(tags[:5]),
-        'tiktok': cuerpo + triv + "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n" + ' '.join(tags[:5]),
-        'youtube': cuerpo + triv + "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n" + ' '.join(['#Shorts'] + tags[:5]),
-        'yt_title': (f"Estadio GaluchaStats día {nday}: ya somos {users} hinchas 🏟️" + (f" ({diff:+d})" if diff else '') + " #Shorts")[:100],
+        'ig': cuerpo + triv + ("\nBusca tu nombre en la galería. Arma la tuya: link en la bio.\n\n" if VIT else "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n") + ' '.join(tags[:5]),
+        'tiktok': cuerpo + triv + ("\nBusca tu nombre en la galería. Arma la tuya en galuchastats.com\n\n" if VIT else "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n") + ' '.join(tags[:5]),
+        'youtube': cuerpo + triv + ("\nBusca tu nombre en la galería. Arma la tuya en galuchastats.com\n\n" if VIT else "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n") + ' '.join(['#Shorts'] + tags[:5]),
+        'yt_title': ((f"Estadio GaluchaStats día {nday}: así se ve con nuestros hinchas 🏟️ #Shorts") if VIT else (f"Estadio GaluchaStats día {nday}: ya somos {users} hinchas 🏟️" + (f" ({diff:+d})" if diff else '') + " #Shorts"))[:100],
         'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}." + (f" {tB}" if tB else '') + f"\n{(clubes_x + ' ') if clubes_x else ''}Quedan {f'{45000 - users:,}'.replace(',', '.')} asientos por llenar." + triv.replace('\n✅', '\n\n✅').replace('\n🧠', '\n\n🧠') + "\n\n¿Y tu club? galuchastats.com",
     }
     json.dump(post, open(f'{OUT}/{day}.post.json', 'w'), ensure_ascii=False, indent=1)

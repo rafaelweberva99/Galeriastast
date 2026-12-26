@@ -67,7 +67,7 @@ function updateTags(list, t, on = true) {
   list.forEach(c => { if (!c.tag) return; let want = 0;
     if (on && c.root.visible) { c.faceMesh.getWorldPosition(_hv); _hv.y += 0.3; c.tag.position.copy(_hv); const d = _hv.distanceTo(camera.position);
       _pv.copy(_hv).project(camera); const hpx = c.tag.scale.y * ppu / d;
-      if (_pv.z < 1 && !(t < C1 && (1 - _pv.y) / 2 * 1920 < TOPY) && Math.abs(_pv.x) < 1.1 && Math.abs(_pv.y) < 1.1 && hpx > 34) cand.push({ c, d, x: (_pv.x + 1) / 2 * 1080, y: (1 - _pv.y) / 2 * 1920, w: c.tag.scale.x * ppu / d, h: hpx }); }
+      if (_pv.z < 1 && !((t < C1 || (DAY.vitrina && t >= C3 && t < C4)) && (1 - _pv.y) / 2 * 1920 < (t < C1 ? TOPY : 760)) && Math.abs(_pv.x) < 1.1 && Math.abs(_pv.y) < 1.1 && hpx > 34) cand.push({ c, d, x: (_pv.x + 1) / 2 * 1080, y: (1 - _pv.y) / 2 * 1920, w: c.tag.scale.x * ppu / d, h: hpx }); }
     c.tagWant = 0; });
   cand.sort((a, b) => ((b.c.tagA || 0) > 0.5) - ((a.c.tagA || 0) > 0.5) || a.d - b.d);   // los que ya se ven mantienen su lugar (no parpadean)
   for (const k of cand) { const r = [k.x - k.w / 2 - 4, k.y - k.h - 4, k.x + k.w / 2 + 4, k.y + 2]; if (boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) continue; boxes.push(r); k.c.tagWant = 1; }
@@ -152,6 +152,12 @@ function shot(t) {
     else if (FMT === 4) look(V(-(R0 - 10), lerp(4, 7, k), lerp(-WB / 2 + 4, WB / 2 - 4, k)), V(-(R0 + 4), rowY(5), lerp(-WB / 2 + 10, WB / 2 - 10, k)), 52);
     else look(V(R0 - 10, lerp(4, 7, k), lerp(ZA + 4, ZB - 4, k)), V(R0 + 4, rowY(5), lerp(ZA + 10, ZB - 10, k)), 52);
     sunAt(V(GROUP.x, 3, 0), SUN, 30);
+  } else if (t < C4 && DAY.vitrina) {   // 4v) vitrina: paseo cerca de los hinchas, con sus nombres
+    const lt = t - C3, k = eio(lt / (C4 - C3)); poseFans(t, -10, lt > 0.5 ? 'wave' : 'jump');
+    if (T1) look(V(-37, lerp(3.4, 4.6, k), lerp(-16, 10, k)).add(shake(t, 0.8)), V(-24, 1.4, lerp(-12, 8, k)), 52);
+    else if (FMT === 4) { const z = lerp(WB / 2 - 6, -WB / 2 + 4, k); look(V(-(R0 - 3.5), 3.4, z + 2.5).add(shake(t, 0.6)), V(-(R0 + 6.5), rowY(5) + 3.0, z - 4), 56); }
+    else { const z = lerp(ZB - 4, ZA + 4, k); look(V(R0 - 3.8, 3.5, z + 3).add(shake(t, 0.6)), V(R0 + 6.5, rowY(5) + 3.2, z - 4), 56); }
+    sunAt(V(GROUP.x, 3, 0), SUN, 30);
   } else if (t < C4) {   // 4) dron cenital: el estadio a oscuras y los sectores de cada club encendidos
     const lt = t - C3, a = -0.9 + lt * 0.14; poseFans(t, -10);
     const wave = clamp(lt / 1.5), dim = clamp((lt - 1.7) / 0.35);
@@ -167,14 +173,18 @@ function shot(t) {
     else { const a = lerp(-0.45, 0.3, k), r = lerp(14, 18, k); look(V(GROUP.x - Math.cos(a) * r, lerp(4.5, 6.5, k), ZA + 12 + Math.sin(a) * r).add(shake(t, 1.2)), V(GROUP.x, rowY(5) + 0.4, ZA + 12), 50); }
     sunAt(V(GROUP.x, 3, 0), SUN, 30);
   }
-  updateTags(fans, t, !(t >= C1 && t < (DAY.trivia ? C5 : C4))); updateTags(news, t); TAG_T = t;
+  updateTags(fans, t, !(t >= C1 && t < (DAY.trivia ? C5 : C4)) || (DAY.vitrina && t >= C3 + 0.3 && t < C4)); updateTags(news, t); TAG_T = t;
   return { glow: t >= C3 && t < C4 ? 1 : 0 };
 }
 
 const dark = (lt, a = 0.72) => { ctx.save(); ctx.globalAlpha = a * clamp(lt / 0.25); ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, 1080 * S, 1920 * S); ctx.restore(); };
 function overlay(t) {
   if (t < C1) { const cnt = String(Math.round(lerp(PREV, USERS, eOut(clamp((t - 0.3) / 1.6))))), pop = 1 + 0.12 * Math.max(0, 1 - Math.abs(t - 1.95) / 0.25);
-    if (FMT === 1) { text('¿qué hinchada', 540, 200, 84, { stroke: 17 }); text('es más grande?', 540, 300, 84, { stroke: 17, color: '#fcd34d' }); text(cnt, 540, 470, 230, { color: '#fff', stroke: 24, scale: pop }); text('hinchas bajan a la cancha', 540, 615, 54, { stroke: 12 }); pill(DAY.tag, 540, 720, 40, '#fcd34d', INK, 1); }
+    if (DAY.vitrina) { const lab = ['ESTADIO GALUCHASTATS', 'EN LA CANCHA', 'NOCHE DE ESTADIO', '¡LA OLA!', 'RECORRIDO POR LA GALERÍA'][FMT], col = ['#fcd34d', '#4ade80', '#a855f7', '#f97316', '#ffffff'][FMT];
+      pill(lab, 540, 200, 46, col, col === '#a855f7' || col === '#f97316' ? '#fff' : INK, 1);
+      text('así se ve', 540, 330, 104, { stroke: 20, scale: pop }); text(FMT === 1 ? 'la cancha' : FMT === 0 ? 'el estadio' : 'la galería', 540, 450, 112, { stroke: 20, color: '#fcd34d', scale: pop });
+      text('con nuestros hinchas', 540, 565, 62, { stroke: 13 }); pill(DAY.tag, 540, 680, 40, '#ffffff', INK, 1); }
+    else if (FMT === 1) { text('¿qué hinchada', 540, 200, 84, { stroke: 17 }); text('es más grande?', 540, 300, 84, { stroke: 17, color: '#fcd34d' }); text(cnt, 540, 470, 230, { color: '#fff', stroke: 24, scale: pop }); text('hinchas bajan a la cancha', 540, 615, 54, { stroke: 12 }); pill(DAY.tag, 540, 720, 40, '#fcd34d', INK, 1); }
     else if (FMT === 3) { pill('¡LA OLA!', 540, 200, 50, '#f97316', '#fff', 1); text(cnt, 540, 365, 240, { color: '#fff', stroke: 24, scale: pop }); text('hinchas hacen la ola', 540, 520, 66, { stroke: 14 }); text('en la galería', 540, 605, 66, { stroke: 14, color: '#fcd34d' }); pill(DAY.tag, 540, 705, 40, '#fcd34d', INK, 1); }
     else if (FMT === 4) { text('recorrido por', 540, 200, 78, { stroke: 16 }); text('la galería', 540, 295, 96, { stroke: 18, color: '#fcd34d' }); text(cnt, 540, 465, 220, { color: '#fff', stroke: 24, scale: pop }); text('hinchas, sector por sector', 540, 610, 54, { stroke: 12 }); pill(DAY.tag, 540, 705, 40, '#ffffff', INK, 1); }
     else if (FMT === 2) { pill('NOCHE DE ESTADIO', 540, 200, 46, '#a855f7', '#fff', 1); text(cnt, 540, 360, 240, { color: '#fcd34d', stroke: 24, scale: pop }); text('hinchas, cada club', 540, 515, 66, { stroke: 14 }); text('en su sector', 540, 600, 66, { stroke: 14, color: '#fcd34d' }); pill(DAY.tag, 540, 705, 40, '#ffffff', INK, 1); }
@@ -203,7 +213,10 @@ function overlay(t) {
       ctx.fillStyle = r.c2; ctx.fillRect(x0 * S + 5 * S, (y + 7 * fz) * S, Math.max(0, w - 10) * S, 5 * S);
       text(String(Math.round(r.v * eOut(d / 0.6))), x0 + w + 38, y, 38 * Math.max(0.8, fz), { stroke: 8, color: i === 0 ? '#fcd34d' : '#fff' }); ctx.restore(); }); }
   else if (t < C4) { const lt = t - C3;
-    if (lt < 1.7) { text(fmt(Math.round(clamp(lt / 1.5) * CAP)), 540, 300, 150, { stroke: 22 }); text('asientos', 540, 420, 56, { stroke: 12 }); }
+    if (DAY.vitrina) { text('cada uno', 540, 290, 110, { stroke: 20, scale: eBack(lt / 0.3) }); text('con su nombre', 540, 410, 96, { stroke: 18, color: '#fcd34d', scale: eBack((lt - 0.15) / 0.3) });
+      if (lt > 1.0) text('¿te encontraste?', 540, 530, 70, { stroke: 14, scale: eBack((lt - 1.0) / 0.3) });
+      if (lt > 1.8) pill(`${CL.length} hinchadas distintas`, 540, 650, 46, '#4ade80', INK, eBack((lt - 1.8) / 0.3)); }
+    else if (lt < 1.7) { text(fmt(Math.round(clamp(lt / 1.5) * CAP)), 540, 300, 150, { stroke: 22 }); text('asientos', 540, 420, 56, { stroke: 12 }); }
     else { const k = eBack((lt - 1.75) / 0.3); text(`${USERS} de ${fmt(CAP)}`, 540, 290, 120, { color: '#fcd34d', stroke: 22, scale: k }); text(`${(USERS / CAP * 100).toFixed(2).replace('.', ',')} % del estadio`, 540, 410, 54, { stroke: 12, scale: k });
       if (lt > 2.6) pill(`${CL.length} hinchadas distintas`, 540, 540, 46, '#4ade80', INK, eBack((lt - 2.6) / 0.3));
       if (DAY.falta && lt > 3.4) pill(DAY.falta.toUpperCase(), 540, 650, 50, '#fcd34d', INK, eBack((lt - 3.4) / 0.3)); } }
@@ -213,6 +226,8 @@ function overlay(t) {
     const y0 = 400 + DAY.trivia.q.length * 92 + 70;
     DAY.trivia.opts.forEach((o, i) => { const d = lt - 0.8 - i * 0.35; if (d < 0) return; pill(`${'ABC'[i]}   ${o}`, 540, y0 + i * 120, 48, '#ffffff', INK, eBack(d / 0.3)); });
     if (lt > 2.2) text('comenta A, B o C', 540, y0 + 3 * 120 + 60, 62, { stroke: 13, color: '#fcd34d', scale: eBack((lt - 2.2) / 0.3) }); }
+  else if (DAY.vitrina) { const lt = t - C5; pill(DAY.tag, 540, 240, 48, '#fcd34d', INK, eBack(lt / 0.3)); text('arma tu', 540, 400, 128, { stroke: 22, scale: eBack((lt - 0.1) / 0.3) }); text('galería', 540, 550, 128, { stroke: 22, color: '#fcd34d', scale: eBack((lt - 0.3) / 0.3) });
+    text('galuchastats.com', 540, 1510, 52, { stroke: 12, scale: eBack((lt - 1.1) / 0.3) }); }
   else { const lt = t - C5; pill(DAY.tag, 540, 240, 48, '#fcd34d', INK, eBack(lt / 0.3)); text('súmate', 540, 400, 128, { stroke: 22, scale: eBack((lt - 0.1) / 0.3) }); text('para llenarlo', 540, 550, 118, { stroke: 22, color: '#fcd34d', scale: eBack((lt - 0.3) / 0.3) });
     text(`faltan ${fmt(CAP - USERS)}`, 540, 690, 66, { stroke: 13, scale: eBack((lt - 0.8) / 0.3) }); text('galuchastats.com', 540, 1510, 52, { stroke: 12, scale: eBack((lt - 1.1) / 0.3) }); }
 }
