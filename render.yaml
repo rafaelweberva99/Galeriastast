@@ -1,0 +1,33 @@
+# Servicio en Render (puente gratis mientras Vercel está en pausa). Se crea con New → Blueprint en render.com.
+# Las variables con sync: false se escriben a mano en Render al crear el servicio (mismos valores que en Vercel).
+services:
+  - type: web
+    name: galuchastats
+    runtime: node
+    plan: free
+    region: virginia
+    branch: claude/render
+    buildCommand: npm ci --include=dev && npm run vercel-build
+    startCommand: npm start
+    healthCheckPath: /privacidad
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://galuchastats.com
+      - key: DATABASE_URL
+        sync: false
+      - key: GMAIL_USER
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false
+      - key: MAIL_SECRET
+        sync: false
+      - key: NOTES_SECRET
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: NOTIFY_EMAIL
+        sync: false

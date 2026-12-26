@@ -170,7 +170,7 @@ export async function openDb(target?: string): Promise<Db> {
   if (target) return target.startsWith("postgres") ? openPostgres(target) : openSqlite(target);
   const url = databaseUrl();
   if (url) return openPostgres(url);
-  if (process.env.VERCEL) {
+  if (process.env.VERCEL || process.env.RENDER) {
     throw new Error(
       "Falta la base de datos: en Vercel ve a Storage → Create Database → Neon y conéctala a este proyecto (crea DATABASE_URL).",
     );
