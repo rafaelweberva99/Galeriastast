@@ -109,6 +109,7 @@ def main():
     withFans = sum(1 for r in prim if r[3] > 0)
     diff = users - pusers if pusers is not None else None
 
+    def cap0(x): return x[0].upper() + x[1:]
     # ---------------- textos de voz ----------------
     FMT = nday % 5   # 0 tribuna por clubes, 1 la cancha, 2 noche de estadio, 3 la ola, 4 recorrido por la galería (rota cada día)
     # Modo vitrina (sin crecimiento): el foco es cómo se ve el estadio con los hinchas, no el conteo.
@@ -125,6 +126,12 @@ def main():
     else:
         L1 = ('Hoy crece ' if len(newA + newB) == 1 else 'Hoy crecen ') + join_es([I[s]['say'] for s in newA + newB]) + '.'; titulo = ('hoy crece' if len(newA + newB) == 1 else 'hoy crecen') if modo == 'crecen' else 'los que mandan'
         if modo == 'top': L1 = 'Mandan ' + join_es([I[s]['say'] for s in newA + newB]) + '.'
+    if VIT:   # sin hinchas nuevos: gira por las hinchadas (6 por día, rotando para pasar por todas), con los nombres a la vista
+        todos = [r[0] for r in prim if r[3] > 0] + [r[0] for r in primB]
+        K = min(6, len(todos)); st = (nday * K) % len(todos); pick = set((todos + todos)[st:st + K])
+        newA = [r[0] for r in prim if r[0] in pick]; newB = [r[0] for r in primB if r[0] in pick]
+        modo = 'gira'; titulo = 'de visita en la galería'
+        L1 = 'Pasamos por cada galería. ' + ' '.join(cap0(I[s]['say']) + ', presente.' for s in newA + newB)
     top = prim[:3]
     def cap(s): return s[0].upper() + s[1:]
     if top[0][3] == top[1][3]:
@@ -174,7 +181,7 @@ def main():
     dT = durs[4] if tq else 0; d4 = durs[-1]
     # tiempos de escena según la voz
     C1 = max(3.0, 0.3 + durs[0] + 0.5)
-    C2 = C1 + max(5.0, 0.2 + durs[1] + 0.9)
+    C2 = C1 + max(9.0 if VIT else 5.0, 0.2 + durs[1] + (1.4 if VIT else 0.9))
     C3 = C2 + max(4.0, durs[2] + 0.6)
     C4 = C3 + max(4.4, durs[3] + 1.0)
     C5 = C4 + (max(5.5, dT + 2.0) if tq else 0)
@@ -183,7 +190,7 @@ def main():
     newt = []
     for s in newA + newB:
         pos = L1.find(I[s]['say']); newt.append(round(C1 + 0.2 + durs[1] * max(0, pos) / len(L1) - 0.1, 2))
-    for i in range(1, len(newt)): newt[i] = max(newt[i], newt[i - 1] + 0.45)
+    for i in range(1, len(newt)): newt[i] = max(newt[i], newt[i - 1] + (0.9 if VIT else 0.45))
 
     TAGS = club_tags([r[0] for r in prim if r[3] > 0] + [r[0] for r in primB], nday)
     tag = f'DÍA {nday} · {D.day} {MESES[D.month - 1]}'
@@ -212,6 +219,8 @@ def main():
     nombres = lambda ss: join_es([I[s]['short'] for s in ss])
     if modo == 'suman':
         hoy = ('Hoy se suman hinchas de ' + nombres(newA) + '.' if newA else '') + ((' En la B: ' if newA else 'Hoy se suman en la B: ') + nombres(newB) + '.' if newB else '')
+    elif modo == 'gira':
+        hoy = 'Hoy pasamos por la galería de ' + nombres(newA + newB) + '. ¿Te encontraste?'
     elif modo == 'top':
         hoy = 'Mandan ' + nombres(newA + newB) + '.'
     else:

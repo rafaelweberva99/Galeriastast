@@ -67,7 +67,7 @@ function updateTags(list, t, on = true) {
   list.forEach(c => { if (!c.tag) return; let want = 0;
     if (on && c.root.visible) { c.faceMesh.getWorldPosition(_hv); _hv.y += 0.3; c.tag.position.copy(_hv); const d = _hv.distanceTo(camera.position);
       _pv.copy(_hv).project(camera); const hpx = c.tag.scale.y * ppu / d;
-      if (_pv.z < 1 && !((t < C1 || (DAY.vitrina && t >= C3 && t < C4)) && (1 - _pv.y) / 2 * 1920 < (t < C1 ? TOPY : 760)) && Math.abs(_pv.x) < 1.1 && Math.abs(_pv.y) < 1.1 && hpx > 34) cand.push({ c, d, x: (_pv.x + 1) / 2 * 1080, y: (1 - _pv.y) / 2 * 1920, w: c.tag.scale.x * ppu / d, h: hpx }); }
+      if (_pv.z < 1 && !((t < C1 || (DAY.vitrina && t < C4 && (t < C2 || t >= C3))) && (1 - _pv.y) / 2 * 1920 < (t < C1 ? TOPY : t < C2 ? 560 : 760)) && Math.abs(_pv.x) < 1.1 && Math.abs(_pv.y) < 1.1 && hpx > 34) cand.push({ c, d, x: (_pv.x + 1) / 2 * 1080, y: (1 - _pv.y) / 2 * 1920, w: c.tag.scale.x * ppu / d, h: hpx }); }
     c.tagWant = 0; });
   cand.sort((a, b) => ((b.c.tagA || 0) > 0.5) - ((a.c.tagA || 0) > 0.5) || a.d - b.d);   // los que ya se ven mantienen su lugar (no parpadean)
   for (const k of cand) { const r = [k.x - k.w / 2 - 4, k.y - k.h - 4, k.x + k.w / 2 + 4, k.y + 2]; if (boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) continue; boxes.push(r); k.c.tagWant = 1; }
@@ -137,6 +137,15 @@ function shot(t) {
     else if (VAR === 1) { look(V(lerp(R0 - 24, R0 - 12, k), lerp(22, 8, k), lerp(-14, -3, k)).add(shake(t, 1)), V(R0 + 4.2, rowY(5), lerp(-6, 0, k)), 54); sunAt(V(R0 + 4, 3, 0), SUN, 30); }
     else if (VAR === 2) { look(V(lerp(R0 - 5, R0 - 14, k), lerp(rowY(4) + 1.2, 6.5, k), lerp(ZA + 4, ZA + 12, k)).add(shake(t, 1)), V(R0 + 4.2, rowY(5) + 0.6, ZA + lerp(5, 14, k)), lerp(44, 56, k)); sunAt(V(R0 + 4, 3, ZA + 10), SUN, 22); }
     else { look(V(lerp(R0 - 9, R0 - 12, k), lerp(5, 6.2, k), lerp(ZB, ZB - 18, k)).add(shake(t, 1.5)), V(R0 + 4.2, rowY(5) + 0.4, lerp(ZB - 6, ZB - 22, k)), 52); sunAt(V(R0 + 4, 3, ZB - 12), SUN, 20); }
+  } else if (t < C2 && DAY.vitrina) {   // 2v) gira por las hinchadas: la cámara visita el sector de cada club, con los nombres a la vista
+    poseFans(t, -10, 'wave');
+    const nn = DAY.nuevos.length; let cur = 0; for (let i = 0; i < nn; i++) if (t >= NEWT(i) - 0.3) cur = i;
+    const camOf = i => { const c = CL.find(x => x.n === DAY.nuevos[i][5]) || CL[0];
+      if (FMT === 1) { const s = c.div === 'A' ? -1 : 1, L = CL.filter(x => x.div === c.div), zc = (L.indexOf(c) - (L.length - 1) / 2) * (c.div === 'A' ? 3.6 : 3.4);
+        return { s, p: V(s * 14, 3.2, zc - 5.5), q: V(s * 24, 1.3, zc) }; }
+      const s = c.div === 'A' ? 1 : -1; return { s, p: V(s * (R0 - 4.2), 3.4, c.zc - 3.2), q: V(s * (R0 + 6.5), rowY(5) + 2.8, c.zc + 0.6) }; };
+    const A = camOf(cur), P = cur > 0 ? camOf(cur - 1) : A, k = P.s === A.s ? eio((t - NEWT(cur) + 0.3) / 0.6) : 1, dr = Math.sin((t - C1) * 0.6) * 0.5;
+    look(vl(P.p, A.p, k).add(V(0, 0, dr)).add(shake(t, 0.6)), vl(P.q, A.q, k), 54); sunAt(A.q, SUN, 16);
   } else if (t < C2) {   // 2) hoy se suman: los nuevos saltan, uno por uno
     const lt = t - C1, k = eio(lt / (C2 - C1)); poseFans(t, -10, 'clap');
     const nn = news.length, zOf = i => (i - (nn - 1) / 2) * 1.05;
@@ -173,7 +182,7 @@ function shot(t) {
     else { const a = lerp(-0.45, 0.3, k), r = lerp(14, 18, k); look(V(GROUP.x - Math.cos(a) * r, lerp(4.5, 6.5, k), ZA + 12 + Math.sin(a) * r).add(shake(t, 1.2)), V(GROUP.x, rowY(5) + 0.4, ZA + 12), 50); }
     sunAt(V(GROUP.x, 3, 0), SUN, 30);
   }
-  updateTags(fans, t, !(t >= C1 && t < (DAY.trivia ? C5 : C4)) || (DAY.vitrina && t >= C3 + 0.3 && t < C4)); updateTags(news, t); TAG_T = t;
+  updateTags(fans, t, !(t >= C1 && t < (DAY.trivia ? C5 : C4)) || (DAY.vitrina && ((t >= C3 + 0.3 && t < C4) || (t >= C1 + 0.2 && t < C2)))); updateTags(news, t); TAG_T = t;
   return { glow: t >= C3 && t < C4 ? 1 : 0 };
 }
 
@@ -194,6 +203,10 @@ function overlay(t) {
     else { pill(DAY.tag, 540, 200, 46, '#a855f7', '#fff', 1); text('ESTADIO', 540, 320, 92, { stroke: 18 }); text('GALUCHASTATS', 540, 420, 96, { stroke: 18, color: '#fcd34d' }); text(cnt, 540, 590, 210, { color: '#fff', stroke: 22, scale: pop }); text('hinchas', 540, 720, 60, { stroke: 13 }); }
     if (DIFF > 0 && t > 1.9) pill(`+${DIFF} desde ayer`, 540, FMT ? 800 : VAR === 3 ? 820 : 735, 44, '#16a34a', '#fff', eBack((t - 1.9) / 0.3));
     if (DAY.ayer && t > 1.6) { const k = eBack((t - 1.6) / 0.3); const ya = FMT ? 900 : VAR === 3 ? 930 : 850; pill(`TRIVIA DE AYER: ERA LA ${DAY.ayer.letra}`, 540, ya, 40, '#a855f7', '#fff', k); text(DAY.ayer.answer, 540, ya + 78, 46, { stroke: 11, scale: k }); } }
+  else if (t < C2 && DAY.vitrina) { const lt = t - C1; text('de visita en', 540, 200, 70, { stroke: 14, scale: eBack(lt / 0.3) }); text('la galería', 540, 290, 92, { stroke: 18, color: '#4ade80', scale: eBack((lt - 0.1) / 0.3) });
+    let cur = -1; DAY.nuevos.forEach((x, i) => { if (t >= NEWT(i)) cur = i; });
+    if (cur >= 0) { const [n, bg, fg, , , sh] = DAY.nuevos[cur], c = CL.find(x => x.n === sh), d = t - NEWT(cur), k = eBack(d / 0.3);
+      pill(n, 540, 410, 54, bg, fg, k); if (c) text(`${c.v} ${c.v === 1 ? 'hincha' : 'hinchas'}`, 540, 500, 50, { stroke: 11, scale: k }); } }
   else if (t < C2) { const lt = t - C1; text(DAY.titulo, 540, 250, 96, { stroke: 18, color: '#4ade80', scale: eBack(lt / 0.3) });
     const A = DAY.nuevos.filter(x => x[4] === 'A'), B = DAY.nuevos.filter(x => x[4] === 'B');
     const grid = (list, i, y0, per, dx, dy) => { const r = Math.floor(i / per), inRow = Math.min(per, list.length - r * per); return [540 + (i % per - (inRow - 1) / 2) * dx, y0 + r * dy]; };
