@@ -16,7 +16,8 @@
   "ultimo:cobreloa:universidad-catolica:2024-11-02",
   "ultimo:coquimbo-unido:universidad-de-chile:2026-12-10",
   "ultimo:everton:universidad-de-chile:2026-10-26",
-  "goleador:universidad-catolica:2026"
+  "goleador:universidad-catolica:2026",
+  "ganados:colo-colo:2025"
  ],
  "dias": {
   "2026-12-06": {
@@ -335,6 +336,24 @@
     "goleador de U.",
     "Católica en el",
     "torneo 2026?"
+   ]
+  },
+  "2026-12-25": {
+   "key": "ganados:colo-colo:2025",
+   "q": "¿Cuántos partidos ganó Colo-Colo en el torneo 2025?",
+   "say": "¿Cuántos partidos ganó Colo-Colo en el torneo 2025?",
+   "opts": [
+    "9",
+    "12",
+    "17"
+   ],
+   "ok": 1,
+   "answer": "12 partidos",
+   "fuente": "Primera División 2025",
+   "q_lines": [
+    "¿Cuántos partidos",
+    "ganó Colo-Colo en el",
+    "torneo 2025?"
    ]
   }
  }
