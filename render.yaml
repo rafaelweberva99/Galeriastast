@@ -1,4 +1,5 @@
 # Servicio en Render (puente gratis mientras Vercel está en pausa). Se crea con New → Blueprint en render.com.
+# MAIL_SECRET, NOTES_SECRET y CRON_SECRET los genera Render (en Vercel son secretos que no se pueden leer).
 # Las variables con sync: false se escriben a mano en Render al crear el servicio (mismos valores que en Vercel).
 services:
   - type: web
@@ -22,11 +23,11 @@ services:
       - key: GMAIL_APP_PASSWORD
         sync: false
       - key: MAIL_SECRET
-        sync: false
+        generateValue: true
       - key: NOTES_SECRET
-        sync: false
+        generateValue: true
       - key: CRON_SECRET
-        sync: false
+        generateValue: true
       - key: ADMIN_EMAILS
         sync: false
       - key: NOTIFY_EMAIL
