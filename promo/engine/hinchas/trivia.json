@@ -18,7 +18,8 @@
   "ultimo:everton:universidad-de-chile:2026-10-26",
   "goleador:universidad-catolica:2026",
   "ganados:colo-colo:2025",
-  "ultimo:deportes-concepcion:universidad-de-chile:2026-11-29"
+  "ultimo:deportes-concepcion:universidad-de-chile:2026-11-29",
+  "ultimo:deportes-limache:universidad-de-chile:2026-08-15"
  ],
  "dias": {
   "2026-12-06": {
@@ -374,6 +375,25 @@
     "último partido entre",
     "U. de Chile y D.",
     "Concepción?"
+   ]
+  },
+  "2026-12-27": {
+   "key": "ultimo:deportes-limache:universidad-de-chile:2026-08-15",
+   "q": "¿Cómo terminó el último partido entre U. de Chile y Limache?",
+   "say": "¿Cómo terminó el último partido entre la U y Limache?",
+   "opts": [
+    "Limache 3-1 U. de Chile",
+    "Limache 1-4 U. de Chile",
+    "Limache 1-3 U. de Chile"
+   ],
+   "ok": 2,
+   "answer": "Limache 1-3 U. de Chile",
+   "fuente": "2026-08-15 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. de Chile y",
+    "Limache?"
    ]
   }
  }
