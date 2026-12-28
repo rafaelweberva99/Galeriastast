@@ -19,7 +19,8 @@
   "goleador:universidad-catolica:2026",
   "ganados:colo-colo:2025",
   "ultimo:deportes-concepcion:universidad-de-chile:2026-11-29",
-  "ultimo:deportes-limache:universidad-de-chile:2026-08-15"
+  "ultimo:deportes-limache:universidad-de-chile:2026-08-15",
+  "ultimo:la-serena:universidad-de-chile:2026-09-13"
  ],
  "dias": {
   "2026-12-06": {
@@ -394,6 +395,25 @@
     "último partido entre",
     "U. de Chile y",
     "Limache?"
+   ]
+  },
+  "2026-12-28": {
+   "key": "ultimo:la-serena:universidad-de-chile:2026-09-13",
+   "q": "¿Cómo terminó el último partido entre U. de Chile y La Serena?",
+   "say": "¿Cómo terminó el último partido entre la U y La Serena?",
+   "opts": [
+    "La Serena 0-4 U. de Chile",
+    "La Serena 0-3 U. de Chile",
+    "La Serena 3-0 U. de Chile"
+   ],
+   "ok": 1,
+   "answer": "La Serena 0-3 U. de Chile",
+   "fuente": "2026-09-13 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "U. de Chile y La",
+    "Serena?"
    ]
   }
  }
