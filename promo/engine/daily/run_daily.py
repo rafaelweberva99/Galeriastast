@@ -147,14 +147,15 @@ def main():
         return out
     SEC = sectores(counts); nsp = {x: b - a + 1 for x, a, b in sectores(pc)} if pc else {}
     def rango(a, b, art=True): return (f'el sector {a}' if a == b else f'los sectores {a} al {b}') if art else (f'sector {a}' if a == b else f'sectores {a}-{b}')
-    L2 = ' '.join((f"{cap(I[x]['say'])} domina {rango(a, b)}." if n == 0 else f"{cap(I[x]['say'])}, {rango(a, b)}.") for n, (x, a, b) in enumerate(SEC[:3]))
+    def nsec(a, b): n = b - a + 1; return 'uno' if n == 1 else str(n)
+    L2 = f"De los {NSEC} sectores del Nacional, " + I[SEC[0][0]]['say'] + f" domina {nsec(SEC[0][1], SEC[0][2])}" + ''.join((' y ' if n == len(SEC[1:3]) - 1 else ', ') + f"{I[x]['say']} {nsec(a, b)}" for n, (x, a, b) in enumerate(SEC[1:3])) + '.'
     gan = [(x, a, b) for x, a, b in SEC if (b - a + 1) > nsp.get(x, 0)] if nsp else []
     gtxt = ''
     if gan:
         x, a, b = max(gan, key=lambda g: ((g[2] - g[1] + 1) - nsp.get(g[0], 0), counts[g[0]]))
         gtxt = (f"Hoy {I[x]['say']} conquista su primer sector." if not nsp.get(x) else f"Hoy {I[x]['say']} gana un sector.")
         L2 += ' ' + gtxt
-    tSEC = ', '.join(f"{I[x]['short']} ({rango(a, b, False)})" for x, a, b in SEC[:3])
+    tSEC = ', '.join(f"{I[x]['short']} {b - a + 1}" for x, a, b in SEC[:3])
     # Primera B: quién lidera (pedido 11-dic)
     LB, tB = '', ''
     if primB:
@@ -246,7 +247,7 @@ def main():
     t3 = ', '.join(f"{I[s]['short']} {n}" for s, _, _, n in top)
     tags = ['#futbolchileno', '#hinchas', '#galuchastats'] + ['#' + re.sub(r'[^a-z]', '', H.unescape(I[s]['short']).lower().replace('ñ', 'n').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')) for s in (newA + newB)[:2]]
     cab = ['Así se ve el estadio con nuestros hinchas 👀', 'Así se ve la galería con nuestros hinchas 👀', '¿Te encontraste en la galería? 👀'][nday % 3]
-    cuerpo = f"Día {nday} de 365 para llenar el Nacional con hinchas del fútbol chileno 🏟️\n" + (cab if VIT else f"Ya somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + '.') + f"\n{hoy}\nDominan el Nacional: {tSEC}." + (f" {gtxt}" if gtxt else '') + (f"\n{tB}" if tB else '') + (f" {clubes_txt}" if clubes_txt else '')
+    cuerpo = f"Día {nday} de 365 para llenar el Nacional con hinchas del fútbol chileno 🏟️\n" + (cab if VIT else f"Ya somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + '.') + f"\n{hoy}\nSectores del Nacional ({NSEC}): {tSEC}." + (f" {gtxt}" if gtxt else '') + (f"\n{tB}" if tB else '') + (f" {clubes_txt}" if clubes_txt else '')
     triv = ''
     if prevq: triv += f"\n✅ Trivia de ayer: era la {LETRAS[prevq['ok']]}, {prevq['answer']}."
     if tq: triv += f"\n🧠 Trivia de hoy: {tq['q']}\n" + '\n'.join(f"{LETRAS[i]}) {o}" for i, o in enumerate(tq['opts'])) + "\nComenta A, B o C 👇 Mañana la respuesta."

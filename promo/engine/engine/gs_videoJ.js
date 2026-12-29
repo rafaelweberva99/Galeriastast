@@ -236,13 +236,28 @@ function overlay(t) {
     DAY.nuevos.forEach(([n, bg, fg, , div], i) => { const d = t - NEWT(i); if (d < 0) return; const k = eBack(d / 0.3);
       const [x, y] = div === 'A' ? grid(A, i, 390, 3, 330, 70) : grid(B, i - A.length, yB + 90, 2, 420, 76); pill(n, x, y, div === 'A' ? (A.length > 1 ? 30 : 38) : (B.length > 1 ? 34 : 38), bg, fg, k); });
     if (B.length && t > NEWT(A.length) - 0.6) text('en la B', 540, yB, 50, { stroke: 11, color: '#d1d5db', scale: eBack((t - NEWT(A.length) + 0.6) / 0.3) }); }
-  else if (t < C3 && SECS.length) { const lt = t - C2, fill = clamp((lt - 0.2) / 1.6);
-    text('¿quién domina', 540, 150, 72, { stroke: 15, scale: eBack(lt / 0.3) }); text('cada sector?', 540, 240, 84, { stroke: 17, color: '#fcd34d', scale: eBack((lt - 0.1) / 0.3) });
-    for (let k = 0; k < NSEC; k++) { if ((k + 0.5) / NSEC > fill) continue; const o = SECOWN[k]; if (!o) continue; const { p } = loopPt((k + 0.5) / NSEC, SECRING), q = V(p.x, SECY, p.z).project(camera); if (q.z > 1) continue;
-      const x = (q.x + 1) / 2 * 1080, y = (1 - q.y) / 2 * 1920; if (y < 300 || x < 30 || x > 1050 || y > 1890 || (y > 1080 && y < 1520 && Math.abs(x - 540) < 330)) continue; ctx.beginPath(); ctx.arc(x * S, y * S, 25 * S, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 6 * S; ctx.strokeStyle = o.c1; ctx.stroke(); text(String(k + 1), x, y + 1, 28, { stroke: 0, color: '#111' }); }
-    const L = SECS.slice(0, 5), y0 = 1200; L.forEach(([n, a, b, c1, c2], i) => { const d = lt - 1.9 - i * 0.35; if (d < 0) return; const kk = eBack(d / 0.3);
-      pill(`${n.toUpperCase()} · ${a === b ? 'SECTOR ' + a : 'SECTORES ' + a + '–' + b}`, 540, y0 + i * 66, 38, c1, (c2 && c2.toLowerCase() !== c1.toLowerCase()) ? (['#fff', '#ffffff', '#f5f5f2', '#f4f4f4', '#f2f2ee'].includes(c1.toLowerCase()) ? '#111' : '#fff') : '#fff', kk); });
-    if (DAY.secGain && lt > 1.9 + L.length * 0.35 + 0.3) pill(DAY.secGain.replace(/^Hoy /, 'hoy ').toUpperCase(), 540, y0 - 80, 38, '#4ade80', INK, eBack((lt - 1.9 - L.length * 0.35 - 0.3) / 0.3)); }
+  else if (t < C3 && SECS.length) { const lt = t - C2; dark(lt, 0.78);   // mapa 2D del Nacional: 30 sectores, cada uno del color de la hinchada que lo domina
+    text('¿quién manda', 540, 140, 76, { stroke: 15, scale: eBack(lt / 0.3) }); text('en el Nacional?', 540, 232, 84, { stroke: 17, color: '#fcd34d', scale: eBack((lt - 0.1) / 0.3) });
+    if (lt > 0.4) text(`${NSEC} sectores · se reparten según los hinchas`, 540, 318, 38, { stroke: 9, scale: eBack((lt - 0.4) / 0.3) });
+    const CX = 540, CY = 830, LH2 = 140, RI = 185, RO = 300, P = (u, R) => { const Lp = 4 * LH2 + 2 * Math.PI * R; let q = ((u % 1) + 1) % 1 * Lp;   // óvalo vertical (rectas a los lados)
+      if (q < 2 * LH2) return [CX + R, CY - LH2 + q]; q -= 2 * LH2; if (q < Math.PI * R) { const a = q / R; return [CX + R * Math.cos(a), CY + LH2 + R * Math.sin(a)]; } q -= Math.PI * R;
+      if (q < 2 * LH2) return [CX - R, CY + LH2 - q]; q -= 2 * LH2; const a = Math.PI + q / R; return [CX + R * Math.cos(a), CY - LH2 + R * Math.sin(a)]; };
+    ctx.save(); ctx.fillStyle = '#2f8f3a'; roundRect(ctx, (CX - RI + 22) * S, (CY - LH2 - RI + 22) * S, (2 * RI - 44) * S, (2 * LH2 + 2 * RI - 44) * S, (RI - 22) * S); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 4 * S; ctx.strokeRect((CX - 110) * S, (CY - 230) * S, 220 * S, 460 * S); ctx.beginPath(); ctx.moveTo((CX - 110) * S, CY * S); ctx.lineTo((CX + 110) * S, CY * S); ctx.stroke(); ctx.restore();
+    const per = 1.9 / NSEC;
+    for (let k = 0; k < NSEC; k++) { const dk = lt - 0.5 - k * per; if (dk < 0) continue; const o = SECOWN[k], sc = 0.6 + 0.4 * eBack(clamp(dk / 0.25)), u0 = k / NSEC, u1 = (k + 1) / NSEC, um = (u0 + u1) / 2, [mx, my] = P(um, (RI + RO) / 2);
+      ctx.save(); ctx.translate(mx * S, my * S); ctx.scale(sc, sc); ctx.translate(-mx * S, -my * S); ctx.beginPath();
+      for (let m = 0; m <= 8; m++) { const [x, y] = P(u0 + (u1 - u0) * m / 8, RO); m ? ctx.lineTo(x * S, y * S) : ctx.moveTo(x * S, y * S); }
+      for (let m = 8; m >= 0; m--) { const [x, y] = P(u0 + (u1 - u0) * m / 8, RI); ctx.lineTo(x * S, y * S); } ctx.closePath();
+      ctx.fillStyle = o ? o.c1 : '#4b5563'; ctx.fill(); ctx.lineWidth = 5 * S; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+      if (o && o.c2 && o.c2.toLowerCase() !== o.c1.toLowerCase()) { ctx.save(); ctx.beginPath(); for (let m = 0; m <= 8; m++) { const [x, y] = P(u0 + (u1 - u0) * m / 8, RO - 14); m ? ctx.lineTo(x * S, y * S) : ctx.moveTo(x * S, y * S); } ctx.lineWidth = 9 * S; ctx.strokeStyle = o.c2; ctx.globalAlpha = clamp(dk / 0.2); ctx.stroke(); ctx.restore(); }
+      text(String(k + 1), mx, my + 2, 40, { stroke: 9, scale: sc }); }
+    const tEnd = 0.5 + 1.9 + 0.3;   // leyenda: club y cuántos sectores domina
+    const L = SECS.slice(0, 6), lx = [278, 802], ly0 = 1318;
+    L.forEach(([n, a, b, c1, c2], j) => { const d0 = lt - tEnd - j * 0.45; if (d0 < 0) return; const x = lx[j % 2], y = ly0 + Math.floor(j / 2) * 66, k = eBack(d0 / 0.3), ns = b - a + 1;
+      ctx.save(); ctx.globalAlpha = clamp(d0 / 0.15); ctx.fillStyle = c1; roundRect(ctx, (x - 250) * S, (y - 21) * S, 42 * S, 42 * S, 9 * S); ctx.fill(); ctx.lineWidth = 5 * S; ctx.strokeStyle = INK; ctx.stroke();
+      text(n, x - 196, y - 2, 32, { align: 'left', stroke: 8, scale: k }); text(`${ns} ${ns === 1 ? 'sector' : 'sectores'}`, x + 250, y - 2, 32, { align: 'right', stroke: 8, color: '#fcd34d', scale: k }); ctx.restore(); });
+    if (DAY.secGain) { const d0 = lt - tEnd - L.length * 0.45 - 0.2; if (d0 > 0) pill(DAY.secGain.toUpperCase(), 540, 1528, 34, '#4ade80', INK, eBack(d0 / 0.3)); } }
   else if (t < C3) { const lt = t - C2; dark(lt, 0.66);
     text('así van', 540, 160, 66, { stroke: 14, scale: eBack(lt / 0.3) }); text('las hinchadas', 540, 245, 76, { stroke: 16, color: '#fcd34d', scale: eBack((lt - 0.1) / 0.3) });
     const rows = [...DAY.primera.filter(c => c[1] > 0).map(c => ({ n: c[0], v: c[1], c1: c[2], c2: c[3] })), ...(DAY.primeraB.length ? [{ head: 'PRIMERA B' }] : []), ...DAY.primeraB.map(c => ({ n: c[0], v: c[1], c1: c[3], c2: c[4] }))];
