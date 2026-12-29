@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { roundRect } from './gs_common.js';
 import { camera } from './gs_common.js';
 import { V, vl, clamp, eio, eOut, eBack, lerp, fmt, seeded, scene, look, shake, sunAt, makeFan, KITS, face, place, cheer, hide, TL, text, pill, ctx, S, INK, makeFrame, canvasTex } from './gs_common.js';
-import { buildEstadio, R0, rowY, loopPt, RT } from './gs_estadio.js';
+import { buildEstadio, R0, rowY, loopPt, RT, rowD, ROWS_LO, ROWS_HI } from './gs_estadio.js';
 import { hemi, sun } from './gs_common.js';
 
 // ---------------- datos del día (generados por daily/run_daily.py) ----------------
@@ -85,6 +85,10 @@ if (FMT !== 1) for (const c of CL) { const sgn = c.div === 'A' ? 1 : -1;
 const ours = [...SEATC.keys()];
 const BASE_SEAT = FMT === 1 ? null : FMT === 2 ? '#5d6470' : FMT === 4 ? '#8d8aa0' : '#a3a9b2';   // el resto del estadio en gris: así resaltan los sectores
 const seatCol = i => SEATC.get(i) || BASE_SEAT;
+// sectores del Nacional (pedido 28-dic): NSEC tramos alrededor del óvalo, cada uno pintado con el club que lo domina
+const SECS = DAY.sectores || [], NSEC = DAY.nsec || 30, SECOWN = []; SECS.forEach(([n, a, b, c1, c2], j) => { for (let k = a; k <= b; k++) SECOWN[k - 1] = { n, c1, c2, j, a, b }; });
+const SECCOL = new Array(E.seatCount); for (let i = 0; i < E.seatCount; i++) { const k = Math.min(NSEC - 1, Math.floor(E.seatU[i] * NSEC)), o = SECOWN[k]; const edge = (E.seatU[i] * NSEC) % 1; SECCOL[i] = !o ? '#3a3f48' : (edge < 0.05 || edge > 0.95) ? '#f4f1ea' : (E.seatRow[i] % 5 === 4 ? (o.c2 || o.c1) : o.c1); }
+const SECRING = R0 + rowD(Math.round((ROWS_LO + ROWS_HI) * 0.55)), SECY = rowY(Math.round((ROWS_LO + ROWS_HI) * 0.55)) + 2;
 
 // carteles de cada club (en el muro frente a su sector, o parados en el pasto en el formato cancha)
 function signTex(c, w, h) { return canvasTex(Math.round(160 * w), Math.round(160 * h), (g, W, H) => { g.fillStyle = c.c1; g.fillRect(0, 0, W, H); g.fillStyle = c.c2 || '#fff'; g.fillRect(0, H - 14, W, 14); g.fillRect(0, 0, W, 8);
@@ -168,6 +172,10 @@ function shot(t) {
     news.forEach((c, i) => { const d = t - NEWT(i); if (d < 0) return; const kk = eBack(d / 0.35);
       place(c, V(NX, (1 - kk) * 2.5 + (d < 0.35 ? Math.sin(kk * Math.PI) * 0.6 : 0), zOf(i)), -Math.PI / 2); cheer(c, t + i, d < 0.9 ? 'jump' : ['wave', 'fists', 'jump'][i % 3], 1); face(c, d < 0.9 ? 'shout' : 'laugh'); });
     look(V(NX - 4.9, FMT === 2 ? 1.5 : 1.9, zc + (FMT === 2 ? -1.2 : 0)).add(shake(t, 1)), V(NX, 2.25, zc), 50); sunAt(V(NX, 2, zc), SUN, 12);
+  } else if (t < C3 && SECS.length) {   // 3s) ¿quién domina cada sector? el Nacional pintado por sectores, vista aérea que gira
+    const lt = t - C2, k = eio(lt / (C3 - C2)), a = lerp(-2.0, -1.3, k), r = lerp(105, 95, k); poseFans(t, -10, 'clap');
+    const fill = clamp((lt - 0.2) / 1.6); E.paintSeats(i => (E.seatU[i] < fill ? SECCOL[i] : '#d8d4cc'));
+    look(V(Math.cos(a) * r, lerp(330, 310, k), Math.sin(a) * r).add(shake(t, 1.2)), V(0, 0, 0), 46); sunAt(V(0, 0, 0), SUN, 160);
   } else if (t < C3) {   // 3) así van
     const lt = t - C2, k = eio(lt / (C3 - C2)); poseFans(t, -10, 'clap');
     if (T1) look(V(lerp(-48, -40, k), 24, lerp(-30, 30, k)), V(-14, 0, lerp(-12, 12, k)), 50);
@@ -228,6 +236,13 @@ function overlay(t) {
     DAY.nuevos.forEach(([n, bg, fg, , div], i) => { const d = t - NEWT(i); if (d < 0) return; const k = eBack(d / 0.3);
       const [x, y] = div === 'A' ? grid(A, i, 390, 3, 330, 70) : grid(B, i - A.length, yB + 90, 2, 420, 76); pill(n, x, y, div === 'A' ? (A.length > 1 ? 30 : 38) : (B.length > 1 ? 34 : 38), bg, fg, k); });
     if (B.length && t > NEWT(A.length) - 0.6) text('en la B', 540, yB, 50, { stroke: 11, color: '#d1d5db', scale: eBack((t - NEWT(A.length) + 0.6) / 0.3) }); }
+  else if (t < C3 && SECS.length) { const lt = t - C2, fill = clamp((lt - 0.2) / 1.6);
+    text('¿quién domina', 540, 150, 72, { stroke: 15, scale: eBack(lt / 0.3) }); text('cada sector?', 540, 240, 84, { stroke: 17, color: '#fcd34d', scale: eBack((lt - 0.1) / 0.3) });
+    for (let k = 0; k < NSEC; k++) { if ((k + 0.5) / NSEC > fill) continue; const o = SECOWN[k]; if (!o) continue; const { p } = loopPt((k + 0.5) / NSEC, SECRING), q = V(p.x, SECY, p.z).project(camera); if (q.z > 1) continue;
+      const x = (q.x + 1) / 2 * 1080, y = (1 - q.y) / 2 * 1920; if (y < 300 || x < 30 || x > 1050 || y > 1890 || (y > 1080 && y < 1520 && Math.abs(x - 540) < 330)) continue; ctx.beginPath(); ctx.arc(x * S, y * S, 25 * S, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 6 * S; ctx.strokeStyle = o.c1; ctx.stroke(); text(String(k + 1), x, y + 1, 28, { stroke: 0, color: '#111' }); }
+    const L = SECS.slice(0, 5), y0 = 1200; L.forEach(([n, a, b, c1, c2], i) => { const d = lt - 1.9 - i * 0.35; if (d < 0) return; const kk = eBack(d / 0.3);
+      pill(`${n.toUpperCase()} · ${a === b ? 'SECTOR ' + a : 'SECTORES ' + a + '–' + b}`, 540, y0 + i * 66, 38, c1, (c2 && c2.toLowerCase() !== c1.toLowerCase()) ? (['#fff', '#ffffff', '#f5f5f2', '#f4f4f4', '#f2f2ee'].includes(c1.toLowerCase()) ? '#111' : '#fff') : '#fff', kk); });
+    if (DAY.secGain && lt > 1.9 + L.length * 0.35 + 0.3) pill(DAY.secGain.replace(/^Hoy /, 'hoy ').toUpperCase(), 540, y0 - 80, 38, '#4ade80', INK, eBack((lt - 1.9 - L.length * 0.35 - 0.3) / 0.3)); }
   else if (t < C3) { const lt = t - C2; dark(lt, 0.66);
     text('así van', 540, 160, 66, { stroke: 14, scale: eBack(lt / 0.3) }); text('las hinchadas', 540, 245, 76, { stroke: 16, color: '#fcd34d', scale: eBack((lt - 0.1) / 0.3) });
     const rows = [...DAY.primera.filter(c => c[1] > 0).map(c => ({ n: c[0], v: c[1], c1: c[2], c2: c[3] })), ...(DAY.primeraB.length ? [{ head: 'PRIMERA B' }] : []), ...DAY.primeraB.map(c => ({ n: c[0], v: c[1], c1: c[3], c2: c[4] }))];
@@ -243,9 +258,9 @@ function overlay(t) {
     if (DAY.vitrina) { text('cada uno', 540, 290, 110, { stroke: 20, scale: eBack(lt / 0.3) }); text('con su nombre', 540, 410, 96, { stroke: 18, color: '#fcd34d', scale: eBack((lt - 0.15) / 0.3) });
       if (lt > 1.0) text('¿te encontraste?', 540, 530, 70, { stroke: 14, scale: eBack((lt - 1.0) / 0.3) });
       if (lt > 1.8) pill(`${CL.length} hinchadas distintas`, 540, 650, 46, '#4ade80', INK, eBack((lt - 1.8) / 0.3)); }
-    else if (lt < 1.7) { text(fmt(Math.round(clamp(lt / 1.5) * CAP)), 540, 300, 150, { stroke: 22 }); text('asientos', 540, 420, 56, { stroke: 12 }); }
-    else { const k = eBack((lt - 1.75) / 0.3); text(`${USERS} de ${fmt(CAP)}`, 540, 290, 120, { color: '#fcd34d', stroke: 22, scale: k }); text(`${(USERS / CAP * 100).toFixed(2).replace('.', ',')} % del estadio`, 540, 410, 54, { stroke: 12, scale: k });
-      if (lt > 2.6) pill(`${CL.length} hinchadas distintas`, 540, 540, 46, '#4ade80', INK, eBack((lt - 2.6) / 0.3));
+    else if (lt < 1.7) { text(`día ${Math.max(1, Math.round(clamp(lt / 1.2) * DAY.dia))}`, 540, 290, 140, { stroke: 22 }); text('de 365', 540, 410, 70, { stroke: 14, color: '#fcd34d' }); }
+    else { const k = eBack((lt - 1.75) / 0.3); text(`día ${DAY.dia} de 365`, 540, 270, 104, { color: '#fcd34d', stroke: 20, scale: k }); text('para llenar el Nacional', 540, 385, 60, { stroke: 13, scale: k }); text('con hinchas del fútbol chileno', 540, 460, 46, { stroke: 11, scale: k });
+      if (lt > 2.6) pill(`${USERS} hinchas · ${CL.length} hinchadas`, 540, 560, 46, '#4ade80', INK, eBack((lt - 2.6) / 0.3));
       if (DAY.falta && lt > 3.4) pill(DAY.falta.toUpperCase(), 540, 650, 50, '#fcd34d', INK, eBack((lt - 3.4) / 0.3)); } }
   else if (DAY.trivia && t < C5) { const lt = t - C4; dark(lt, 0.8);
     pill('TRIVIA DEL DÍA', 540, 270, 50, '#a855f7', '#fff', eBack(lt / 0.3));

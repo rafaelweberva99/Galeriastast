@@ -136,10 +136,25 @@ def main():
              ('¡Vuelta olímpica por la pista! ' + ' '.join('Corre ' + I[s]['say'] + '.' for s in newA + newB))
     top = prim[:3]
     def cap(s): return s[0].upper() + s[1:]
-    if top[0][3] == top[1][3]:
-        L2 = f"{cap(I[top[0][0]]['say'])} y {I[top[1][0]]['say']} empatan con {top[0][3]}. {cap(I[top[2][0]]['say'])}, {top[2][3]}."
-    else:
-        L2 = f"{cap(I[top[0][0]]['say'])} lidera con {top[0][3]}. {cap(I[top[1][0]]['say'])}, {top[1][3]}. {cap(I[top[2][0]]['say'])}, {top[2][3]}."
+    # sectores del Nacional (pedido 28-dic): 30 sectores repartidos por D'Hondt según hinchas; cada club domina un tramo seguido
+    NSEC = 30
+    def sectores(cnt):
+        cl = [x for x in cnt if cnt[x] > 0]; st = {x: 0 for x in cl}
+        for _ in range(NSEC if cl else 0):
+            w = max(cl, key=lambda x: (cnt[x] / (st[x] + 1), cnt[x])); st[w] += 1
+        out, k = [], 1
+        for x in sorted([x for x in cl if st[x]], key=lambda x: (-st[x], -cnt[x])): out.append((x, k, k + st[x] - 1)); k += st[x]
+        return out
+    SEC = sectores(counts); nsp = {x: b - a + 1 for x, a, b in sectores(pc)} if pc else {}
+    def rango(a, b, art=True): return (f'el sector {a}' if a == b else f'los sectores {a} al {b}') if art else (f'sector {a}' if a == b else f'sectores {a}-{b}')
+    L2 = ' '.join((f"{cap(I[x]['say'])} domina {rango(a, b)}." if n == 0 else f"{cap(I[x]['say'])}, {rango(a, b)}.") for n, (x, a, b) in enumerate(SEC[:3]))
+    gan = [(x, a, b) for x, a, b in SEC if (b - a + 1) > nsp.get(x, 0)] if nsp else []
+    gtxt = ''
+    if gan:
+        x, a, b = max(gan, key=lambda g: ((g[2] - g[1] + 1) - nsp.get(g[0], 0), counts[g[0]]))
+        gtxt = (f"Hoy {I[x]['say']} conquista su primer sector." if not nsp.get(x) else f"Hoy {I[x]['say']} gana un sector.")
+        L2 += ' ' + gtxt
+    tSEC = ', '.join(f"{I[x]['short']} ({rango(a, b, False)})" for x, a, b in SEC[:3])
     # Primera B: quién lidera (pedido 11-dic)
     LB, tB = '', ''
     if primB:
@@ -156,7 +171,7 @@ def main():
     elif len(faltan) == 1: falta_txt, falta_say = f"solo falta {I[faltan[0]]['short']}", f"Solo falta {I[faltan[0]]['say']}. ¿Quién es el primero?"
     elif len(faltan) <= 3: falta_txt, falta_say = 'faltan ' + join_es([I[s]['short'] for s in faltan]), 'Faltan ' + join_es([I[s]['say'] for s in faltan]) + '.'
     else: falta_txt, falta_say = '', ''
-    L3 = f'{users}, de 45.000. Faltan {45000 - users:,} para llenarlo.'.replace(',', '.') if not faltan else f'{users}, de 45.000. {withFans} de 16 clubes.' + (' ' + falta_say if falta_say else '')
+    L3 = f'Día {nday} de 365 para llenar el Nacional con hinchas del fútbol chileno.' if not faltan else f'{users}, de 45.000. {withFans} de 16 clubes.' + (' ' + falta_say if falta_say else '')
     clubes_txt = '' if not faltan else f"Ya son {withFans} de 16 clubes de Primera." + (f" {falta_say}" if falta_say else '')
     clubes_x = '' if not faltan else f"{withFans} de 16 clubes de Primera ya tienen hinchas." + (f" {falta_say}" if falta_say else '')
     L4 = 'Súmate para llenarlo. Entra a galuchastats.com'
@@ -195,9 +210,10 @@ def main():
     for i in range(1, len(newt)): newt[i] = max(newt[i], newt[i - 1] + (0.9 if VIT else 0.45))
 
     TAGS = club_tags([r[0] for r in prim if r[3] > 0] + [r[0] for r in primB], nday)
-    tag = f'DÍA {nday} · {D.day} {MESES[D.month - 1]}'
+    tag = f'DÍA {nday} DE 365'
     def js(s): return json.dumps(s, ensure_ascii=False)
     lines = ['// GENERADO por daily/run_daily.py — no editar a mano', "import { KITS, INK } from './gs_common.js';", 'export default {',
+             f'  sectores: [' + ', '.join(f"[{js(I[x]['short'])}, {a}, {b}, {js(I[x]['c1'])}, {js(I[x]['c2'])}]" for x, a, b in SEC) + f'], secGain: {js(gtxt)}, nsec: {NSEC}, dia: {nday},\n'
              f'  tag: {js(tag)}, users: {users}, titulo: {js(titulo)}, modo: {js(modo)}, falta: {js(falta_txt)}, faltaKit: ' + (I[faltan[0]]['kit'] if len(faltan) == 1 else 'null') + ',',
              f'  prev: {pusers if pusers is not None else 0}, diff: {diff or 0}, variant: {nday % 4}, fmt: {FMT}, vitrina: {js(VIT)}, escena: {js(ESC)},',
              f'  C: [{C1:.2f}, {C2:.2f}, {C3:.2f}, {C4:.2f}, {C5:.2f}, {DUR:.2f}], newt: {json.dumps(newt)},',
@@ -230,7 +246,7 @@ def main():
     t3 = ', '.join(f"{I[s]['short']} {n}" for s, _, _, n in top)
     tags = ['#futbolchileno', '#hinchas', '#galuchastats'] + ['#' + re.sub(r'[^a-z]', '', H.unescape(I[s]['short']).lower().replace('ñ', 'n').replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')) for s in (newA + newB)[:2]]
     cab = ['Así se ve el estadio con nuestros hinchas 👀', 'Así se ve la galería con nuestros hinchas 👀', '¿Te encontraste en la galería? 👀'][nday % 3]
-    cuerpo = f"Estadio GaluchaStats · día {nday} 🏟️\n" + (cab if VIT else f"Ya somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + '.') + f"\n{hoy}\nAsí van: {t3}." + (f"\n{tB}" if tB else '') + (f" {clubes_txt}" if clubes_txt else '')
+    cuerpo = f"Día {nday} de 365 para llenar el Nacional con hinchas del fútbol chileno 🏟️\n" + (cab if VIT else f"Ya somos {users}" + (f" ({diff:+d} desde ayer)" if diff else '') + '.') + f"\n{hoy}\nDominan el Nacional: {tSEC}." + (f" {gtxt}" if gtxt else '') + (f"\n{tB}" if tB else '') + (f" {clubes_txt}" if clubes_txt else '')
     triv = ''
     if prevq: triv += f"\n✅ Trivia de ayer: era la {LETRAS[prevq['ok']]}, {prevq['answer']}."
     if tq: triv += f"\n🧠 Trivia de hoy: {tq['q']}\n" + '\n'.join(f"{LETRAS[i]}) {o}" for i, o in enumerate(tq['opts'])) + "\nComenta A, B o C 👇 Mañana la respuesta."
@@ -241,7 +257,7 @@ def main():
         'ig': cuerpo + triv + ("\nBusca tu nombre en la galería. Arma la tuya: link en la bio.\n\n" if VIT else "\n¿Nos ayudas a llenarlo? Link en la bio. Mañana, nuevo conteo.\n\n") + ' '.join(tags[:5]),
         'tiktok': cuerpo + triv + ("\nBusca tu nombre en la galería. Arma la tuya en galuchastats.com\n\n" if VIT else "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n") + ' '.join(tags[:5]),
         'youtube': cuerpo + triv + ("\nBusca tu nombre en la galería. Arma la tuya en galuchastats.com\n\n" if VIT else "\n¿Nos ayudas a llenarlo? galuchastats.com\n\n") + ' '.join(['#Shorts'] + tags[:5]),
-        'yt_title': ((f"Estadio GaluchaStats día {nday}: así se ve con nuestros hinchas 🏟️ #Shorts") if VIT else (f"Estadio GaluchaStats día {nday}: ya somos {users} hinchas 🏟️" + (f" ({diff:+d})" if diff else '') + " #Shorts"))[:100],
+        'yt_title': ((f"Día {nday} de 365 para llenar el Nacional: así se ve con nuestros hinchas 🏟️ #Shorts") if VIT else (f"Día {nday} de 365 para llenar el Nacional: ya somos {users} hinchas 🏟️ #Shorts"))[:100],
         'x': f"🏟️ Estadio GaluchaStats, día {nday}: ya somos {users} hinchas" + (f" ({diff:+d} desde ayer)" if diff else '') + f".\n\n{hoy}\n\nArriba: {t3}." + (f" {tB}" if tB else '') + f"\n{(clubes_x + ' ') if clubes_x else ''}Quedan {f'{45000 - users:,}'.replace(',', '.')} asientos por llenar." + triv.replace('\n✅', '\n\n✅').replace('\n🧠', '\n\n🧠') + "\n\n¿Y tu club? galuchastats.com",
     }
     json.dump(post, open(f'{OUT}/{day}.post.json', 'w'), ensure_ascii=False, indent=1)
