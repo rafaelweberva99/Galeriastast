@@ -20,7 +20,8 @@
   "ganados:colo-colo:2025",
   "ultimo:deportes-concepcion:universidad-de-chile:2026-11-29",
   "ultimo:deportes-limache:universidad-de-chile:2026-08-15",
-  "ultimo:la-serena:universidad-de-chile:2026-09-13"
+  "ultimo:la-serena:universidad-de-chile:2026-09-13",
+  "goleador:ohiggins:2026"
  ],
  "dias": {
   "2026-12-06": {
@@ -414,6 +415,25 @@
     "último partido entre",
     "U. de Chile y La",
     "Serena?"
+   ]
+  },
+  "2026-12-29": {
+   "key": "goleador:ohiggins:2026",
+   "q": "¿Quién es el goleador de O'Higgins en el torneo 2026?",
+   "say": "¿Quién es el goleador de O'Higgins en el torneo 2026?",
+   "opts": [
+    "Thiago Vecino",
+    "Francisco González",
+    "Arnaldo Castillo"
+   ],
+   "ok": 2,
+   "answer": "Arnaldo Castillo (12 goles)",
+   "fuente": "Primera División 2026, partidos jugados",
+   "q_lines": [
+    "¿Quién es el",
+    "goleador de",
+    "O'Higgins en el",
+    "torneo 2026?"
    ]
   }
  }
