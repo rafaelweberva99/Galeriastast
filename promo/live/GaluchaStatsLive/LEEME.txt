@@ -1,0 +1,31 @@
+GALUCHASTATS LIVE — quien comenta su usuario aparece con su carnet
+===================================================================
+
+QUÉ HACE
+  Lee los comentarios de tu LIVE de TikTok. Si alguien escribe su usuario de GaluchaStats
+  (ej: "rafa", "@rafa" o "soy rafa"), muestra su carnet en la pantalla del LIVE durante 9 segundos.
+  Si comentan varios, hace fila ("siguen: ..."). Cada usuario sale máximo una vez cada 10 minutos.
+  Solo aparecen hinchas con perfil público en galuchastats.com.
+
+UNA SOLA VEZ
+  1. Instala Node.js (versión LTS) desde https://nodejs.org
+  2. Descomprime esta carpeta donde quieras (por ejemplo en el Escritorio).
+
+CADA VEZ QUE HAGAS LIVE
+  1. Doble clic en  iniciar.bat  (Windows)  o  iniciar.command  (Mac).
+     La primera vez te pide el usuario de TikTok que hace el LIVE (sin @) y lo recuerda.
+     Se abre el panel de control en el navegador.
+  2. Abre TikTok LIVE Studio (o OBS) y agrega una fuente de tipo "Navegador / Link / Browser" con:
+         http://localhost:3939
+     Tamaño 1080 x 1920 (vertical). Esa es la pantalla del LIVE.
+  3. Empieza el LIVE. En la ventana negra aparecerá "Conectado al LIVE de @...".
+     (Si dice "sin LIVE", espera: reintenta solo cada 20 segundos.)
+
+SI ALGO FALLA
+  - Si alguien comenta su usuario y no aparece, escríbelo en el panel de control
+    (http://localhost:3939/control) y aparece igual.
+  - "Saltar el carnet actual" pasa al siguiente.
+  - La lectura de comentarios usa una herramienta no oficial de TikTok: puede dejar de funcionar
+    si TikTok cambia algo. El panel de control siempre funciona.
+
+Para cambiar los segundos por carnet o el usuario de TikTok, edita config.json.

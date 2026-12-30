@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>GaluchaStats LIVE</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { --u: min(1vw, 0.5625vh); }   /* 1 u = 1/100 del ancho de una pantalla 9:16 */
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #062a14; overflow: hidden; font-family: "Arial Black", "Segoe UI", Roboto, Arial, sans-serif; color: #fff; }
+  #s { position: absolute; left: 50%; top: 50%; width: calc(100 * var(--u)); height: calc(177.78 * var(--u)); transform: translate(-50%, -50%);
+       background: repeating-linear-gradient(0deg, #0b5a2a 0 calc(9 * var(--u)), #0a5226 calc(9 * var(--u)) calc(18 * var(--u))); overflow: hidden; }
+  #s::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0,0,0,.55)); pointer-events: none; }
+  .top { position: absolute; top: calc(7 * var(--u)); width: 100%; text-align: center; z-index: 2; }
+  .k1 { font-size: calc(9.5 * var(--u)); line-height: 1; letter-spacing: -.02em; text-shadow: 0 calc(.8*var(--u)) 0 #000; }
+  .k2 { margin-top: calc(2.5 * var(--u)); font-size: calc(5 * var(--u)); color: #fcd34d; text-shadow: 0 calc(.5*var(--u)) 0 #000; }
+  .stage { position: absolute; top: calc(42 * var(--u)); left: calc(4 * var(--u)); right: calc(4 * var(--u)); height: calc(70 * var(--u)); z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .card { width: 100%; border-radius: calc(3 * var(--u)); border: calc(1 * var(--u)) solid #fff; box-shadow: 0 calc(2*var(--u)) calc(6*var(--u)) rgba(0,0,0,.6); animation: pop .55s cubic-bezier(.2,1.6,.4,1) both; }
+  .by { margin-top: calc(4 * var(--u)); background: #fff; color: #111; padding: calc(1.6*var(--u)) calc(4*var(--u)); border-radius: 999px; font-size: calc(4.2 * var(--u)); animation: pop .5s .25s cubic-bezier(.2,1.6,.4,1) both; }
+  .bar { margin-top: calc(4 * var(--u)); width: 70%; height: calc(1.4 * var(--u)); background: rgba(255,255,255,.25); border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #fcd34d; transform-origin: left; }
+  .idle { text-align: center; animation: pop .5s both; }
+  .idle .a { font-size: calc(6 * var(--u)); color: #d1fae5; }
+  .idle .b { margin: calc(3 * var(--u)) 0; font-size: calc(11 * var(--u)); letter-spacing: -.03em; text-shadow: 0 calc(.8*var(--u)) 0 #000; }
+  .idle .c { display: inline-block; background: #fcd34d; color: #111; padding: calc(1.8*var(--u)) calc(4.5*var(--u)); border-radius: 999px; font-size: calc(4.4 * var(--u)); }
+  .ej { margin-top: calc(6 * var(--u)); font-size: calc(4.2 * var(--u)); color: #fff; opacity: .9; }
+  .ej b { background: rgba(0,0,0,.45); padding: calc(.8*var(--u)) calc(2.5*var(--u)); border-radius: calc(1.5*var(--u)); }
+  .bottom { position: absolute; bottom: calc(10 * var(--u)); width: 100%; text-align: center; z-index: 2; font-size: calc(4 * var(--u)); }
+  .q span { display: inline-block; margin: calc(.8*var(--u)); background: rgba(0,0,0,.45); padding: calc(1*var(--u)) calc(2.6*var(--u)); border-radius: 999px; }
+  .brand { margin-top: calc(3 * var(--u)); font-size: calc(5 * var(--u)); letter-spacing: .04em; }
+  .st { position: absolute; bottom: calc(3 * var(--u)); right: calc(3 * var(--u)); z-index: 2; font-size: calc(2.4 * var(--u)); opacity: .55; font-family: Arial, sans-serif; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+</style></head>
+<body><div id="s">
+  <div class="top"><div class="k1">COMENTA TU<br>USUARIO</div><div class="k2">de GaluchaStats y aparece tu carnet</div></div>
+  <div class="stage" id="stage"></div>
+  <div class="bottom"><div class="q" id="q"></div><div class="brand">GALUCHASTATS.COM</div></div>
+  <div class="st" id="st"></div>
+</div>
+<script>
+const stage = document.getElementById('stage'), q = document.getElementById('q'), st = document.getElementById('st'), SHOW = 9000;
+let shown = null, t0 = 0, raf = 0;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function idle(rec) {
+  stage.innerHTML = `<div class="idle"><div class="a">¿Quieres ver tu carnet acá?</div><div class="b">escribe tu<br>usuario 👇</div>
+    <div class="c">¿No tienes? Créalo gratis en galuchastats.com</div>
+    ${rec.length ? `<div class="ej">Ya pasaron: ${rec.slice(-4).map(r => `<b>${esc(r)}</b>`).join(' ')}</div>` : ''}</div>`;
+}
+function show(c) {
+  stage.innerHTML = `<img class="card" src="/carnet/${encodeURIComponent(c.user)}" alt="">${c.by ? `<div class="by">pedido por @${esc(c.by)}</div>` : ''}<div class="bar"><i id="bar"></i></div>`;
+  t0 = performance.now(); cancelAnimationFrame(raf);
+  const tick = () => { const b = document.getElementById('bar'); if (!b) return; b.style.transform = `scaleX(${Math.max(0, 1 - (performance.now() - t0) / SHOW)})`; raf = requestAnimationFrame(tick); }; tick();
+}
+const es = new EventSource('/events');
+es.addEventListener('state', e => {
+  const s = JSON.parse(e.data);
+  if ((s.current?.key || null) !== (shown?.key || null)) { shown = s.current; shown ? show(shown) : idle(s.recientes || []); }
+  else if (!shown) idle(s.recientes || []);
+  q.innerHTML = s.queue.length ? 'siguen: ' + s.queue.slice(0, 4).map(u => `<span>${esc(u)}</span>`).join('') + (s.queue.length > 4 ? ` +${s.queue.length - 4}` : '') : '';
+  st.textContent = s.status === 'conectado' ? '● en vivo' : '○ ' + s.status;
+});
+idle([]);
+</script></body></html>

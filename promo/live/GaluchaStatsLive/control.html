@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>GaluchaStats LIVE · control</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui,Arial;max-width:560px;margin:40px auto;padding:0 16px;background:#0f172a;color:#e2e8f0}
+input,button{font-size:20px;padding:10px 14px;border-radius:10px;border:0}input{width:65%}button{background:#22c55e;color:#062a14;font-weight:700;cursor:pointer}
+.s{margin:18px 0;padding:12px;border-radius:10px;background:#1e293b}#msg{margin-top:10px;min-height:1.4em}li{margin:4px 0}</style></head>
+<body><h1>Panel del LIVE</h1>
+<div class="s">Estado: <b id="st">…</b> · TikTok: <b id="tk"></b></div>
+<p>Si alguien comenta su usuario y no aparece solo, escríbelo acá:</p>
+<form id="f"><input id="u" placeholder="usuario de GaluchaStats" autocomplete="off"> <button>Mostrar</button></form>
+<div id="msg"></div>
+<p><button id="skip" style="background:#fcd34d">Saltar el carnet actual</button></p>
+<div class="s">En pantalla: <b id="cur">—</b><br>En cola: <span id="q">—</span></div>
+<script>
+const $ = id => document.getElementById(id);
+$('f').onsubmit = async e => { e.preventDefault(); const u = $('u').value.trim(); if (!u) return;
+  const r = await (await fetch('/agregar?u=' + encodeURIComponent(u))).json();
+  $('msg').textContent = r.ok ? '✅ ' + u + ' agregado' : '❌ No encontré "' + u + '" (o su perfil es privado, o ya salió hace poco)'; $('u').value = ''; };
+$('skip').onclick = () => fetch('/saltar');
+new EventSource('/events').addEventListener('state', e => { const s = JSON.parse(e.data);
+  $('st').textContent = s.status; $('tk').textContent = '@' + (s.tiktok || '?'); $('cur').textContent = s.current ? s.current.user : '—'; $('q').textContent = s.queue.join(', ') || '—'; });
+</script></body></html>

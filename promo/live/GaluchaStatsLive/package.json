@@ -1,0 +1,10 @@
+{
+  "name": "galuchastats-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pantalla para el LIVE de TikTok: quien comenta su usuario de GaluchaStats aparece con su carnet",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "tiktok-live-connector": "2.6.0" }
+}
