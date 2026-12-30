@@ -21,7 +21,8 @@
   "ultimo:deportes-concepcion:universidad-de-chile:2026-11-29",
   "ultimo:deportes-limache:universidad-de-chile:2026-08-15",
   "ultimo:la-serena:universidad-de-chile:2026-09-13",
-  "goleador:ohiggins:2026"
+  "goleador:ohiggins:2026",
+  "ganados:huachipato:2025"
  ],
  "dias": {
   "2026-12-06": {
@@ -434,6 +435,24 @@
     "goleador de",
     "O'Higgins en el",
     "torneo 2026?"
+   ]
+  },
+  "2026-12-30": {
+   "key": "ganados:huachipato:2025",
+   "q": "¿Cuántos partidos ganó Huachipato en el torneo 2025?",
+   "say": "¿Cuántos partidos ganó Huachipato en el torneo 2025?",
+   "opts": [
+    "12",
+    "15",
+    "17"
+   ],
+   "ok": 0,
+   "answer": "12 partidos",
+   "fuente": "Primera División 2025",
+   "q_lines": [
+    "¿Cuántos partidos",
+    "ganó Huachipato en",
+    "el torneo 2025?"
    ]
   }
  }
