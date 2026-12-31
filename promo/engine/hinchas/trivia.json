@@ -22,7 +22,8 @@
   "ultimo:deportes-limache:universidad-de-chile:2026-08-15",
   "ultimo:la-serena:universidad-de-chile:2026-09-13",
   "goleador:ohiggins:2026",
-  "ganados:huachipato:2025"
+  "ganados:huachipato:2025",
+  "ultimo:san-luis:universidad-catolica:2026-07-11"
  ],
  "dias": {
   "2026-12-06": {
@@ -453,6 +454,25 @@
     "¿Cuántos partidos",
     "ganó Huachipato en",
     "el torneo 2025?"
+   ]
+  },
+  "2026-12-31": {
+   "key": "ultimo:san-luis:universidad-catolica:2026-07-11",
+   "q": "¿Cómo terminó el último partido entre San Luis y U. Católica?",
+   "say": "¿Cómo terminó el último partido entre San Luis y la Católica?",
+   "opts": [
+    "San Luis 4-1 U. Católica",
+    "San Luis 4-0 U. Católica",
+    "San Luis 3-0 U. Católica"
+   ],
+   "ok": 1,
+   "answer": "San Luis 4-0 U. Católica",
+   "fuente": "2026-07-11 · Copa Chile 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "San Luis y U.",
+    "Católica?"
    ]
   }
  }
