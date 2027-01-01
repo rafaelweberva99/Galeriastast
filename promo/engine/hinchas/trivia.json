@@ -23,7 +23,8 @@
   "ultimo:la-serena:universidad-de-chile:2026-09-13",
   "goleador:ohiggins:2026",
   "ganados:huachipato:2025",
-  "ultimo:san-luis:universidad-catolica:2026-07-11"
+  "ultimo:san-luis:universidad-catolica:2026-07-11",
+  "ultimo:colo-colo:huachipato:2026-09-06"
  ],
  "dias": {
   "2026-12-06": {
@@ -473,6 +474,25 @@
     "último partido entre",
     "San Luis y U.",
     "Católica?"
+   ]
+  },
+  "2027-01-01": {
+   "key": "ultimo:colo-colo:huachipato:2026-09-06",
+   "q": "¿Cómo terminó el último partido entre Huachipato y Colo-Colo?",
+   "say": "¿Cómo terminó el último partido entre Huachipato y Colo-Colo?",
+   "opts": [
+    "Huachipato 0-1 Colo-Colo",
+    "Huachipato 0-0 Colo-Colo",
+    "Huachipato 1-1 Colo-Colo"
+   ],
+   "ok": 1,
+   "answer": "Huachipato 0-0 Colo-Colo",
+   "fuente": "2026-09-06 · Liga de Primera 2026",
+   "q_lines": [
+    "¿Cómo terminó el",
+    "último partido entre",
+    "Huachipato y",
+    "Colo-Colo?"
    ]
   }
  }
