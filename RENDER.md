@@ -19,3 +19,6 @@ Durante Render: `galuchastats.com` y `www` → CNAME `galuchastats.onrender.com`
 
 Notas: MAIL/NOTES/CRON_SECRET en Render son distintos a los de Vercel (las notas escritas en Render no se leen en Vercel y viceversa).
 El correo queda desactivado en Render (sin GMAIL_USER / GMAIL_APP_PASSWORD).
+
+## 2-ene-2027
+Se publicó la Segunda División (merge de claude/segunda-division). El primer deploy en Render falló a los ~60 s sin cambios de código involucrados; se reintentó con este commit.
