@@ -33,9 +33,10 @@ export default async function RankingsPage() {
         </section>
       )}
       {[
-        ["Primera División", clubs.filter((c) => c.division !== "b")],
+        ["Primera División", clubs.filter((c) => c.division === "primera")],
         ["Primera B", clubs.filter((c) => c.division === "b")],
-      ].map(([title, list]) => (
+        ["Segunda División", clubs.filter((c) => c.division === "segunda")],
+      ].filter(([, list]) => (list as typeof clubs).length > 0).map(([title, list]) => (
         <section key={title as string} className="stack">
           <h2 style={{ margin: 0 }}>{title as string}</h2>
           <div className="grid grid-3">
