@@ -2,7 +2,19 @@ import { slugify } from "../domain/normalize.ts";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { Db, Row } from "../db/client.ts";
+import { moveMatchRefs } from "./moveRefs.ts";
 import { parseCsv } from "./csv.ts";
+
+const MATCH_COLS =
+  "id, date, season, competition_id, tournament, stage, home_team_id, away_team_id, home_goals, away_goals, home_pens, away_pens, venue_id, is_final, source, source_ref, verified";
+// Borra el partido antiguo después de pasar al nuevo lo que los hinchas guardaron en él (asistencias, notas y goles).
+async function dropInto(db: Db, fromId: string, toId: string): Promise<void> {
+  if (!(await db.get("SELECT 1 AS x FROM matches WHERE id = ?", fromId))) return;
+  await db.transaction(async (tx) => {
+    await moveMatchRefs(tx, fromId, toId);
+    await tx.run("DELETE FROM matches WHERE id = ?", fromId);
+  });
+}
 
 export interface Issue {
   check: string;
@@ -150,28 +162,33 @@ export async function applyCorrections(
       const target = `${c.date}_${away}_${home}`;
       // Si una recarga forzada volvió a insertar el original, se conserva la fila ya corregida (y sus asistencias).
       if (await db.get("SELECT 1 AS x FROM matches WHERE id = ?", target)) {
-        await db.run("DELETE FROM matches WHERE id = ?", id);
+        await dropInto(db, id, target);
         continue;
       }
-      applied += await db.run(
-        `UPDATE matches SET id = ?, home_team_id = away_team_id, away_team_id = home_team_id,
-           home_goals = away_goals, away_goals = home_goals, home_pens = away_pens, away_pens = home_pens, verified = 1
-         WHERE id = ?`,
+      const n = await db.run(
+        `INSERT INTO matches (${MATCH_COLS})
+         SELECT ?, date, season, competition_id, tournament, stage, away_team_id, home_team_id, away_goals, home_goals,
+                away_pens, home_pens, venue_id, is_final, source, source_ref, 1
+           FROM matches WHERE id = ?`,
         target,
         id,
       );
+      if (n) await dropInto(db, id, target);
+      applied += n;
       continue;
     }
     if (!CORRECTABLE.has(c.field)) continue;
     // Un valor vacío deja el dato sin resultado (por ejemplo, un partido suspendido que nunca se terminó).
     const value = c.field === "date" ? c.correctValue : c.correctValue.trim() === "" ? null : Number(c.correctValue);
-    if (c.field === "date" && (await db.get("SELECT 1 AS x FROM matches WHERE id = ?", `${c.correctValue}_${home}_${away}`))) {
-      await db.run("DELETE FROM matches WHERE id = ?", id);
+    const newId = `${c.correctValue}_${home}_${away}`;
+    if (c.field === "date" && (await db.get("SELECT 1 AS x FROM matches WHERE id = ?", newId))) {
+      await dropInto(db, id, newId);
       continue;
     }
     const changes = await db.run(`UPDATE matches SET ${c.field} = ?, verified = 1 WHERE id = ?`, value, id);
     if (c.field === "date" && changes) {
-      await db.run("UPDATE matches SET id = ? WHERE id = ?", `${c.correctValue}_${home}_${away}`, id);
+      await db.run(`INSERT INTO matches (${MATCH_COLS}) SELECT ?, ${MATCH_COLS.replace(/^id, /, "")} FROM matches WHERE id = ?`, newId, id);
+      await dropInto(db, id, newId);
     }
     applied += changes;
   }

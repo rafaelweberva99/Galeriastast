@@ -33,14 +33,16 @@ describe("partidos que vienen", () => {
     await db.close();
   });
 
-  it("un partido reprogramado pasa a su nueva fecha con las asistencias marcadas", async () => {
+  it("un partido reprogramado pasa a su nueva fecha con las asistencias y notas marcadas", async () => {
     const { db, user } = await seed();
     await setAttendance(db, user, "proximo", "propia");
+    await db.run("INSERT INTO match_notes (user_id, match_id, body_enc) VALUES (?, 'proximo', 'nota')", user.id);
     await db.exec(`INSERT INTO matches (id, date, season, competition_id, stage, home_team_id, away_team_id, source)
       VALUES ('proximo-nueva-fecha', '${day(6)}', 2026, 'primera-division', 'Fecha 27', 'nublense', 'colo-colo', 'csv')`);
     expect(await reconcileRescheduled(db, new Set(["pasado", "proximo-nueva-fecha", "lejano"]))).toBe(1);
     expect(await db.get("SELECT id FROM matches WHERE id = 'proximo'")).toBeUndefined();
     expect((await db.get("SELECT match_id FROM attendances WHERE user_id = ?", user.id))?.match_id).toBe("proximo-nueva-fecha");
+    expect((await db.get("SELECT match_id FROM match_notes WHERE user_id = ?", user.id))?.match_id).toBe("proximo-nueva-fecha");
     await db.close();
   });
 });

@@ -10,6 +10,7 @@ import type { Db, Param } from "../db/client.ts";
 import { matchId, slugify, type TeamResolver } from "../domain/normalize.ts";
 import { externalTeamId, loadCatalog, readJson } from "./catalog.ts";
 import { isFinalRound, parseFootballTxt, roundToSpanish, stageToSpanish } from "./footballtxt.ts";
+import { moveMatchRefs } from "./moveRefs.ts";
 import { applyCorrections, loadCorrections } from "./quality.ts";
 
 interface FileCfg {
@@ -301,15 +302,7 @@ export async function migrateForeignAliases(db: Db): Promise<number> {
           away,
           m.id,
         );
-        await tx.run(
-          `UPDATE attendances SET match_id = ? WHERE match_id = ?
-             AND user_id NOT IN (SELECT user_id FROM attendances WHERE match_id = ?)`,
-          id,
-          m.id,
-          id,
-        );
-        await tx.run("DELETE FROM attendances WHERE match_id = ?", m.id);
-        await tx.run("UPDATE goals SET match_id = ? WHERE match_id = ?", id, m.id);
+        await moveMatchRefs(tx, m.id, id);
         await tx.run("DELETE FROM matches WHERE id = ?", m.id);
         moved++;
       }
@@ -344,14 +337,7 @@ export async function reconcileRescheduled(db: Db, csvIds: Set<string>): Promise
     if (!replacement || !csvIds.has(replacement.id as string)) continue; // sin reemplazo claro: se deja como está
     const id = replacement.id as string;
     await db.transaction(async (tx) => {
-      await tx.run(
-        "UPDATE attendances SET match_id = ? WHERE match_id = ? AND user_id NOT IN (SELECT user_id FROM attendances WHERE match_id = ?)",
-        id,
-        m.id,
-        id,
-      );
-      await tx.run("DELETE FROM attendances WHERE match_id = ?", m.id);
-      await tx.run("UPDATE goals SET match_id = ? WHERE match_id = ?", id, m.id);
+      await moveMatchRefs(tx, m.id, id);
       await tx.run("DELETE FROM matches WHERE id = ?", m.id);
     });
     moved++;
